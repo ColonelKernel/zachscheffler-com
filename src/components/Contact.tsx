@@ -18,8 +18,8 @@ import { useFadeIn } from "@/hooks/useFadeIn";
  * The address is shown as text as well as linked, because a mailto link does
  * nothing on a machine with no mail client set up.
  *
- * The section keeps its id. The navbar, the footer, the hero, the case-study
- * footers and /cv all link to "#contact".
+ * The section keeps its id. The navbar, the footer, the case-study footers and
+ * /cv all link to "#contact".
  */
 const Contact = () => {
   const ref = useFadeIn();

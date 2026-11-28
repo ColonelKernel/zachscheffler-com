@@ -344,7 +344,6 @@ export const PROJECTS: Project[] = [
     "successorId": null
   }
 ];
-export const FEATURED_PROJECTS = PROJECTS.filter((project) => project.featured);
 export const PROJECT_SECTIONS: Array<{ kind: ProjectKind; title: string }> = [
   {kind: "data", title: "Data & Geospatial"}, {kind: "research", title: "Research"},
   {kind: "web-app", title: "Web Applications"}, {kind: "audio-tooling", title: "Audio Systems"},

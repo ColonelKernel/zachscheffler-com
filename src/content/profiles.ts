@@ -9,9 +9,10 @@
  * +1.2 KB gzip on the initial graph before this split.
  *
  * There are two lists. PROFESSIONAL_PROFILES is the pair a hiring reader
- * checks, and it is all the bar at the top and the footer show (through
- * content/siteNav.ts). ARTIST_PROFILES adds the music profiles to that pair;
- * it is read by the JSON-LD sameAs, the contact section and CV_PROFILE.profiles.
+ * checks. It is all the bar at the top and the footer show (through
+ * content/siteNav.ts), and the contact section, the CV and the person data
+ * stamped on / and /cv read it too. ARTIST_PROFILES adds the music profiles to
+ * that pair; only the music page's structured data reads those.
  */
 export const PROFESSIONAL_PROFILES = {
   linkedin: "https://www.linkedin.com/in/zscheff/",

@@ -5,7 +5,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { CV_PDF_FILENAME, CV_PROFILE } from "@/content/cv";
-import { ARTIST_PROFILES } from "@/content/profiles";
+import { PROFESSIONAL_PROFILES } from "@/content/profiles";
 
 import Contact from "./Contact";
 
@@ -38,7 +38,7 @@ describe("Contact", () => {
     render(<Contact />);
     expect(screen.getByRole("link", { name: /linkedin/i })).toHaveAttribute(
       "href",
-      ARTIST_PROFILES.linkedin,
+      PROFESSIONAL_PROFILES.linkedin,
     );
     expect(screen.getByRole("link", { name: /download cv \(pdf\)/i })).toHaveAttribute(
       "href",
