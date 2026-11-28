@@ -1,429 +1,463 @@
-import ProjectRelationships from "@/components/ProjectRelationships";
+import { ArrowLeft } from "lucide-react";
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+
 import CaseStudyLayout from "@/components/CaseStudyLayout";
+import { cardClasses } from "@/components/ui/card";
+import { ROUTE_META } from "@/app/routeMeta";
 import { TRANSIT_ATLAS_JSONLD } from "@/app/routeStructuredData";
+import {
+  ATLAS,
+  ATLAS_MODEL,
+  ATLAS_ROLE,
+  ATLAS_SECTIONS,
+  DENVER_LIGHT_RAIL_ONLY,
+  DENVER_WITH_COMMUTER_RAIL,
+  NTD,
+  NTD_MODES,
+  RECOVERY_FINDING,
+  RECOVERY_MEDIAN,
+  RECOVERY_QUESTION,
+  RECOVERY_RANKED,
+  RECOVERY_ROWS,
+  REPRODUCE,
+  coefficient,
+  grouped,
+  longDate,
+  percent,
+  rankPhrase,
+  recoveryRank,
+  recoveryRow,
+  recoveryShare,
+} from "@/content/atlasFacts";
 
 /**
- * Case study for the world transit atlas.
+ * The work sample behind the first piece of selected work on the home page.
  *
- * Every count here was recomputed from data/networks/*.json and
- * data/timemachine_data.json rather than copied from the project's README —
- * which is how the line count came out at 1,298 where the README said 1,303
- * (since corrected), and how the ridership coverage surfaced at all.
+ * The page is ordered for a reader deciding whether to trust one comparison:
+ * the comparison and its table, the earlier result that was withdrawn, what
+ * went in, what is covered and when, how to re-run it, and what it cannot
+ * support.
  *
- * The regression figures come from running tools/ridership_model.py against
- * data/research/ridership_verified.csv, not from notes. They moved four times
- * while this page was being written, every time in the direction of a smaller
- * claim, and the page says so because that is the interesting part.
+ * Every number comes from src/content/atlasFacts.ts, which records where each
+ * one was taken from. Nothing here is typed in twice, and atlasFacts.test.ts
+ * holds the module to the atlas repository and to the federal dataset.
  *
- * Re-audited 2026-09-20 against the atlas repository, because three passages
- * did not reconcile with each other and a page arguing for reproducible
- * numbers cannot leave that standing. Three were wrong:
- *
- *   - The density model's sample. The page said a column missing for 21
- *     cities shrank it from 196 to 149. Adding urban_area_km2 to spec F's
- *     requirements drops 22 cities and leaves 174; no combination of the
- *     covariate columns reaches 149. Corrected to 22 and 174.
- *   - "thirteen of them the highest-ridership European systems" — twelve are
- *     European, and they are not the largest: the biggest system dropped is
- *     Guangzhou, and the German ones are mid-sized. Corrected to twelve,
- *     with the superlative removed.
- *   - Operating model reaches 81, not the 108 that ownership reaches. The
- *     two were sharing a number.
- *
- * Two others read as contradictions and were not. "28 of the 30 Chinese
- * systems" is exact — ridership_long.csv has 28 station_entries and 2 already
- * unlinked_trips — and verify_camet.py tests all thirty regardless of label,
- * which is why 14+12+4 exceeds 28. And "a sixth, Kochi" always referred to
- * the five disputed systems; a sentence about nine sat between them. Both
- * passages now say so rather than leaving the reader to work it out.
- *
- * Everything else checked out: spec F at n=196 and adjusted R² 0.677, the age
- * elasticity +0.628 → +0.362, population +0.386, boardings +1.048 with Asia
- * and −1.015 without, trips per capita 52/47/32, 49 of 58 countries on one
- * convention, the CAMET totals and their 1.666 ratio, Taiyuan and Ürümqi to
- * the unit, 14/12/4 and twenty-six relabelled, the five disputed systems by
- * name, 33 monthly series, and 201/108/67/41 on the attribute counts.
- *
- * The repository credits "Built with Claude (Cowork)". Nothing on this page
- * claims the code was hand-written; the claims are about data assembly,
- * measurement and the decisions behind them.
+ * Two things this page does not do. It does not explain the figures: the
+ * table says how much each system carried, never why. And it does not show a
+ * map: the atlas's own provenance file records no source for most of its
+ * network geometry, so the table is the figure.
  */
 
-/**
- * Four rows, not eight. The finding block above states the result, so the
- * "Result" row went with it; the lede paragraph already says what the thing
- * is, and the geometry sources belong beside the counts they describe.
- */
+const SYSTEMS = RECOVERY_ROWS.length;
+const BART = recoveryRow("san-francisco-bart");
+const BART_RANK = recoveryRank(BART.slug);
+/** The systems with a lower share than BART, lowest first. */
+const BELOW_BART = RECOVERY_RANKED.slice(0, BART_RANK - 1).map((row) => row.city);
+
+const MODE_KEY = Object.entries(NTD_MODES)
+  .map(([code, name]) => `${code} ${name}`)
+  .join(" · ");
+
+/** Where the page sends a reader who has finished it. */
+const HOME_WORK = "/#evidence";
+const HOME_CONTACT = "/#contact";
+
 const AT_A_GLANCE: { label: string; value: string }[] = [
-  { label: "Coverage", value: "201 systems across 7 regions — 1,327 lines and 23,129 stations, at their real alignments from OpenStreetMap, citylines.co and agency open-data portals rather than as schematic diagrams" },
-  { label: "Ridership", value: "An annual figure for 196 of the 201; a monthly time series for only 33. What each figure counts is recorded for 187 of the 196" },
-  { label: "Stack", value: "Python for fetch and generation, R (tidyverse) as the analysis layer, one self-contained HTML file as the output" },
-  { label: "Status", value: "Live on GitHub Pages. Geometry is complete; ridership is not, and the page says which is which." },
+  { label: "Question", value: RECOVERY_QUESTION },
+  {
+    label: "Measure",
+    value:
+      "Unlinked passenger trips on rail modes: one count for every boarding. Every agency in the table reports it to the National Transit Database under one federal definition.",
+  },
+  {
+    label: "Systems",
+    value: `The ${SYSTEMS} US systems in the atlas that have a federal monthly series. All ${SYSTEMS} have twelve months for every mode in both ${NTD.baseYear} and ${NTD.compareYear}.`,
+  },
+  {
+    label: "Retrieved",
+    value: `${longDate(NTD.retrieved)}, from ${NTD.host}, dataset ${NTD.datasetId}. The federal figures are public domain.`,
+  },
+  { label: "Standing", value: "Independent project on public data. No agency asked for it." },
 ];
+
+const linkClass =
+  "text-foreground underline underline-offset-4 transition-colors hover:text-primary";
+
+const External = ({ href, children }: { href: string; children: ReactNode }) => (
+  <a href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+    {children}
+  </a>
+);
+
+const Code = ({ children }: { children: ReactNode }) => (
+  <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-xs text-foreground">
+    {children}
+  </code>
+);
+
+/**
+ * The comparison itself. A real table, so a screen reader announces each
+ * figure with its system and its column, inside a region that scrolls
+ * sideways on a phone instead of widening the page. The region takes keyboard
+ * focus because that is the only way to scroll it without a pointer.
+ *
+ * The share comes straight after the system's name, so on a phone the result
+ * is on screen before any sideways scroll; the counts behind it and the codes
+ * needed to look it up follow. The caption text sticks to the left edge and
+ * wraps to the screen for the same reason.
+ */
+const RecoveryTable = () => (
+  <div
+    role="region"
+    aria-labelledby="recovery-caption"
+    tabIndex={0}
+    className={cardClasses(
+      { padding: "none" },
+      "overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--ring)/0.45)]",
+    )}
+  >
+    <table className="w-full min-w-[38rem] border-collapse text-left text-sm text-muted-foreground">
+      <caption id="recovery-caption" className="px-4 pb-3 pt-4 text-left">
+        <span className="sticky left-4 block max-w-[calc(100vw-5rem)] text-sm text-muted-foreground">
+          Rail boardings by system, {NTD.baseYear} and {NTD.compareYear}, lowest share first.
+          Source: {NTD.name}, retrieved {longDate(NTD.retrieved)}.
+        </span>
+      </caption>
+      <thead>
+        <tr className="border-y border-border text-xs uppercase tracking-wider">
+          <th scope="col" className="px-4 py-2 font-medium">System</th>
+          <th scope="col" className="px-3 py-2 text-right font-medium">Share</th>
+          <th scope="col" className="px-3 py-2 text-right font-medium">{NTD.baseYear}</th>
+          <th scope="col" className="px-3 py-2 text-right font-medium">{NTD.compareYear}</th>
+          <th scope="col" className="px-3 py-2 font-medium">Modes</th>
+          <th scope="col" className="px-4 py-2 font-medium">NTD ID</th>
+        </tr>
+      </thead>
+      <tbody>
+        {RECOVERY_RANKED.map((row) => (
+          <tr key={row.slug} className="border-b border-border/60">
+            <th scope="row" className="px-4 py-2 font-medium text-foreground">
+              {row.operator}
+              <span className="block text-xs font-normal text-muted-foreground">{row.city}</span>
+            </th>
+            <td className="px-3 py-2 text-right font-medium tabular-nums text-foreground">
+              {percent(recoveryShare(row))}
+            </td>
+            <td className="px-3 py-2 text-right tabular-nums">{grouped(row.upt2019)}</td>
+            <td className="px-3 py-2 text-right tabular-nums">{grouped(row.upt2025)}</td>
+            <td className="whitespace-nowrap px-3 py-2">{row.modes.join(", ")}</td>
+            <td className="px-4 py-2 font-mono text-xs">{row.ntdId}</td>
+          </tr>
+        ))}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row" className="px-4 py-3 font-medium text-foreground">
+            Median of the {SYSTEMS} systems
+          </th>
+          <td className="px-3 py-3 text-right font-medium tabular-nums text-foreground">
+            {percent(RECOVERY_MEDIAN)}
+          </td>
+          <td colSpan={4} />
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+);
+
+/**
+ * The end of the page. The other case studies end by pointing at the next
+ * one; this one is reached from the home page, so it leads back there, to the
+ * CV and to the contact section.
+ */
+const WayOnward = () => (
+  <div className="fade-up mt-14 border-t border-border/70 pt-8">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted-foreground">
+      <Link
+        to={HOME_WORK}
+        className="inline-flex items-center gap-2 transition-colors hover:text-foreground"
+      >
+        <ArrowLeft size={16} aria-hidden="true" /> Selected work
+      </Link>
+      <Link to={ROUTE_META.cv.path} className="transition-colors hover:text-foreground">
+        CV
+      </Link>
+      <Link to={HOME_CONTACT} className="transition-colors hover:text-foreground">
+        Contact
+      </Link>
+    </div>
+  </div>
+);
+
+const Section = ({ id, title, children }: { id: string; title: string; children: ReactNode }) => (
+  <section id={id} aria-labelledby={`${id}-title`}>
+    <h2 id={`${id}-title`} className="type-h2 mb-4">
+      {title}
+    </h2>
+    <div className="space-y-4 leading-relaxed text-muted-foreground">{children}</div>
+  </section>
+);
+
+const Strong = ({ children }: { children: ReactNode }) => (
+  <strong className="font-medium text-foreground">{children}</strong>
+);
 
 const TransitAtlasCaseStudy = () => (
   <CaseStudyLayout
     slug="transitAtlas"
     jsonLd={TRANSIT_ATLAS_JSONLD}
+    eyebrow="Independent project · public data"
     title="World Transit Atlas"
+    backLink={{ to: HOME_WORK, label: "Selected work" }}
+    contribution={ATLAS_ROLE}
     lede={
       <>
-        201 metro, light-rail and tram systems in one map you can scrub through time,
-drawn at their real coordinates rather than as schematic diagrams, with monthly
-ridership layered on for the systems that report it. My graduate degree is in transportation policy; this is the
-dataset I wanted then and could not assemble.
+        I assembled {ATLAS.systems} metro, light-rail and tram systems into one open
+        dataset, then checked what their ridership figures can and cannot support. No
+        agency asked for it. This page leads with one comparison drawn from federal data,
+        then the cross-city result I withdrew.
       </>
     }
     actions={[
-      { label: "Open the atlas", href: "https://colonelkernel.github.io/world-transit-atlas/" },
-      { label: "Source", href: "https://github.com/ColonelKernel/world-transit-atlas" },
+      { label: "Atlas source on GitHub", href: ATLAS.repo },
+      { label: "Interactive map (plays sound)", href: ATLAS.live },
     ]}
     glance={AT_A_GLANCE}
     finding={
       <>
-              <p>
-                I assembled a 201-city cross-section and regressed ridership on city form.
-                Density came back significant, at <strong>p=0.0001</strong>.
-              </p>
-              <p>
-                It did not survive verification. Agencies do not count the same thing, and
-                the data file I was regressing on did not say which convention applied to
-                each system. Recovering that provenance, then refitting, removed most of the
-                result in four rounds.
-              </p>
-              <p>
-                What is left at n=196 is smaller and true: ridership scales{" "}
-                <em>sublinearly</em> with population, elasticity +0.38; network age holds at
-                +0.35 once station counts are controlled for; and the counting convention —
-                the variable this was all for — cannot be separated from geography at all.
-              </p>
+        <p>{RECOVERY_FINDING}</p>
+        <p>
+          BART&rsquo;s share is {rankPhrase(BART_RANK)} of the {SYSTEMS}. This describes
+          federal counts. It does not explain them, and the limits at the end of this page
+          apply before anyone leans on it.
+        </p>
       </>
     }
+    footer={<WayOnward />}
   >
+    <Section
+      id={ATLAS_SECTIONS.comparison}
+      title={`Rail boardings in ${NTD.compareYear} as a share of ${NTD.baseYear}`}
+    >
+      <p>
+        Each row is one system. The count is unlinked passenger trips: one for every time
+        a rider boards a rail vehicle, summed over twelve months and over the rail modes
+        listed. The share is the {NTD.compareYear} total divided by the {NTD.baseYear}{" "}
+        total. Rows run from the lowest share to the highest.
+      </p>
 
+      <RecoveryTable />
 
+      <p className="text-sm">
+        Modes, by their federal codes: {MODE_KEY}. The NTD ID is the number the federal
+        dataset gives each reporting agency.
+      </p>
 
-              <div>
-                <h2 className="type-h2 mb-4">The gap the map fills</h2>
-                <div className="space-y-4 leading-relaxed text-muted-foreground">
-                  <p>
-                    Transit geometry is public almost everywhere and comparable almost nowhere.
-                    OpenStreetMap has most of it under one schema but tagged by thousands of
-                    contributors with different habits. Agencies publish their own, in their own
-                    projections and formats, on portals that do not know about each other.
-                    Comparing Cologne to Chicago means doing the reconciliation yourself.
-                  </p>
-                  <p>
-                    So the work here is not the map. It is the assembly: 201 systems across
-                    seven regions — 69 in Europe, 66 in Asia, 35 in North America, and the rest
-                    across South America, the Middle East and Central Asia, Africa and Oceania —
-                    pulled from Overpass, citylines.co and a long tail of agency open-data hubs,
-                    then normalized into one shape. Depot tracks, sidings and disused heritage
-                    alignments are filtered out, so what is drawn is passenger service.
-                  </p>
-                </div>
-              </div>
+      <p>
+        Half of the systems are below <Strong>{percent(RECOVERY_MEDIAN)}</Strong> and half
+        above. {BART.operator}, at <Strong>{percent(recoveryShare(BART))}</Strong>, is{" "}
+        {rankPhrase(BART_RANK)} of the {SYSTEMS}.
+        {BELOW_BART.length > 0 && (
+          <>
+            {" "}
+            Only {BELOW_BART.join(" and ")} {BELOW_BART.length === 1 ? "is" : "are"} lower.
+          </>
+        )}
+      </p>
+    </Section>
 
-              <div>
-                <h2 className="type-h2 mb-4">The bug that looked like missing data</h2>
-                <div className="space-y-4 leading-relaxed text-muted-foreground">
-                  <p>
-                    Thirty-four cities came back with stations but no lines. The obvious reading
-                    was that OpenStreetMap simply had not mapped those routes as relations yet —
-                    a coverage problem, nothing to be done about it from here.
-                  </p>
-                  <p>
-                    It was not a coverage problem. The fetcher was asking Overpass for{" "}
-                    <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-xs text-foreground">
-                      out tags geom;
-                    </code>
-                    , and <code className="font-mono text-xs">tags</code> there is not a modifier
-                    that adds tags — it is an output <em>mode</em>, and it suppresses relation
-                    member lists. The query was returning exactly what it asked for: relations
-                    with no members, which serialize to zero lines. Every city it touched, every
-                    time, regardless of how well mapped it was. Dropping one word fixed all of
-                    them.
-                  </p>
-                  <p>
-                    A second batch failed for a different reason. The mode map sent light-rail
-                    cities to <code className="font-mono text-xs">route=light_rail</code> alone,
-                    but German <em>Stadtbahn</em> networks — Cologne, Düsseldorf, Hanover — and
-                    the Tyne &amp; Wear Metro are tagged inconsistently across{" "}
-                    <code className="font-mono text-xs">tram</code> and{" "}
-                    <code className="font-mono text-xs">light_rail</code> by the people who
-                    mapped them. Querying one tag was a bet on a taxonomy that real contributors
-                    never agreed to. It now queries across several route types.
-                  </p>
-                  <p>
-                    Both are the same lesson in different clothes: a quiet empty result is a
-                    claim about your query at least as often as it is a claim about the world.
-                  </p>
-                </div>
-              </div>
+    <Section id={ATLAS_SECTIONS.withdrawn} title="The finding that did not survive">
+      <p>
+        The atlas began as a cross-city dataset, and the first thing I did with it was fit
+        a model. It said that denser cities have more rail trips per person, at{" "}
+        <Strong>p = {ATLAS_MODEL.withdrawnDensityP}</Strong>. It looked finished.
+      </p>
+      <p>
+        One question stopped it: are these figures the same type, and comparable by unit?
+        They were not. Agencies count different things. Some report boardings, where a
+        trip with one transfer counts twice. Some report linked journeys, one count door
+        to door. Some report entries at the faregates. The file I had fitted did not say
+        which applied to each system.
+      </p>
+      <p>
+        So the work became recording what each number counts. The counting convention is
+        now on record for <Strong>{ATLAS.conventionRecorded}</Strong> of the{" "}
+        {ATLAS.withAnnualFigure} systems that have an annual figure, and the modes each
+        figure covers for {ATLAS.modeScopeGraded}. A cross-city ratio can be defended on
+        all four checks together (convention, modes, population basis and year) for{" "}
+        <Strong>{ATLAS.comparableForRatios}</Strong> of the {ATLAS.withAnnualFigure}.
+      </p>
+      <p>Refitting on the corrected data took most of the result away.</p>
+      <ul className="list-disc space-y-3 pl-5">
+        <li>
+          Clustering the standard errors by country was enough to move the density result
+          to p = {ATLAS_MODEL.densityPAfterClustering}.
+        </li>
+        <li>
+          The counting convention cannot be told apart from geography. The coefficient on
+          systems that report boardings is {coefficient(ATLAS_MODEL.boardingsWithAsia)}{" "}
+          with Asia in the sample and {coefficient(ATLAS_MODEL.boardingsWithoutAsia)}{" "}
+          without it, and {ATLAS_MODEL.countriesOnOneConvention} of{" "}
+          {ATLAS_MODEL.countries} countries use exactly one convention.
+        </li>
+        <li>
+          The raw averages run the wrong way round: {ATLAS_MODEL.tripsPerCapita.journeys}{" "}
+          trips per person where systems report journeys,{" "}
+          {ATLAS_MODEL.tripsPerCapita.entries} for entries and{" "}
+          {ATLAS_MODEL.tripsPerCapita.boardings} for boardings, although counting every
+          boarding can only give the same number or a higher one.
+        </li>
+        <li>
+          Adding the number of stations as a control took the network-age coefficient from{" "}
+          {coefficient(ATLAS_MODEL.ageElasticityBeforeStations)} to{" "}
+          {coefficient(ATLAS_MODEL.ageElasticity)}.
+        </li>
+      </ul>
+      <p>
+        What is left, at n = {ATLAS_MODEL.n} with an adjusted R&sup2; of{" "}
+        {ATLAS_MODEL.adjustedR2}: larger cities report more rail ridership, less than in
+        proportion ({coefficient(ATLAS_MODEL.populationElasticity)} on the log of
+        population), and older systems report more ({coefficient(ATLAS_MODEL.ageElasticity)}{" "}
+        on the log of age). Both are associations across cities at one point in time.
+        Nothing in the model identifies a cause, and the script&rsquo;s own notes hold it
+        to that wording.
+      </p>
+      <p>
+        The model and the checks are in the atlas repository, as they stood at commit{" "}
+        <Code>{ATLAS.commit}</Code>:{" "}
+        <External href={`${ATLAS.repo}/blob/${ATLAS.commit}/${ATLAS.modelScript}`}>
+          {ATLAS.modelScript}
+        </External>{" "}
+        and{" "}
+        <External href={`${ATLAS.repo}/blob/${ATLAS.commit}/${ATLAS.comparabilityScript}`}>
+          {ATLAS.comparabilityScript}
+        </External>
+        .
+      </p>
+    </Section>
 
-              <div>
-                <h2 className="type-h2 mb-4">966,031 vertices into one file</h2>
-                <div className="space-y-4 leading-relaxed text-muted-foreground">
-                  <p>
-                    Raw OSM ways carry a vertex every few metres. Across all 1,327 lines that is{" "}
-                    <strong className="text-foreground">966,031 points</strong> — about 20 MB of
-                    geometry on disk, and far more precision than any screen can draw.
-                  </p>
-                  <p>
-                    The generator runs Ramer-Douglas-Peucker on the way into the page at a
-                    tolerance of roughly 17 metres, chosen because it sits below one screen pixel
-                    at the deepest city zoom the map allows. That leaves{" "}
-                    <strong className="text-foreground">228,435 vertices, a 76% reduction</strong>,
-                    and keeps the built page at about 6.8 MB. The tolerance is a constant
-                    at the top of the generator, so the size-versus-precision trade is one number
-                    someone can argue with rather than a decision buried in a pipeline.
-                  </p>
-                  <p>
-                    The full-fidelity geometry is kept in the repository. Only the rendered page
-                    is simplified — the analysis layer still reads the real thing.
-                  </p>
-                </div>
-              </div>
+    <Section id="inputs" title="Inputs">
+      <p>
+        <Strong>Ridership.</Strong> The <External href={NTD.url}>{NTD.name}</External>{" "}
+        dataset, published by the Federal Transit Administration at {NTD.host} (dataset{" "}
+        <Code>{NTD.datasetId}</Code>). It has one row per agency, mode, type of service and
+        month. The measure is {NTD.measure}.
+      </p>
+      <p>
+        <Strong>Systems.</Strong> The World Transit Atlas, my open dataset of{" "}
+        {ATLAS.systems} metro, light-rail and tram systems, {grouped(ATLAS.lines)} lines and{" "}
+        {grouped(ATLAS.stations)} stations, assembled from OpenStreetMap, citylines.co and
+        agency open-data portals. The atlas decides which systems appear in the table.
+        Every number in the table comes from the federal dataset.
+      </p>
+      <p>
+        <Strong>Matching.</Strong> The atlas repository does not record which federal
+        agency each system belongs to, so I matched them by total. A system was accepted
+        only if the sum of its rail modes for {NTD.baseYear} in the federal dataset equals
+        the {NTD.baseYear} total the atlas stores, to the trip. All {SYSTEMS} matched. The
+        NTD IDs and modes in the table come from that match.
+      </p>
+      <p>
+        <Strong>Modes.</Strong> Heavy rail, light rail, automated guideway, hybrid rail and
+        cable car: the five rail modes the atlas&rsquo;s own loader sums. Commuter rail,
+        streetcar and bus are left out.
+      </p>
+      <p>
+        The atlas also has an interactive map, published under the name{" "}
+        <External href={ATLAS.live}>{ATLAS.liveName}</External>. It plays sound.
+      </p>
+    </Section>
 
-              <div>
-                <h2 className="type-h2 mb-4">Ridership is the thin layer, and it should say so</h2>
-                <div className="space-y-4 leading-relaxed text-muted-foreground">
-                  <p>
-                    All 201 systems carry geometry, and 196 carry a single annual ridership
-                    figure. What only{" "}
-                    <strong className="text-foreground">33 of them carry is a time series</strong>{" "}
-                    — monthly figures from the US National Transit Database and a handful of
-                    municipal feeds, running from 2002 to 2026 at their deepest and seven months
-                    at their shallowest. The map can size almost every city by how many people
-                    ride it. Only a sixth of them can be watched changing.
-                  </p>
-                  <p>
-                    That asymmetry is the most important thing to understand about the atlas and
-                    the easiest thing to miss, because the time dial moves the whole map. Scrub
-                    to March 2020 and the collapse you see and hear is real — it is just being
-                    reported by a few dozen systems, most of them American, not by the world.
-                    Any cross-city ridership claim from this dataset is a claim about the
-                    agencies that publish monthly open data, which is a biased sample of the
-                    world's transit and biased in a direction worth naming: toward the anglophone
-                    and the well funded.
-                  </p>
-                </div>
-              </div>
+    <Section id="coverage" title="Coverage and date">
+      <p>
+        The table covers {SYSTEMS} US systems. The atlas holds a monthly series for{" "}
+        {ATLAS.withMonthlySeries} systems; these {SYSTEMS} are the ones that come from the
+        federal dataset. Each has twelve months for every mode in both years, so none had
+        to be dropped.
+      </p>
+      <p>
+        The federal figures were retrieved on <Strong>{longDate(NTD.retrieved)}</Strong>.{" "}
+        {NTD.baseYear} is final. {NTD.compareYear} is the latest full calendar year, and
+        agencies still revise it.
+      </p>
+      <p>
+        The atlas counts are from commit <Code>{ATLAS.commit}</Code> of its repository,
+        dated {longDate(ATLAS.commitDate)}. Of its {ATLAS.systems} systems,{" "}
+        {ATLAS.withAnnualFigure} have an annual ridership figure and{" "}
+        {ATLAS.withMonthlySeries} have a monthly series.
+      </p>
+      <p>
+        The atlas&rsquo;s own provenance file records a source for{" "}
+        {ATLAS.geometryRefetched} of the {ATLAS.systems} network geometries. The other{" "}
+        {ATLAS.geometrySourceUnknown}, the four Northern California systems in this table
+        among them, came from an early import whose source was not written down. That is
+        why this page shows a table and not a map.
+      </p>
+    </Section>
 
-              <div>
-                <h2 className="type-h2 mb-4">The finding that did not survive</h2>
-                <div className="space-y-4 leading-relaxed text-muted-foreground">
-                  <p>
-                    With a complete 201-city cross-section sitting unused, the obvious thing
-                    was to regress ridership on it. Density came back significant, at{" "}
-                    <strong className="text-foreground">p=0.0001</strong>. Denser
-                    cities ride more — a clean result, the kind that goes on a r&eacute;sum&eacute;.
-                  </p>
-                  <p>
-                    Then came a one-line question:{" "}
-                    <em>may want to verify the data is of the same type and comparable by unit.</em>{" "}
-                    It turned out to be the most expensive sentence in the project, and it was
-                    right.
-                  </p>
-                  <p>
-                    Agencies do not count the same thing. Some report{" "}
-                    <strong className="text-foreground">boardings</strong> — every leg of a
-                    journey, so one trip with a transfer counts twice. Some report{" "}
-                    <strong className="text-foreground">linked journeys</strong> — one count
-                    door to door. Some report{" "}
-                    <strong className="text-foreground">faregate entries</strong>. For identical
-                    travel these differ by 1.2&ndash;1.6&times;, and transfer rates rise with
-                    network size and age — which were exactly the variables in the regression.
-                    An unrecorded convention does not add noise. It adds slope.
-                  </p>
-                  <p>
-                    Nothing in the data file I was regressing on said which was which. So the
-                    finding could not be published, and the work became building the thing
-                    that would let it be.
-                  </p>
-                </div>
-              </div>
+    <Section id="reproduce" title="How to reproduce">
+      <ol className="list-decimal space-y-3 pl-5">
+        <li>
+          Open the <External href={NTD.url}>{NTD.name}</External> dataset.
+        </li>
+        <li>
+          For each NTD ID in the table, sum <Code>upt</Code> over the modes listed, for
+          the twelve months of {NTD.baseYear} and the twelve months of {NTD.compareYear}.
+        </li>
+        <li>
+          Divide the {NTD.compareYear} total by the {NTD.baseYear} total.
+        </li>
+      </ol>
+      <p>
+        Or run the script that does the same thing. It is in{" "}
+        <External href={REPRODUCE.url}>this site&rsquo;s repository</External>, needs Node
+        18 or later and nothing else, makes one read-only request and writes nothing to
+        disk.
+      </p>
+      <code className="block whitespace-pre-wrap break-words rounded-card border border-border/70 bg-card/75 px-4 py-3 font-mono text-sm text-foreground">
+        {REPRODUCE.command}
+      </code>
+      <p>
+        It prints each system&rsquo;s totals beside the figures on this page. The{" "}
+        {NTD.baseYear} totals should match exactly. The {NTD.compareYear} totals can differ
+        slightly, because agencies revise recent months; the script lists every difference.
+      </p>
+    </Section>
 
-              <div>
-                <h2 className="type-h2 mb-4">Four axes, and the one that was missing</h2>
-                <div className="space-y-4 leading-relaxed text-muted-foreground">
-                  <p>
-                    The provenance turned out to exist already — written alongside the atlas
-                    and dropped at the packaging step, because the generator re-serializes its
-                    data file verbatim and that file has no units field. The repository shipped
-                    the numbers and left behind the record of what they meant. Recovering it
-                    put the counting convention on record for{" "}
-                    <strong className="text-foreground">187 of the 196</strong> that carry a
-                    figure at all.
-                  </p>
-                  <p>
-                    But the convention is only the first of four axes a cross-city ratio
-                    depends on. The second is the <em>denominator</em>: the old check tested
-                    whether the population source contained the string
-                    &ldquo;Demographia&rdquo;, a vendor name standing in for a concept, which
-                    misfiled fifteen cities using the identical concept under a national name —
-                    French <em>unit&eacute; urbaine</em>, Swedish <em>t&auml;tort</em>, Finnish{" "}
-                    <em>taajama</em>, Norwegian <em>tettsted</em>. The third is vintage: these
-                    figures run 2013 to 2026, straddling COVID.
-                  </p>
-                  <p>
-                    The fourth had no record at all when this audit started, and it turned
-                    out to matter more than the three already fixed. It is what <em>modes</em>{" "}
-                    the numerator covers. Prague read as 488 trips per capita, roughly five
-                    times the European median, tagged metro-plus-tram — but the
-                    operator&rsquo;s headline figure covers the whole agency, buses included.
-                    Mode scope is now graded for 194 of the 196 systems, and grading it took
-                    the set a cross-city ratio can be defended on from 143 systems to 126.
-                  </p>
-                </div>
-              </div>
-
-              <div>
-                <h2 className="type-h2 mb-4">One identity, twenty-six relabelled systems</h2>
-                <div className="space-y-4 leading-relaxed text-muted-foreground">
-                  <p>
-                    The recovered provenance labelled 28 of the 30 Chinese systems as faregate
-                    entries. China is 15% of the atlas and that was more than half of the
-                    entire entries category, so it was worth checking rather than trusting.
-                  </p>
-                  <p>
-                    The China Association of Metros publishes two columns side by side for
-                    every city: <span className="font-mono text-xs">客运量</span> and{" "}
-                    <span className="font-mono text-xs">进站量</span>. The report proves which
-                    is which without anyone needing to translate a definition. For every{" "}
-                    <strong className="text-foreground">single-line</strong> city the two
-                    columns are bit-identical — Taiyuan 48,199,200 against 48,199,200, Ürümqi
-                    43,346,700 against 43,346,700. A single-line network has no transfers, so a
-                    boarding and a station entry are the same event. Everywhere else the columns
-                    diverge, and the gap between them <em>is</em> the transfer volume:
-                    nationally 32.3 billion against 19.4 billion, a ratio of 1.666.
-                  </p>
-                  <p>
-                    So the headline Chinese figure is boardings, and the label was wrong. The
-                    check is written as a script that tests each city&rsquo;s recorded value
-                    against <em>both</em> columns rather than applying the inference wholesale,
-                    and it tests all thirty rather than only the twenty-eight — a label that
-                    already reads <span className="font-mono text-xs">unlinked_trips</span> is
-                    still worth confirming. Fourteen match to within 0.2%, twelve more to within
-                    6% — the atlas carries some 2025 figures against a 2024 report — and four
-                    match neither, because their vintage predates the report entirely.
-                    Wuxi&rsquo;s number is from 2016. Those four were cleared to unknown rather
-                    than guessed, which is why twenty-six is the number in the heading and
-                    thirty is the number tested.
-                  </p>
-                </div>
-              </div>
-
-              <div>
-                <h2 className="type-h2 mb-4">What the verified data says, which is less</h2>
-                <div className="space-y-4 leading-relaxed text-muted-foreground">
-                  <p>
-                    Refitting on corrected data did not rescue the result. It removed most of
-                    it, in four rounds.
-                  </p>
-                  <p>
-                    <strong className="text-foreground">Density was never a variable.</strong>{" "}
-                    Density equals population over area for 178 of the 178 systems carrying
-                    both, so with population already in the model the density coefficient was
-                    algebraically minus the <em>area</em> coefficient — a geometric identity
-                    about a denominator I had constructed, wearing the clothes of a behavioural
-                    elasticity. It also required a column missing for 22 cities, twelve of
-                    them European, which shrank the sample from 196 to 174 and inflated the
-                    very gap it sat beside.
-                  </p>
-                  <p>
-                    <strong className="text-foreground">
-                      The counting convention cannot be separated from geography.
-                    </strong>{" "}
-                    The boardings effect is +1.05 with Asia in the sample and −1.02 without it;
-                    leave-one-region-out swings it across that whole range depending only on
-                    which continent steps out. And the raw numbers settle it without a
-                    coefficient at all: mean trips per capita run 52 for journey-reporting
-                    systems, 47 for entries, 32 for boardings — which <em>inverts</em> the
-                    ordering the bookkeeping requires, since boardings count every leg. A dummy
-                    that reverses the thing it is meant to measure is not measuring it. Forty-nine
-                    of 58 countries use exactly one convention, so convention and country are
-                    very nearly the same variable.
-                  </p>
-                  <p>
-                    <strong className="text-foreground">Network age halved.</strong> Station
-                    counts for all 201 systems were sitting in the geometry files, unused as a
-                    control. Adding them cut the age elasticity from +0.63 to{" "}
-                    <strong className="text-foreground">+0.35</strong>. Old systems have big
-                    networks; half the age effect was network size.
-                  </p>
-                  <p>
-                    What is left, at n=196 and adjusted R&sup2; 0.68: ridership scales{" "}
-                    <strong className="text-foreground">sublinearly</strong> with city
-                    population, elasticity +0.38; network age holds at +0.35; and mode matters
-                    more than any of it. Two attenuated elasticities and a negative result. That
-                    is a smaller claim than the one I started with, and it is the only one the
-                    data supports.
-                  </p>
-                  <p>
-                    The part worth keeping is the mechanism. Before the Chinese labels were
-                    fixed, the entries effect was +1.13 at p&lt;0.0001 and looked like the one
-                    robust convention finding in the dataset. It was twenty-six mislabelled
-                    systems. Correcting a data error dissolved a significant result.
-                  </p>
-                </div>
-              </div>
-
-              <div>
-                <h2 className="type-h2 mb-4">What the city boundary actually is</h2>
-                <div className="space-y-4 leading-relaxed text-muted-foreground">
-                  <p>
-                    The fetcher sweeps a 45 km radius around each city centre, which is a
-                    pragmatic definition of a city and not a real one. In dense conurbations it
-                    bleeds: Cologne picks up Bonn's 6x lines and Düsseldorf's 70x, and
-                    Düsseldorf's entry spans much of the Rhine-Ruhr. The geometry is real and in
-                    the right place; the label on it is coarser than it sounds.
-                  </p>
-                  <p>
-                    It is a single constant in the fetcher, so anyone who needs strictly
-                    municipal networks can lower it and refetch. I left it wide because a
-                    network that stops at an administrative line is the less honest picture of
-                    how people actually move — but that is a judgment, and it is the reader's to
-                    disagree with.
-                  </p>
-                </div>
-              </div>
-
-              <div>
-                <h2 className="type-h2 mb-4">What is missing</h2>
-                <div className="space-y-4 leading-relaxed text-muted-foreground">
-                  <p>
-                    No service frequency, so a line drawn here says nothing about whether a train
-                    comes every three minutes or every forty. No travel times, no accessibility
-                    data. Commuter rail and bus rapid transit are excluded, which understates
-                    cities whose backbone is either. The covariate layer now drives the analysis
-                    above, but still does no work in the map itself.
-                  </p>
-                  <p>
-                    The system attributes thin out fast behind the headline ones. Opening year is
-                    complete at 201 of 201, but ownership reaches 108, operating model 81, grade
-                    of automation 67, and farebox recovery only 41. Anything built on those is a
-                    statement about a subset, and a subset nobody sampled deliberately.
-                  </p>
-                  <p>
-                    Five systems&rsquo; ridership figures match no source that could be located —
-                    Doha, Dhaka, Nagpur, Incheon and Taoyuan — and they are marked disputed in
-                    the dataset rather than left looking sound. A sixth, Kochi, was checked while
-                    this page was being written and could not be confirmed either: the
-                    operator&rsquo;s table carried only four months of the year in question, so
-                    it is recorded as unverified rather than verified. Separately, nine of the
-                    196 systems carrying a ridership figure have no established counting
-                    convention at all.
-                  </p>
-                  <p>
-                    And the counts here are recomputed from the data files rather than taken from
-                    the project&rsquo;s own README, which has been wrong about them before. A
-                    number on a résumé should be one you can reproduce on demand.
-                  </p>
-                </div>
-              </div>
-    <section className="space-y-4"><h2 className="type-h2">Related work: live transit and playable networks</h2><p className="leading-8 text-muted-foreground">TransitFeed explores a different time scale: a local dashboard over Bay Area vehicle positions and service information, with server-side polling. TERMINUS is a musical dispatch prototype in which trains trigger loops. Importing a real atlas network into TERMINUS is a proposed experiment; these projects do not currently share a production data pipeline.</p></section>
-    <ProjectRelationships id="transit-atlas"/>
+    <Section id="limits" title="Limits">
+      <ul className="list-disc space-y-3 pl-5">
+        <li>
+          <Strong>A description, not an explanation.</Strong> The table says how much each
+          system carried. It does not say why.
+        </li>
+        <li>
+          <Strong>Rail modes only.</Strong> Commuter rail, streetcar and bus are excluded,
+          and that moves some systems a lot. Denver is {DENVER_LIGHT_RAIL_ONLY} on light
+          rail alone and {DENVER_WITH_COMMUTER_RAIL} with its commuter rail.
+        </li>
+        <li>
+          <Strong>Shares, not totals.</Strong> The federal count is every boarding, so it
+          runs higher than BART&rsquo;s own published ridership.
+        </li>
+        <li>
+          <Strong>Counting methods differ between agencies</Strong>, even under one federal
+          definition.
+        </li>
+        <li>
+          <Strong>Line openings are not controlled for.</Strong> Seattle and San Diego are
+          above 100%, and both opened light-rail extensions after {NTD.baseYear}.
+        </li>
+        <li>
+          <Strong>Recent months get revised.</Strong> The {NTD.compareYear} column is as
+          retrieved on {longDate(NTD.retrieved)}.
+        </li>
+        <li>
+          <Strong>Not a sample.</Strong> The systems are the ones the atlas holds. The
+          median is the median of these {SYSTEMS}, not of US transit.
+        </li>
+      </ul>
+    </Section>
   </CaseStudyLayout>
 );
 

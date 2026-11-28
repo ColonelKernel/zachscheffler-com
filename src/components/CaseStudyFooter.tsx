@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { ROUTE_META } from "@/app/routeMeta";
+import { CASE_STUDY_RING, type CaseStudySlug } from "@/components/caseStudyRing";
 
 /**
  * The end of a case study, which until now was mostly a wall.
@@ -14,23 +15,18 @@ import { ROUTE_META } from "@/app/routeMeta";
  * that pattern rather than inventing a second one, and adds the two
  * destinations that were missing: the next case study, and the CV.
  *
- * The order is fixed and the "next" wraps, so every study points at another
- * one and none is a terminus.
+ * Which studies take part, and in what order, is in caseStudyRing.ts.
  */
-const ORDER = ["autoharm", "catalogIntelligence", "transitAtlas", "sessionState"] as const;
-
-export type CaseStudySlug = (typeof ORDER)[number];
 
 /** Short labels; ROUTE_META titles carry "| Zach Scheffler" and the words "Case Study". */
 const SHORT_TITLE: Record<CaseStudySlug, string> = {
   autoharm: "AutoHarm",
   catalogIntelligence: "Music Catalog Intelligence",
-  transitAtlas: "World Transit Atlas",
   sessionState: "Session-State Analyzer",
 };
 
 const CaseStudyFooter = ({ current }: { current: CaseStudySlug }) => {
-  const next = ORDER[(ORDER.indexOf(current) + 1) % ORDER.length];
+  const next = CASE_STUDY_RING[(CASE_STUDY_RING.indexOf(current) + 1) % CASE_STUDY_RING.length];
 
   return (
     <div className="fade-up mt-14 border-t border-border/70 pt-8">

@@ -4,10 +4,12 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { ROUTE_META } from "@/app/routeMeta";
+import { TRANSIT_ATLAS_JSONLD } from "@/app/routeStructuredData";
 import { CV_PROFILE } from "@/content/cv";
 
 import {
   ATLAS,
+  ATLAS_MODEL,
   DENVER_LIGHT_RAIL_ONLY,
   DENVER_WITH_COMMUTER_RAIL,
   NTD,
@@ -16,8 +18,11 @@ import {
   RECOVERY_MEDIAN,
   RECOVERY_RANKED,
   RECOVERY_ROWS,
+  coefficient,
   grouped,
+  longDate,
   percent,
+  rankPhrase,
   recoveryRank,
   recoveryRow,
   recoveryShare,
@@ -79,6 +84,26 @@ describe("recovery rows", () => {
     expect(DENVER_WITH_COMMUTER_RAIL).toBe("56%");
   });
 
+  it("names the two systems above 100%, which the Limits line is written about", () => {
+    // The case page says Seattle and San Diego are above 100% and that both
+    // opened extensions after 2019. If a re-pull changes this list, that
+    // sentence has to be re-read by a person.
+    const above = RECOVERY_RANKED.filter((row) => recoveryShare(row) > 1).map((row) => row.slug);
+    expect(above).toEqual(["san-diego", "seattle"]);
+  });
+
+  it("formats dates, ranks and coefficients the way the page prints them", () => {
+    expect(longDate("2026-11-27")).toBe("27 November 2026");
+    expect(longDate(ATLAS.commitDate)).toBe("26 September 2026");
+    expect(rankPhrase(1)).toBe("the lowest");
+    expect(rankPhrase(2)).toBe("the second-lowest");
+    expect(rankPhrase(7)).toBe("number 7 from the bottom");
+    // Three decimals, as the atlas's script prints them, with a true minus sign.
+    expect(coefficient(ATLAS_MODEL.boardingsWithAsia)).toBe("+1.048");
+    expect(coefficient(ATLAS_MODEL.boardingsWithoutAsia)).toBe("\u22121.015");
+    expect(coefficient(ATLAS_MODEL.populationElasticity)).toBe("+0.376");
+  });
+
   it("records where and when the figures came from", () => {
     expect(NTD.datasetId).toBe("8bui-9xvu");
     expect(NTD.retrieved).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -109,7 +134,16 @@ describe("sentences that quote the atlas", () => {
   });
 
   it("the atlas route description uses the current counts", () => {
-    expect(ROUTE_META.transitAtlas.description).toContain(`${ATLAS.systems} `);
+    const description = ROUTE_META.transitAtlas.description;
+    expect(description).toContain(`${ATLAS.systems} metro`);
+    expect(description).toContain(`${RECOVERY_ROWS.length} US systems`);
+    expect(description).toContain(`${NTD.compareYear} against ${NTD.baseYear}`);
+  });
+
+  it("the atlas structured data names the same comparison", () => {
+    expect(TRANSIT_ATLAS_JSONLD.name).toContain(`${RECOVERY_ROWS.length} US systems`);
+    expect(TRANSIT_ATLAS_JSONLD.name).toContain(`${NTD.compareYear} against ${NTD.baseYear}`);
+    expect(TRANSIT_ATLAS_JSONLD.description).toBe(ROUTE_META.transitAtlas.description);
   });
 });
 
@@ -259,5 +293,42 @@ describe.skipIf(!ATLAS_REPO)("against a local atlas checkout", () => {
       expect(stored?.months, row.slug).toBe(12);
       expect(Math.round(stored?.sum ?? 0), row.slug).toBe(row.upt2019);
     }
+  });
+
+  it("finds the withdrawn result and what clustering did to it in the model's notes", () => {
+    const script = readFileSync(join(repo, ATLAS.modelScript), "utf8");
+    expect(script).toContain("density raises trips per capita, p=.0001");
+    expect(script).toContain("to p=.07");
+    expect(ATLAS_MODEL.withdrawnDensityP).toBe(0.0001);
+    expect(ATLAS_MODEL.densityPAfterClustering).toBe(0.07);
+    expect(existsSync(join(repo, ATLAS.comparabilityScript))).toBe(true);
+  });
+
+  it("finds no recorded source for the Northern California geometries", () => {
+    // The case page gives this as the reason it shows a table and not a map.
+    const [header, ...records] = readFileSync(join(repo, "data", "networks", "provenance.csv"), "utf8")
+      .trim()
+      .split(/\r?\n/);
+    const columns = header.split(",");
+    const basis = new Map(
+      records.map((record) => {
+        const cells = csvCells(record);
+        return [cells[columns.indexOf("slug")], cells[columns.indexOf("basis")]] as const;
+      }),
+    );
+    expect(basis.size).toBe(ATLAS.systems);
+    expect([...basis.values()].filter((value) => value === "initial_import")).toHaveLength(
+      ATLAS.geometrySourceUnknown,
+    );
+    expect([...basis.values()].filter((value) => value === "fetch_commit")).toHaveLength(
+      ATLAS.geometryRefetched,
+    );
+    for (const slug of ["san-francisco-bart", "san-francisco-muni", "san-jose", "sacramento"]) {
+      expect(basis.get(slug), slug).toBe("initial_import");
+    }
+  });
+
+  it("finds the name the interactive map is published under", () => {
+    expect(readFileSync(join(repo, "index.html"), "utf8")).toContain(`<title>${ATLAS.liveName}</title>`);
   });
 });

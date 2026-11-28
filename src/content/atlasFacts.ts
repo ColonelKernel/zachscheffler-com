@@ -30,8 +30,13 @@
 export const ATLAS = {
   repo: "https://github.com/ColonelKernel/world-transit-atlas",
   live: "https://colonelkernel.github.io/world-transit-atlas/",
+  /** The title the interactive map is published under. It plays sound. */
+  liveName: "Metro Time Machine",
   commit: "0dbb955",
   commitDate: "2026-09-26",
+  /** The two scripts whose printed output ATLAS and ATLAS_MODEL record. */
+  modelScript: "tools/ridership_model.py",
+  comparabilityScript: "tools/comparability.py",
   /** data/networks/*.json: one file per system. */
   systems: 201,
   lines: 1327,
@@ -56,6 +61,13 @@ export const ATLAS = {
  * specification to defend", and the two rungs the case study quotes beside it.
  */
 export const ATLAS_MODEL = {
+  /**
+   * From the script's own notes: the first result ("density raises trips per
+   * capita, p=.0001"), and where clustering the standard errors by country
+   * alone left it ("to p=.07").
+   */
+  withdrawnDensityP: 0.0001,
+  densityPAfterClustering: 0.07,
   n: 196,
   adjustedR2: 0.676,
   populationElasticity: 0.376,
@@ -181,6 +193,59 @@ export const millions = (count: number): string => `${(count / 1_000_000).toFixe
 
 /** "23,129". */
 export const grouped = (count: number): string => count.toLocaleString("en-US");
+
+const MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+] as const;
+
+/** "2026-11-27" to "27 November 2026", without a Date and its time zone. */
+export function longDate(iso: string): string {
+  const [year, month, day] = iso.split("-").map(Number);
+  return `${day} ${MONTHS[month - 1]} ${year}`;
+}
+
+/** 1 to "the lowest", 2 to "the second-lowest". */
+export function rankPhrase(rank: number): string {
+  const words = ["", "the lowest", "the second-lowest", "the third-lowest"];
+  return words[rank] ?? `number ${rank} from the bottom`;
+}
+
+/**
+ * Where a reader can re-run the comparison. The script lives in this site's
+ * repository, so the link resolves once the branch that carries it is public.
+ */
+export const REPRODUCE = {
+  command: "node scripts/reproduce-rail-recovery.mjs",
+  script: "scripts/reproduce-rail-recovery.mjs",
+  url: "https://github.com/ColonelKernel/zachscheffler-com/blob/portfolio/rebuild/scripts/reproduce-rail-recovery.mjs",
+} as const;
+
+/**
+ * The two parts of the case page that the home page links to directly. The
+ * values are the ids of those sections.
+ */
+export const ATLAS_SECTIONS = {
+  comparison: "comparison",
+  withdrawn: "withdrawn",
+} as const;
+
+/** A coefficient as the atlas's script prints it: three decimals, signed. */
+export const coefficient = (value: number): string =>
+  `${value < 0 ? "\u2212" : "+"}${Math.abs(value).toFixed(3)}`;
+
+/**
+ * Who did what. The atlas README credits the AI assistant, so the site does
+ * too. Draft wording, awaiting Zach's edit.
+ */
+export const ATLAS_ROLE =
+  "I chose the question and the sources, directed the build with an AI coding assistant, and did the checking, " +
+  "including withdrawing my own first cross-city result when it failed.";
+
+/** The question the comparison answers, as the first evidence card states it. */
+export const RECOVERY_QUESTION =
+  "Before an agency sets ridership assumptions for its fare and service plans, how far has its rail ridership " +
+  "recovered compared with peer systems?";
 
 const BART = recoveryRow("san-francisco-bart");
 const VTA = recoveryRow("san-jose");

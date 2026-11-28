@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 
 import RouteErrorBoundary from "./RouteErrorBoundary";
+import { useHashScroll } from "./useHashScroll";
 
 const routeFallback = (
   <div className="min-h-screen bg-background pt-24">
@@ -26,8 +27,8 @@ const Layout = () => {
   // click from a scrolled subnav would land the next route mid-page with no
   // signal to screen readers that anything changed. Reset scroll and move
   // focus on every pathname change — instantly, because index.css sets
-  // scroll-behavior: smooth on the root. Hash locations are left alone so
-  // in-page anchors keep working, and the initial load keeps native focus.
+  // scroll-behavior: smooth on the root. Hash locations are left alone here
+  // and handled by useHashScroll below, and the initial load keeps native focus.
   useEffect(() => {
     if (isInitialLoad.current) {
       isInitialLoad.current = false;
@@ -39,6 +40,10 @@ const Layout = () => {
       contentRef.current?.focus({ preventScroll: true });
     }
   }, [location.pathname, location.hash]);
+
+  // A location with a "#section" goes to that section: on first load, after a
+  // move from another page, and on the same page.
+  useHashScroll();
 
   return (
     // Column layout so the footer sits at the bottom of the viewport on a page

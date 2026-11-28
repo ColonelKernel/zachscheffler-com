@@ -139,7 +139,7 @@ export const CATALOG_INTELLIGENCE_JSONLD: RouteStructuredData = {
 export const TRANSIT_ATLAS_JSONLD: RouteStructuredData = {
   "@context": "https://schema.org",
   "@type": "TechArticle",
-  name: "World Transit Atlas: assembling 201 transit networks from open data",
+  name: "World Transit Atlas: rail ridership in 24 US systems, 2025 against 2019",
   description: ROUTE_META.transitAtlas.description,
   url: ROUTE_META.transitAtlas.path,
   author: {

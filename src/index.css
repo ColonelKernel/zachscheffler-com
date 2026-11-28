@@ -84,6 +84,13 @@
     scroll-margin-top: 5rem;
   }
 
+  /* A section that received focus because a link pointed at it (see
+     src/app/useHashScroll.ts) is a place to continue from, not a control, so
+     it draws no focus ring. */
+  section[tabindex="-1"]:focus {
+    outline: none;
+  }
+
   button {
     transition-property: transform, background-color, border-color, color, box-shadow, opacity, filter;
     transition-duration: 180ms;

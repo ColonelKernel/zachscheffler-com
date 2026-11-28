@@ -89,7 +89,7 @@ export const ROUTE_META = {
     path: "/projects/transit-atlas",
     title: "World Transit Atlas: Case Study | Zach Scheffler",
     description:
-      "How the transit atlas works: 201 metro and light-rail systems assembled from OpenStreetMap and open agency data, 966,031 vertices simplified to fit one static file, and why only 33 of them carry a monthly ridership series.",
+      "Rail ridership in 2025 against 2019 for 24 US systems, from the federal National Transit Database: the table, the method and the limits, and the cross-city result I withdrew. Part of the World Transit Atlas, 201 metro, light-rail and tram systems assembled from open data.",
   },
   sessionState: {
     path: "/projects/session-state",
