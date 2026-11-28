@@ -8,7 +8,7 @@
  *
  * Two hard rules, enforced by cv.test.ts:
  *   1. No phone number or street address — ever. The public contact channels
- *      are the site's contact form and the profiles in ARTIST_PROFILES.
+ *      are the email address below and the profiles in ARTIST_PROFILES.
  *   2. The Berklee credential is "M.M. Music Production, Technology &
  *      Innovation". Older résumés and LinkedIn say "M.A., Music Technology";
  *      that is stale and must not reappear here.
@@ -84,7 +84,7 @@ export const CV_PROFILE = {
    */
   target:
     "Targeting data science, research, software engineering, and creative technology roles, including the public and non-profit sectors \u2014 government agencies at every level, multilateral and international development organizations, foundations and research institutes, and the consultancies that serve them. Transportation and urban development is the specialism; the methods travel. San Francisco Bay Area or remote.",
-  /** Where to reach me — the contact form or email, never a phone number. */
+  /** Where to reach me — the contact section or email, never a phone number. */
   contactPath: "/#contact",
   email: "zachscheffler@gmail.com",
   site: "https://zachscheffler.com",
