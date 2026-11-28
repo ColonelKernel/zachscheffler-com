@@ -7,8 +7,8 @@ import CaseStudyFooter from "@/components/CaseStudyFooter";
 import { isInCaseStudyRing, type CaseStudySlug } from "@/components/caseStudyRing";
 import RouteHead, { type RouteStructuredData } from "@/components/seo/RouteHead";
 import { ROUTE_META } from "@/app/routeMeta";
+import LabelledRows from "@/components/ui/LabelledRows";
 import { buttonClasses } from "@/components/ui/button";
-import { cardClasses } from "@/components/ui/card";
 import { PROJECTS } from "@/content/projects";
 import { useFadeIn } from "@/hooks/useFadeIn";
 
@@ -156,22 +156,7 @@ const CaseStudyLayout = ({
 
             <CaseStudyFinding>{finding}</CaseStudyFinding>
 
-            <dl
-              className={cardClasses(
-                { padding: "none", flush: true },
-                "fade-up mb-16 divide-y divide-border",
-              )}
-            >
-              {glance.map((row) => (
-                <div
-                  key={row.label}
-                  className="grid gap-1 px-5 py-4 sm:grid-cols-[10rem_1fr] sm:gap-6"
-                >
-                  <dt className="text-sm font-medium text-foreground">{row.label}</dt>
-                  <dd className="text-sm leading-relaxed text-muted-foreground">{row.value}</dd>
-                </div>
-              ))}
-            </dl>
+            <LabelledRows rows={glance} className="fade-up mb-16" />
 
             <div className="fade-up max-w-2xl space-y-12">{children}</div>
 

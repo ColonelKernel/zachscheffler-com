@@ -62,7 +62,9 @@ test("projects page renders every card with working links", async ({ page, baseU
   expect(errors).toEqual([]);
 });
 
-test("homepage teaser links to /projects", async ({ page }) => {
+test("the homepage links to /projects, once", async ({ page }) => {
+  // The project list is out of the navigation. One clause in About is the way
+  // to it from here, and a strict lookup fails if there are none or two.
   await page.goto("/");
   const teaser = page.getByRole("link", { name: /all projects/i });
   await teaser.scrollIntoViewIfNeeded();

@@ -6,7 +6,9 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 
 import { ROUTE_META } from "@/app/routeMeta";
+import { ATLAS_SECTIONS, RECOVERY_PROOF } from "@/content/atlasFacts";
 import { POSITIONING } from "@/content/positioning";
+import { HOME_SECTIONS } from "@/content/siteNav";
 
 import Hero from "./Hero";
 
@@ -53,9 +55,29 @@ describe("Hero", () => {
     renderHero();
     const work = screen.getByRole("link", { name: /selected work/i });
     const cv = screen.getByRole("link", { name: "CV" });
-    expect(work).toHaveAttribute("href", "#evidence");
+    expect(work).toHaveAttribute("href", HOME_SECTIONS.evidence);
     expect(cv).toHaveAttribute("href", ROUTE_META.cv.path);
     expect(work.compareDocumentPosition(cv) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("shows one line of proof from the first piece of work, linked to the comparison", () => {
+    const { container } = renderHero();
+    const proof = container.querySelector("[data-hero-proof]");
+    expect(proof).not.toBeNull();
+    expect(proof).toHaveTextContent(RECOVERY_PROOF);
+
+    const link = screen.getByRole("link", { name: "See the comparison" });
+    expect(proof).toContainElement(link);
+    expect(link).toHaveAttribute(
+      "href",
+      `${ROUTE_META.transitAtlas.path}#${ATLAS_SECTIONS.comparison}`,
+    );
+
+    // After who the work was for, and before the buttons.
+    const clients = screen.getByText(POSITIONING.clients);
+    const work = screen.getByRole("link", { name: /selected work/i });
+    expect(clients.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(link.compareDocumentPosition(work) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("is text: no photograph, no decorative waveform, and not a full screen tall", () => {

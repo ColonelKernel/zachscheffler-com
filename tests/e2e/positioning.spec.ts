@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { EVIDENCE_CARDS, EVIDENCE_LABELS } from "../../src/content/evidence";
+
 /**
  * The positioning copy is the most consequential text on the site and, until
  * this file existed, the only text nothing asserted. Incidental strings were
@@ -90,16 +92,33 @@ test("the CV does not promote the student project to paid work", async ({ page }
   await expect(page.locator("#engagements")).not.toContainText("Kyrgyz");
 });
 
-test("the transportation evidence is on the homepage, not one click away", async ({ page }) => {
+test("the transportation evidence is on the homepage, set out the same way on every card", async ({
+  page,
+}) => {
   await page.goto("/");
 
-  // The atlas used to be reachable from here only through an Evidence card's
-  // CTA. The specialism is transportation, and the largest artifact on the
-  // site has to be visible as work rather than linked as a claim.
-  await expect(
-    page.locator("main").getByRole("link", { name: /transit atlas|case study/i }).first(),
-  ).toBeVisible();
-  await expect(page.locator("main")).toContainText("201");
+  // The specialism is transportation, so the transit work is on this page as
+  // work, not behind a link: the first card, with its finding in full.
+  const cards = page.locator("#evidence").getByRole("article");
+  await expect(cards).toHaveCount(EVIDENCE_CARDS.length);
+
+  // Every card answers the same five questions in the same order. This used
+  // to check that the page contained "201", which "2019" also satisfies.
+  for (let index = 0; index < EVIDENCE_CARDS.length; index += 1) {
+    await expect(cards.nth(index).locator("dt")).toHaveText([...EVIDENCE_LABELS]);
+  }
+
+  const atlas = cards.first();
+  await expect(atlas.getByRole("heading", { level: 3 })).toHaveText("World Transit Atlas");
+  await expect(atlas).toContainText("No agency asked for it.");
+  await expect(atlas.getByRole("link", { name: "Comparison, method and limits" })).toHaveAttribute(
+    "href",
+    "/projects/transit-atlas#comparison",
+  );
+  await expect(atlas.getByRole("link", { name: "The finding that did not survive" })).toHaveAttribute(
+    "href",
+    "/projects/transit-atlas#withdrawn",
+  );
 });
 
 const EVIDENCE_ROUTES = [

@@ -120,6 +120,36 @@ test("following the same section link twice returns to the section", async ({ pa
   await expectLandedOn(page, "about");
 });
 
+test("a card's link lands on the comparison, on a page that has not loaded yet", async ({ page }) => {
+  // The hardest case: the section is on another page, and that page arrives
+  // as its own chunk after the click.
+  await page.goto("/");
+  await page
+    .locator("#evidence")
+    .getByRole("link", { name: "Comparison, method and limits" })
+    .click();
+
+  await expect(page).toHaveURL(/\/projects\/transit-atlas#comparison$/);
+  await expectLandedOn(page, "comparison");
+});
+
+test("a card's second link lands on the finding that did not survive", async ({ page }) => {
+  await page.goto("/");
+  await page
+    .locator("#evidence")
+    .getByRole("link", { name: "The finding that did not survive" })
+    .click();
+
+  await expect(page).toHaveURL(/\/projects\/transit-atlas#withdrawn$/);
+  await expectLandedOn(page, "withdrawn");
+});
+
+test("a cold load of the comparison's address lands on the comparison", async ({ page }) => {
+  // What someone gets when the link is pasted into an email.
+  await page.goto("/projects/transit-atlas#comparison");
+  await expectLandedOn(page, "comparison");
+});
+
 test("the footer's contact link lands on the contact section", async ({ page }) => {
   await page.goto("/cv");
   const contact = page.locator("footer").getByRole("link", { name: "Contact", exact: true });

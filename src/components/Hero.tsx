@@ -3,7 +3,9 @@ import { Link } from "react-router-dom";
 
 import { ROUTE_META } from "@/app/routeMeta";
 import { buttonClasses } from "@/components/ui/button";
+import { EVIDENCE_CARDS, leadingProof } from "@/content/evidence";
 import { POSITIONING } from "@/content/positioning";
+import { HOME_SECTIONS } from "@/content/siteNav";
 
 /**
  * The first screen: who this is, what work he is looking for, and who the
@@ -15,9 +17,17 @@ import { POSITIONING } from "@/content/positioning";
  * below the fold. It is now short enough that the first piece of work starts
  * on the same screen.
  *
- * Every sentence comes from positioning.ts. Nothing here is written twice.
+ * Every sentence comes from positioning.ts, except one: the line of proof
+ * under the past clients. That is the first piece of selected work in one
+ * sentence, with a link straight to the comparison behind it, so a reader who
+ * goes no further than this screen has still been shown something checkable.
+ * It is read from evidence.ts, and whichever piece is first there supplies it.
+ *
+ * Nothing here is written twice.
  */
 const Hero = () => {
+  const proof = leadingProof(EVIDENCE_CARDS);
+
   return (
     // pt-16 clears the fixed navigation bar, which is h-16.
     <section id="hero" className="scroll-mt-24 border-b border-border/60 bg-background pt-16">
@@ -52,10 +62,26 @@ const Hero = () => {
           {POSITIONING.clients}
         </p>
 
+        {proof && (
+          <p
+            data-hero-proof
+            className="mt-4 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground"
+          >
+            <span className="font-medium text-foreground">Work sample: </span>
+            {proof.text}{" "}
+            <Link
+              to={proof.link.to}
+              className="whitespace-nowrap font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary"
+            >
+              {proof.link.label}
+            </Link>
+          </p>
+        )}
+
         <div className="mt-8 flex flex-wrap gap-3">
-          <a href="#evidence" className={buttonClasses({ size: "lg" })}>
+          <Link to={HOME_SECTIONS.evidence} className={buttonClasses({ size: "lg" })}>
             Selected work <ArrowDown size={16} aria-hidden="true" />
-          </a>
+          </Link>
           <Link
             to={ROUTE_META.cv.path}
             className={buttonClasses({ variant: "secondary", size: "lg" })}

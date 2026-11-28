@@ -262,6 +262,15 @@ export const RECOVERY_FINDING =
   `Muni light rail and cable cars ${percent(recoveryShare(MUNI))}, ` +
   `Sacramento light rail ${percent(recoveryShare(SACRAMENTO))}.`;
 
+/**
+ * The same comparison in one line, for the first screen of the home page. It
+ * keeps the Finding's wording ("the median of the systems"): with an even
+ * number of systems there is no single system in the middle to point at.
+ */
+export const RECOVERY_PROOF =
+  `In ${NTD.compareYear} the median of ${RECOVERY_ROWS.length} US rail systems carried ${percent(RECOVERY_MEDIAN)} ` +
+  `of its ${NTD.baseYear} boardings, by the federal count. BART carried ${percent(recoveryShare(BART))}.`;
+
 /** Denver with and without its commuter rail, for the Limit line. */
 export const DENVER_LIGHT_RAIL_ONLY = wholePercent(recoveryShare(DENVER));
 export const DENVER_WITH_COMMUTER_RAIL = wholePercent(

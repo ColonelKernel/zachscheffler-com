@@ -54,9 +54,9 @@ function sourceFiles(dir: string): string[] {
 /**
  * Strips block and line comments before scanning.
  *
- * SystemsPreview.tsx documents the exact bug this file exists to prevent, and
- * a scanner that reads its own postmortem as a violation is a scanner nobody
- * keeps.
+ * A source file may describe, in a comment, the exact bug this file exists to
+ * prevent, and a scanner that reads a postmortem as a violation is a scanner
+ * nobody keeps.
  */
 function code(source: string): string {
   return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
