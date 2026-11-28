@@ -62,6 +62,103 @@ test("the atlas page's contact link lands on the contact section", async ({ page
   await expectLandedOn(page, "contact");
 });
 
+/** The bar at the top of the page, as opposed to any link in the page itself. */
+const mainNav = (page: Page) => page.getByRole("navigation", { name: "Main" });
+
+/**
+ * The bar marks this section's link as where the reader is, and no other.
+ *
+ * It used to mark the section before the one just arrived at: the bar compared
+ * against its own number while the stylesheet put the section somewhere else.
+ */
+async function expectMarked(page: Page, name: string) {
+  const nav = mainNav(page);
+  await expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute(
+    "aria-current",
+    "location",
+  );
+  await expect(nav.locator("[aria-current]")).toHaveCount(1);
+}
+
+test("the bar's Selected Work link lands on the selected work from another page", async ({ page }) => {
+  await page.goto("/cv");
+  await mainNav(page).getByRole("link", { name: "Selected Work", exact: true }).click();
+
+  await expect(page).toHaveURL(/\/#evidence$/);
+  await expectLandedOn(page, "evidence");
+  await expectMarked(page, "Selected Work");
+});
+
+test("on the home page itself, the bar's links move to their sections", async ({ page }) => {
+  await page.goto("/");
+  const nav = mainNav(page);
+
+  await nav.getByRole("link", { name: "Contact", exact: true }).click();
+  await expect(page).toHaveURL(/\/#contact$/);
+  await expectLandedOn(page, "contact");
+  await expectMarked(page, "Contact");
+
+  // And back up the page, which a link that only ever scrolled down would miss.
+  await nav.getByRole("link", { name: "Selected Work", exact: true }).click();
+  await expect(page).toHaveURL(/\/#evidence$/);
+  await expectLandedOn(page, "evidence");
+  await expectMarked(page, "Selected Work");
+
+  await nav.getByRole("link", { name: "About", exact: true }).click();
+  await expect(page).toHaveURL(/\/#about$/);
+  await expectLandedOn(page, "about");
+  await expectMarked(page, "About");
+});
+
+test("following the same section link twice returns to the section", async ({ page }) => {
+  await page.goto("/#about");
+  await expectLandedOn(page, "about");
+
+  // The reader scrolls away; the address still says #about.
+  await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
+  await mainNav(page).getByRole("link", { name: "About", exact: true }).click();
+  await expectLandedOn(page, "about");
+});
+
+test("the footer's contact link lands on the contact section", async ({ page }) => {
+  await page.goto("/cv");
+  const contact = page.locator("footer").getByRole("link", { name: "Contact", exact: true });
+  await contact.scrollIntoViewIfNeeded();
+  await contact.click();
+
+  await expect(page).toHaveURL(/\/#contact$/);
+  await expectLandedOn(page, "contact");
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test("the menu's links land on their sections and close the menu", async ({ page }) => {
+    await page.goto("/cv");
+    const toggle = page.getByRole("button", { name: "Toggle menu" });
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+    await mainNav(page).getByRole("link", { name: "About", exact: true }).click();
+    await expect(page).toHaveURL(/\/#about$/);
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expectLandedOn(page, "about");
+  });
+
+  test("the menu covers the page behind it", async ({ page }) => {
+    // Its background class once named an opacity Tailwind does not generate,
+    // so the menu had no background and the page showed through as a blur.
+    await page.goto("/");
+    await page.getByRole("button", { name: "Toggle menu" }).click();
+
+    const alpha = await page.locator("#site-menu").evaluate((el) => {
+      const parts = getComputedStyle(el).backgroundColor.match(/[\d.]+/g)?.map(Number) ?? [];
+      return parts.length >= 4 ? parts[3] : parts.length === 3 ? 1 : 0;
+    });
+    expect(alpha).toBeGreaterThan(0.9);
+  });
+});
+
 test("focus moves with the jump, so the next Tab continues from the section", async ({ page }) => {
   await page.goto("/#contact");
   await expectLandedOn(page, "contact");

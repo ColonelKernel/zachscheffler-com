@@ -17,6 +17,7 @@ import {
   percent,
   recoveryShare,
 } from "@/content/atlasFacts";
+import { HOME_SECTIONS } from "@/content/siteNav";
 
 import TransitAtlasCaseStudy from "./TransitAtlasCaseStudy";
 
@@ -135,9 +136,12 @@ describe("TransitAtlasCaseStudy", () => {
     const work = screen.getAllByRole("link", { name: "Selected work" });
     // Once above the title and once at the end.
     expect(work).toHaveLength(2);
-    for (const link of work) expect(link).toHaveAttribute("href", "/#evidence");
+    for (const link of work) expect(link).toHaveAttribute("href", HOME_SECTIONS.evidence);
     expect(screen.getByRole("link", { name: "CV" })).toHaveAttribute("href", ROUTE_META.cv.path);
-    expect(screen.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/#contact");
+    expect(screen.getByRole("link", { name: "Contact" })).toHaveAttribute(
+      "href",
+      HOME_SECTIONS.contact,
+    );
   });
 
   it("opens every outside link in a new tab, safely", () => {

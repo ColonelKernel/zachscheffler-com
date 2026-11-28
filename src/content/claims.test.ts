@@ -39,6 +39,7 @@ const PROFESSIONAL_SOURCES = [
   "src/content/atlasFacts.ts",
   "src/content/cv.ts",
   "src/content/positioning.ts",
+  "src/content/siteNav.ts",
   "src/pages/CVPage.tsx",
   "src/pages/Index.tsx",
   "src/pages/TransitAtlasCaseStudy.tsx",

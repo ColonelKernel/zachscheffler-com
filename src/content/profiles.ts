@@ -8,14 +8,20 @@
  * description and credit line into the entry chunk of every route. Measured at
  * +1.2 KB gzip on the initial graph before this split.
  *
- * Read by the JSON-LD sameAs, the navbar icon row, the footer, the contact
- * page, and CV_PROFILE.profiles.
+ * There are two lists. PROFESSIONAL_PROFILES is the pair a hiring reader
+ * checks, and it is all the bar at the top and the footer show (through
+ * content/siteNav.ts). ARTIST_PROFILES adds the music profiles to that pair;
+ * it is read by the JSON-LD sameAs, the contact section and CV_PROFILE.profiles.
  */
+export const PROFESSIONAL_PROFILES = {
+  linkedin: "https://www.linkedin.com/in/zscheff/",
+  github: "https://github.com/ColonelKernel",
+};
+
 export const ARTIST_PROFILES = {
   spotify: "https://open.spotify.com/artist/3np4vEs0UOE5zFEXmFEc9L",
   soundcloud: "https://soundcloud.com/streetcarscandal",
   youtube: "https://www.youtube.com/@ColonelKernel22",
   instagram: "https://www.instagram.com/streetcarscandal/",
-  linkedin: "https://www.linkedin.com/in/zscheff/",
-  github: "https://github.com/ColonelKernel",
+  ...PROFESSIONAL_PROFILES,
 };

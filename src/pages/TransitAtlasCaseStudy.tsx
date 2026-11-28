@@ -30,6 +30,7 @@ import {
   recoveryRow,
   recoveryShare,
 } from "@/content/atlasFacts";
+import { HOME_SECTIONS } from "@/content/siteNav";
 
 /**
  * The work sample behind the first piece of selected work on the home page.
@@ -58,10 +59,6 @@ const BELOW_BART = RECOVERY_RANKED.slice(0, BART_RANK - 1).map((row) => row.city
 const MODE_KEY = Object.entries(NTD_MODES)
   .map(([code, name]) => `${code} ${name}`)
   .join(" · ");
-
-/** Where the page sends a reader who has finished it. */
-const HOME_WORK = "/#evidence";
-const HOME_CONTACT = "/#contact";
 
 const AT_A_GLANCE: { label: string; value: string }[] = [
   { label: "Question", value: RECOVERY_QUESTION },
@@ -175,7 +172,7 @@ const WayOnward = () => (
   <div className="fade-up mt-14 border-t border-border/70 pt-8">
     <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted-foreground">
       <Link
-        to={HOME_WORK}
+        to={HOME_SECTIONS.evidence}
         className="inline-flex items-center gap-2 transition-colors hover:text-foreground"
       >
         <ArrowLeft size={16} aria-hidden="true" /> Selected work
@@ -183,7 +180,7 @@ const WayOnward = () => (
       <Link to={ROUTE_META.cv.path} className="transition-colors hover:text-foreground">
         CV
       </Link>
-      <Link to={HOME_CONTACT} className="transition-colors hover:text-foreground">
+      <Link to={HOME_SECTIONS.contact} className="transition-colors hover:text-foreground">
         Contact
       </Link>
     </div>
@@ -209,7 +206,7 @@ const TransitAtlasCaseStudy = () => (
     jsonLd={TRANSIT_ATLAS_JSONLD}
     eyebrow="Independent project · public data"
     title="World Transit Atlas"
-    backLink={{ to: HOME_WORK, label: "Selected work" }}
+    backLink={{ to: HOME_SECTIONS.evidence, label: "Selected work" }}
     contribution={ATLAS_ROLE}
     lede={
       <>
