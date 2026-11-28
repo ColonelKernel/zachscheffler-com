@@ -55,7 +55,6 @@ test("cv page renders the verified timeline and education", async ({ page, baseU
 test("cv page never exposes a phone number", async ({ page }) => {
   await page.goto("/cv");
   const body = (await page.locator("body").innerText()).replace(/\s+/g, " ");
-  expect(body).not.toContain("510.435.6431");
   expect(body).not.toMatch(/(?:\+?\d{1,2}[\s.-])?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}/);
 });
 

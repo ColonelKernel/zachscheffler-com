@@ -34,10 +34,10 @@ const serialized = JSON.stringify({
 
 describe("CV publishing safeguards", () => {
   it("contains no phone number", () => {
-    // Classic NANP shapes: 510.435.6431, 510-435-6431, (510) 435 6431, +1 510 435 6431
+    // Classic NANP shapes, shown with made-up digits: (555) 010-0142,
+    // 555-010-0142, 555.010.0142, +1 555 010 0142
     const phonePattern = /(?:\+?\d{1,2}[\s.-])?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}/;
     expect(phonePattern.test(serialized)).toBe(false);
-    expect(serialized).not.toContain("510.435.6431");
   });
 
   it("never states the stale Berklee credential", () => {

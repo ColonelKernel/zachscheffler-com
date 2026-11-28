@@ -73,9 +73,8 @@ const Hero = () => {
           </div>
 
           <p className="max-w-xl text-sm leading-relaxed text-white/55">
-            UCLA M.P.P., Public policy foundations. Creative technology practice. → World Bank → NORC at the
-            University of Chicago → Rios Partners data strategy → MIT Applied Data
-            Science.
+            UCLA M.P.P. → World Bank → NORC at the University of Chicago → Rios
+            Partners data strategy → MIT Applied Data Science.
           </p>
 
           <p className="max-w-xl text-sm leading-relaxed text-white/75">

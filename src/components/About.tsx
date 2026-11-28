@@ -55,8 +55,9 @@ const About = () => {
                 enumeration teams in two provinces cannot also write the scraper that
                 recovers six million exam records from a portal with no bulk export, and
                 most people who can write the scraper have never watched a survey
-                instrument fail in the field. I have done both, for the same client, in the
-                same year. My music practice contributes a second set of engineering problems: timing,
+                instrument fail in the field. I have done both: the fieldwork for the World
+                Bank, the scraper at NORC for a USAID country strategy. My music practice
+                contributes a second set of engineering problems: timing,
                 interaction, and tools that keep the performer in control. The recordings are{" "}
                 <Link
                   to={ROUTE_META.work.path}
