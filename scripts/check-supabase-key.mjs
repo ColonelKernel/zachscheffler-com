@@ -7,8 +7,8 @@
  * string, but agreement is not liveness: for an unknown stretch DEPLOY.md
  * carried `sb_publishable_k8udo0mt3Rem4VtHagQpsg_rHG6s1qV`, which is not
  * registered to this project at all and returns 401. A consistent, revoked key
- * fails silently — the contact form compiles down to its "reach out directly"
- * fallback and nothing reports it.
+ * fails silently: the build passes, and the first sign is the edge-function
+ * calls from /music-analytics being refused.
  *
  * Read-only, and the key is public: it ships verbatim in the client bundle,
  * so this makes exactly the request any visitor's browser already makes.

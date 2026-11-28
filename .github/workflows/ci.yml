@@ -14,8 +14,9 @@ on:
   workflow_dispatch:
 
 # PUBLIC values, shipped verbatim in the site bundle — not secrets. They must
-# be present at build time or the contact form compiles out entirely
-# (BACKEND_CONFIGURED in src/components/Contact.tsx).
+# be present at build time or the Supabase client throws in the browser and
+# two tabs of /music-analytics fail to mount
+# (src/integrations/supabase/client.ts).
 env:
   VITE_SUPABASE_URL: https://uqcjivqzilisngdwtdzl.supabase.co
   VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_hzOztH5IFInSeS1yIJnCNA_8LpEsKTD
