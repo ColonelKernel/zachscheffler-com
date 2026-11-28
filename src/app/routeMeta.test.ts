@@ -44,6 +44,14 @@ describe("static shell metadata stays in sync with ROUTE_META", () => {
     expect(indexHtml).toContain(`<meta name="twitter:description" content="${description}">`);
   });
 
+  it("index.html preloads no image", () => {
+    // The hero was a photograph, preloaded here and stripped again from every
+    // other route by the stamp plugin. The hero is text now, and a preload
+    // left behind would make every visitor download a picture no page shows.
+    expect(indexHtml).not.toMatch(/<link rel="preload" as="image"/);
+    expect(indexHtml).not.toContain("hero-photo");
+  });
+
   it("sitemap.xml lists exactly the real routes, each on the site origin", () => {
     const locs = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
     const expected = realPaths.map((path) => (path === "/" ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${path}`));
