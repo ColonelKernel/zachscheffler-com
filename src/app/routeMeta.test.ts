@@ -30,6 +30,13 @@ describe("static shell metadata stays in sync with ROUTE_META", () => {
     expect(indexHtml).toContain(`<title>${ROUTE_META.home.title}</title>`);
   });
 
+  it("index.html link-preview titles match the home route title", () => {
+    // A link preview shows og:title, not <title>. The two were free to differ.
+    const title = ROUTE_META.home.title;
+    expect(indexHtml).toContain(`<meta property="og:title" content="${title}">`);
+    expect(indexHtml).toContain(`<meta name="twitter:title" content="${title}">`);
+  });
+
   it("index.html description metas match the home route description", () => {
     const description = ROUTE_META.home.description;
     expect(indexHtml).toContain(`<meta name="description" content="${description}">`);

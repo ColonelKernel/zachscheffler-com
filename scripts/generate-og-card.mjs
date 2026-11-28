@@ -8,7 +8,7 @@
  * busking with a classical guitar in a park, 25% of the frame black pillarbox
  * bars, captioned "playing guitar in Valencia, Spain". That is the image
  * LinkedIn, Slack and iMessage rendered when anyone shared the CV of someone
- * positioning as a data scientist in the Bay Area.
+ * applying for policy and data roles in the Bay Area.
  *
  * A card is read at thumbnail size in a scrolling feed. Text survives that
  * scale; a photograph does not. So the card is typographic.
@@ -31,6 +31,11 @@
  * the CV constants. Change the headline without regenerating and the suite
  * fails, which is the same guarantee a build plugin would give.
  *
+ * The strings in CARD below are copies of src/content/positioning.ts. This file
+ * cannot import TypeScript, so src/content/positioning.test.ts reads it as text
+ * and fails when a copy differs. Do not import this file from a test: it starts
+ * a browser and rewrites the image as soon as it loads.
+ *
  *     npm run og-card
  */
 
@@ -50,10 +55,13 @@ export const CARD = {
   width: 1200,
   height: 630,
   name: "Zach Scheffler",
-  title: "Data Scientist & Creative Systems Engineer",
+  // The headline in its two tiers: the role, then the subjects inside it.
+  title: "Transportation policy analyst",
+  focus: "Transit fares, access, and performance",
   location: "San Francisco Bay Area",
   availability: "Open to new roles",
-  credentials: "UCLA M.P.P. · World Bank · NORC at the University of Chicago · Rios Partners",
+  credentials:
+    "Past work for the World Bank, and for USAID and CMS through NORC and Rios Partners. M.P.P., UCLA.",
 };
 
 // Straight from src/index.css :root — kept in sync by ogCard.test.ts.
@@ -92,8 +100,12 @@ body{
 h1{font-family:"Space Grotesk",system-ui,sans-serif;font-size:96px;font-weight:700;line-height:1.02;letter-spacing:-.022em}
 h2{font-family:"Space Grotesk",system-ui,sans-serif;font-size:53px;font-weight:500;line-height:1.15;
   letter-spacing:-.012em;color:rgba(255,255,255,.82);margin-top:18px}
-hr{border:0;border-top:1px solid ${TOKENS.border};margin:44px 0 26px}
-.cred{font-size:23px;line-height:1.45;color:${TOKENS.muted}}
+.focus{font-family:"Space Grotesk",system-ui,sans-serif;font-size:36px;font-weight:500;line-height:1.25;
+  letter-spacing:-.008em;color:rgba(255,255,255,.72);margin-top:14px}
+hr{border:0;border-top:1px solid ${TOKENS.border};margin:40px 0 26px}
+/* One line at this size. If the sentence grows, balance the wrap so a single
+   word is never left alone on the second line. */
+.cred{font-size:22px;line-height:1.45;color:${TOKENS.muted};text-wrap:balance}
 </style>
 <div class="eyebrow">
   <span class="where">${CARD.location}</span>
@@ -101,6 +113,7 @@ hr{border:0;border-top:1px solid ${TOKENS.border};margin:44px 0 26px}
 </div>
 <h1>${CARD.name}</h1>
 <h2>${CARD.title}</h2>
+<p class="focus">${CARD.focus}</p>
 <hr>
 <p class="cred">${CARD.credentials}</p>`;
 }

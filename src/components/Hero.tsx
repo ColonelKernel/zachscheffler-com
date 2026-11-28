@@ -2,6 +2,7 @@ import { ArrowRight, FileText } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { buttonClasses } from "@/components/ui/button";
+import { POSITIONING } from "@/content/positioning";
 
 // Decorative only, and deliberately abstract rather than a waveform readout:
 // it is the one audio motif left in the first screenful, and it reads as a
@@ -48,18 +49,15 @@ const Hero = () => {
           </div>
 
           <div className="space-y-5">
-            {/* Two tiers rather than one long line. The sector is the headline
-                because it is the market being addressed and it is where the
-                seven years are; the specialism sits under it because the M.P.P.
-                is literally titled "Transportation & Urban Development".
-                Splitting them also keeps both lines short: the single-line
-                version ran 42 characters and wrapped to three lines at 375px. */}
-            <h1 className="text-[2.6rem] font-bold leading-[1.05] text-white sm:text-5xl md:text-6xl lg:text-[4rem] [text-shadow:_0_2px_20px_rgba(0,0,0,0.6)]">
-              Data Scientist & Creative Systems Engineer
+            {/* The approved headline, in two tiers inside one heading: the
+                role, then the subjects inside it. Both come from
+                positioning.ts, as the page title and the CV line do. */}
+            <h1 className="text-4xl font-bold leading-[1.05] text-white sm:text-5xl md:text-6xl lg:text-[4rem] [text-shadow:_0_2px_20px_rgba(0,0,0,0.6)]">
+              <span className="block">{POSITIONING.role}</span>
+              <span className="mt-4 block text-lg font-medium leading-snug tracking-tight text-white/80 md:text-2xl">
+                {POSITIONING.focus}
+              </span>
             </h1>
-            <p className="text-lg font-medium tracking-tight text-white/80 md:text-2xl">
-              Public policy foundations. Creative technology practice.
-            </p>
 
             <p className="max-w-xl text-base leading-relaxed text-white/75 md:text-lg">
               Seven years of applied data work for governments, multilaterals and

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ROUTE_META } from "./routeMeta";
-import { CV_JSONLD, ROUTE_JSONLD, WORK_JSONLD } from "./routeStructuredData";
+import { CV_JSONLD, HOME_JSONLD, ROUTE_JSONLD, WORK_JSONLD } from "./routeStructuredData";
 import { CV_PROFILE } from "../content/cv";
 import { ARTIST_PROFILES } from "../content/profiles";
 
@@ -39,6 +39,17 @@ describe("routeStructuredData", () => {
     expect(CV_JSONLD.jobTitle).toBe(CV_PROFILE.headline);
     expect(CV_JSONLD.description).toBe(CV_PROFILE.summary);
     expect(CV_JSONLD.sameAs).toEqual(Object.values(CV_PROFILE.profiles));
+  });
+
+  it("describes the same person on the home page and on the CV, with no employer", () => {
+    expect(HOME_JSONLD["@type"]).toBe("Person");
+    expect(HOME_JSONLD.name).toBe(CV_JSONLD.name);
+    expect(HOME_JSONLD.jobTitle).toBe(CV_JSONLD.jobTitle);
+    // jobTitle is the site headline, which names work he is pursuing. Neither
+    // entry may add an employer beside it.
+    for (const entry of [HOME_JSONLD, CV_JSONLD]) {
+      expect(Object.keys(entry)).not.toContain("worksFor");
+    }
   });
 
   it("the work entry mirrors the verified artist profiles", () => {

@@ -66,8 +66,11 @@ const CVPage = () => {
               <h1 className="type-h1 mb-4">
                 {CV_PROFILE.name}
               </h1>
-              <p className="text-lg text-muted-foreground mb-2">
-                {CV_PROFILE.headline} · {CV_PROFILE.location}
+              <p className="text-lg leading-snug text-foreground">
+                {CV_PROFILE.headline}
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {CV_PROFILE.location}
               </p>
               <p className="text-muted-foreground leading-relaxed max-w-2xl mt-5">
                 {CV_PROFILE.summary}

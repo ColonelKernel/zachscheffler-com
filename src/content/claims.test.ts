@@ -38,12 +38,30 @@ const PROFESSIONAL_SOURCES = [
   "src/components/Services.tsx",
   "src/content/atlasFacts.ts",
   "src/content/cv.ts",
+  "src/content/positioning.ts",
   "src/pages/CVPage.tsx",
   "src/pages/Index.tsx",
   "src/pages/TransitAtlasCaseStudy.tsx",
 ];
 
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
+
+/**
+ * What a crawler reads from the static shell: the title and every `content`
+ * attribute, one per line. proseOf() drops a tag whole, attributes included,
+ * so without this the descriptions in index.html never reached the rules.
+ */
+function headCopy(html: string): string {
+  const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? "";
+  const contents = [...html.matchAll(/\scontent="([^"]*)"/g)].map((match) => match[1]);
+  return [title, ...contents].join("\n");
+}
+
+const isHtml = (path: string) => path.endsWith(".html");
+
+/** The copy in one file, and whether its line breaks are only wraps. */
+const copyOf = (path: string) => (isHtml(path) ? headCopy(read(path)) : proseOf(read(path)));
+const claimsIn = (path: string) => findClaims(copyOf(path), { wrapped: !isHtml(path) });
 
 describe("never-claim rules", () => {
   it("covers every item on the owner's list", () => {
@@ -109,8 +127,15 @@ describe("professional surfaces", () => {
   it("scans files that exist and contain prose", () => {
     for (const path of PROFESSIONAL_SOURCES) {
       expect(existsSync(join(ROOT, path)), `${path} is listed but missing`).toBe(true);
-      expect(sentences(proseOf(read(path)), { wrapped: true }).length, path).toBeGreaterThan(0);
+      expect(sentences(copyOf(path), { wrapped: !isHtml(path) }).length, path).toBeGreaterThan(0);
     }
+  });
+
+  it("reads the descriptions in index.html, not just the text between its tags", () => {
+    const copy = headCopy(read("index.html"));
+    expect(copy).toContain("I use public data, program evaluation, and maps");
+    const planted = headCopy('<meta name="description" content="This analysis was commissioned by BART.">');
+    expect(findClaims(planted).map((hit) => hit.rule)).toEqual(["agency-commissioning"]);
   });
 
   it("would notice a claim planted in a real file", () => {
@@ -124,16 +149,14 @@ describe("professional surfaces", () => {
 
   it("make none of the claims on the list", () => {
     const hits = PROFESSIONAL_SOURCES.flatMap((path) =>
-      findClaims(proseOf(read(path)), { wrapped: true }).map(
-        (hit) => `${path} [${hit.forbids}] ${hit.sentence.slice(0, 200)}`,
-      ),
+      claimsIn(path).map((hit) => `${path} [${hit.forbids}] ${hit.sentence.slice(0, 200)}`),
     );
     // Listed rather than counted, so a failure names the file and the sentence.
     expect(hits).toEqual([]);
   });
 
   it("keeps no exception past the sentence it was written for", () => {
-    const corpus = PROFESSIONAL_SOURCES.map((path) => proseOf(read(path)).replace(/\s+/g, " ")).join("\n");
+    const corpus = PROFESSIONAL_SOURCES.map((path) => copyOf(path).replace(/\s+/g, " ")).join("\n");
     const stale = CLAIM_EXCEPTIONS.filter((exception) => !corpus.includes(exception.text));
     expect(stale).toEqual([]);
     for (const exception of CLAIM_EXCEPTIONS) {

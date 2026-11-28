@@ -4,9 +4,13 @@
  * feeds its <RouteHead> from its entry here — paths and titles cannot
  * drift between the router and the page heads.
  *
- * Keep this module dependency-free: the Playwright suite imports it
- * directly to assert titles during navigation.
+ * Keep this module to one import, by relative path: positioning.ts, which has
+ * no imports of its own. The Playwright suite and the Vite build plugins load
+ * this file directly, where the "@/" alias does not resolve, and everything it
+ * imports lands in the entry bundle.
  */
+
+import { HOME_DESCRIPTION, HOME_TITLE } from "../content/positioning";
 
 export interface AppRouteMeta {
   /** react-router path pattern; also the canonical path for real pages */
@@ -18,11 +22,11 @@ export interface AppRouteMeta {
 export const ROUTE_META = {
   home: {
     path: "/",
-    // Matches the static index.html title exactly, so the pre-hydration and
-    // hydrated titles never differ.
-    title: "Zach Scheffler — Data Scientist & Creative Systems Engineer",
-    description:
-      "Data scientist and creative systems engineer in the San Francisco Bay Area. Public-policy experience with the World Bank, USAID through NORC, and CMS through Rios Partners; open-data tools, musical instruments, and inspectable audio systems.",
+    // Both come from positioning.ts. index.html repeats them by hand, and
+    // routeMeta.test.ts fails if the two differ, so the title a crawler reads
+    // and the title the app sets are the same string.
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
   },
   toolsIndex: {
     path: "/tools",

@@ -93,9 +93,18 @@ export function drawCvPdf<T extends CvPdfDoc>(doc: T): T {
   doc.text(CV_PROFILE.name, margin, y);
   y += 7;
 
+  // The headline goes through the wrapper as one string and the location takes
+  // the next line. Drawn together they were one unwrapped line, which a longer
+  // headline pushes past the right margin.
   doc.setFontSize(11);
-  doc.setTextColor(90);
-  doc.text(`${CV_PROFILE.headline} — ${CV_PROFILE.location}`, margin, y);
+  doc.setTextColor(60);
+  for (const line of doc.splitTextToSize(CV_PROFILE.headline, width)) {
+    doc.text(line, margin, y);
+    y += 5;
+  }
+  doc.setFontSize(9.5);
+  doc.setTextColor(110);
+  doc.text(CV_PROFILE.location, margin, y);
   y += 6;
 
   // The PDF travels through pipelines detached from the site, so the header

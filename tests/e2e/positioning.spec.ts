@@ -6,34 +6,26 @@ import { expect, test } from "@playwright/test";
  * pinned tightly while the H1, the location, and the contact form's categories
  * were free to drift back to a framing aimed at a different market.
  *
- * The target is government, multilateral and non-profit research, plus the
- * consultancies that serve them, with transportation and urban development as
- * the specialism rather than the whole claim. Tests that used to pin an
- * evidence-before-music DOM order are gone because the music is gone from this
- * page; tests/e2e/work.spec.ts holds that it stayed gone.
+ * The target, since 27 November 2026, is transit policy and data roles in the
+ * Bay Area: fares, rider access and performance. The earlier public-sector
+ * history is the evidence for it, not a second headline. Tests that used to pin
+ * an evidence-before-music DOM order are gone because the music is gone from
+ * this page; tests/e2e/work.spec.ts holds that it stayed gone.
  *
  * These assertions encode decisions, not phrasing. Each one can be satisfied by
  * many wordings; what they forbid is the specific regression.
  */
 
-test("the homepage connects data science and creative systems with the right location", async ({
-  page,
-}) => {
+test("the homepage states the role, the focus and the right location", async ({ page }) => {
   await page.goto("/");
 
-  // The identity a screener reads first. The sector leads because that is
-  // where the seven years are — World Bank, USAID through NORC, CMS through
-  // Rios — and because government, multilateral and non-profit postings screen
-  // on "policy" and "public" before they screen on tooling.
+  // The headline Zach approved: the role he is pursuing, then the subjects
+  // inside it. Both tiers sit in the one heading a screener reads first, and
+  // there is exactly one such heading.
+  await expect(page.locator("h1")).toHaveCount(1);
   const h1 = page.locator("h1").first();
-  await expect(h1).toContainText("Creative Systems Engineer");
-  await expect(h1).toContainText("Data Scientist");
-
-  // The specialism survives the reframe rather than being replaced by it: the
-  // UCLA M.P.P. is literally titled Transportation & Urban Development, and
-  // the transit atlas is the largest artifact on the site. It sits below the
-  // H1, not inside it.
-  await expect(page.locator("main")).toContainText("Transportation");
+  await expect(h1).toContainText("Transportation policy analyst");
+  await expect(h1).toContainText("Transit fares, access, and performance");
 
   // He lives in the Bay Area. Saying Valencia reads as sponsorship and a
   // nine-hour gap to anyone screening on location.
@@ -47,8 +39,8 @@ test("the homepage connects data science and creative systems with the right loc
 test("the first screenful names who commissioned the work", async ({ page }) => {
   await page.goto("/");
 
-  // A hero that says "Data Scientist" and nothing else is indistinguishable
-  // from every other one. The clients are the differentiator, and they are
+  // A hero that states a role and nothing else is indistinguishable from
+  // every other one. The clients are the differentiator, and they are
   // verifiable — each maps to an entry in EXPERIENCE.
   const hero = page.locator("main").locator("section").first();
   await expect(hero).toContainText("World Bank");
