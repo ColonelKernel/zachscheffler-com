@@ -136,6 +136,16 @@
   }
 }
 
+/* Paper does not scroll. A block that waits to be scrolled into view (see
+   .fade-up below and hooks/useFadeIn.ts) would print as a blank space, so on
+   paper every block is simply there. */
+@media print {
+  .fade-up {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 @layer utilities {
   .section-padding {
     @apply py-20 md:py-28;

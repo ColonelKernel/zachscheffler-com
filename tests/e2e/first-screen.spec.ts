@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { ROUTE_META } from "../../src/app/routeMeta";
+import { drawnOpacity } from "./drawn";
 
 /**
  * What the site is for, as checks.
@@ -10,7 +11,9 @@ import { ROUTE_META } from "../../src/app/routeMeta";
  * tests hold the built site to that on a laptop screen and on a phone.
  *
  * "On the first screen" means entirely on it, without scrolling: an element
- * that only pokes over the bottom edge has not been seen.
+ * that only pokes over the bottom edge has not been seen. And it means drawn:
+ * the cards fade in, and a card that is in the window at opacity 0 has not
+ * been seen either (see ./drawn.ts).
  */
 
 const ATLAS = ROUTE_META.transitAtlas.path;
@@ -54,7 +57,12 @@ test.describe("on a laptop", () => {
     await expect(page.getByRole("heading", { level: 2, name: "Selected work" })).toBeInViewport({
       ratio: 1,
     });
-    await expect(page.locator("#evidence").getByRole("article").first()).toBeInViewport();
+    const firstCard = page.locator("#evidence").getByRole("article").first();
+    await expect(firstCard).toBeInViewport();
+    // In the window is not the same as drawn. The card fades in, and it used
+    // to wait for a tenth of its own height, which this screen does not show.
+    await expect.poll(() => drawnOpacity(firstCard), { timeout: 10_000 }).toBe(1);
+    await expect(firstCard.getByRole("heading", { level: 3 })).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
 });
