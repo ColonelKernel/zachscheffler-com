@@ -19,23 +19,17 @@ import { cardClasses } from "@/components/ui/card";
 import { useFadeIn } from "@/hooks/useFadeIn";
 
 /**
- * The links a technical reviewer opens. These used to sit in one flat row with
- * Spotify, SoundCloud and YouTube at identical weight, so the row read as
- * eight equally-plausible next clicks and GitHub was the third of them.
+ * The links a reviewer opens: where the code is, how to write to him, and his
+ * profile. Nothing else. The row used to carry the music-research site and,
+ * under it, Spotify, SoundCloud and YouTube; on a CV aimed at transit roles
+ * those were four more places to click that say nothing about the ask. The
+ * music is on its own page.
  */
 const PROFILE_LINKS: { label: string; url: string }[] = [
   { label: "GitHub", url: CV_PROFILE.profiles.github },
   { label: "Email", url: `mailto:${CV_PROFILE.email}` },
   { label: "Portfolio", url: CV_PROFILE.site },
-  { label: "Research", url: CV_PROFILE.research },
   { label: "LinkedIn", url: CV_PROFILE.profiles.linkedin },
-];
-
-/** The catalog. Still here, deliberately quieter — it is evidence, not the ask. */
-const MUSIC_LINKS: { label: string; url: string }[] = [
-  { label: "Spotify", url: CV_PROFILE.profiles.spotify },
-  { label: "SoundCloud", url: CV_PROFILE.profiles.soundcloud },
-  { label: "YouTube", url: CV_PROFILE.profiles.youtube },
 ];
 
 const SkillLink = ({ to, children }: { to: string; children: React.ReactNode }) => (
@@ -309,23 +303,6 @@ const CVPage = () => {
                     className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground transition-colors hover:text-primary"
                   >
                     {link.label} <ArrowUpRight size={14} />
-                  </a>
-                ))}
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-                <span className="text-xs uppercase tracking-widest text-muted-foreground">
-                  Catalog
-                </span>
-                {MUSIC_LINKS.map((link) => (
-                  <a
-                    key={link.url}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    {link.label} <ArrowUpRight size={13} />
                   </a>
                 ))}
               </div>

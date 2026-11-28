@@ -3,7 +3,7 @@ import { ArrowUpRight, FileText, Mail } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
 import { cardClasses } from "@/components/ui/card";
 import { CV_PDF_FILENAME, CV_PROFILE } from "@/content/cv";
-import { ARTIST_PROFILES } from "@/content/profiles";
+import { PROFESSIONAL_PROFILES } from "@/content/profiles";
 import { useFadeIn } from "@/hooks/useFadeIn";
 
 /**
@@ -50,7 +50,7 @@ const Contact = () => {
 
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm">
             <a
-              href={ARTIST_PROFILES.linkedin}
+              href={PROFESSIONAL_PROFILES.linkedin}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary"

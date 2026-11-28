@@ -35,16 +35,18 @@ export interface CvPdfLink {
   url: string;
 }
 
-/** Contact and profile links, in the order a hiring reader wants them. */
+/**
+ * Contact and profile links, in the order a hiring reader wants them.
+ *
+ * Four, the same four the CV page shows. The list used to end with the
+ * music-research site and three music profiles, which on a document sent with
+ * an application for a transit role answered a question nobody asked.
+ */
 export const CV_PDF_LINKS: CvPdfLink[] = [
   { label: "Email", url: `mailto:${CV_PROFILE.email}` },
   { label: "Portfolio", url: CV_PROFILE.site },
   { label: "GitHub", url: CV_PROFILE.profiles.github },
-  { label: "Research", url: CV_PROFILE.research },
   { label: "LinkedIn", url: CV_PROFILE.profiles.linkedin },
-  { label: "Spotify", url: CV_PROFILE.profiles.spotify },
-  { label: "SoundCloud", url: CV_PROFILE.profiles.soundcloud },
-  { label: "YouTube", url: CV_PROFILE.profiles.youtube },
 ];
 
 /**
@@ -111,7 +113,7 @@ export function drawCvPdf<T extends CvPdfDoc>(doc: T): T {
   // has to carry a reply channel of its own.
   doc.setFontSize(9);
   doc.setTextColor(120);
-  doc.text(`${CV_PROFILE.email}  ·  ${CV_PROFILE.site}  ·  ${CV_PROFILE.research}`, margin, y);
+  doc.text(`${CV_PROFILE.email}  ·  ${CV_PROFILE.site}`, margin, y);
   y += 8;
 
   // Summary

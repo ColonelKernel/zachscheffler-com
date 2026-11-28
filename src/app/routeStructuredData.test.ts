@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ROUTE_META } from "./routeMeta";
 import { CV_JSONLD, HOME_JSONLD, ROUTE_JSONLD, WORK_JSONLD } from "./routeStructuredData";
 import { CV_PROFILE } from "../content/cv";
-import { ARTIST_PROFILES } from "../content/profiles";
+import { ARTIST_PROFILES, PROFESSIONAL_PROFILES } from "../content/profiles";
 
 /**
  * ROUTE_JSONLD feeds both the hydrated <RouteHead> and the build-time static
@@ -49,6 +49,18 @@ describe("routeStructuredData", () => {
     // entry may add an employer beside it.
     for (const entry of [HOME_JSONLD, CV_JSONLD]) {
       expect(Object.keys(entry)).not.toContain("worksFor");
+    }
+  });
+
+  it("ties the person to LinkedIn and GitHub, and to no music profile", () => {
+    // sameAs tells a search engine "this is the same entity". On the two pages
+    // that introduce a policy analyst, that must not be a Spotify artist page.
+    const professional = Object.values(PROFESSIONAL_PROFILES);
+    for (const entry of [HOME_JSONLD, CV_JSONLD]) {
+      expect(entry.sameAs).toEqual(professional);
+      for (const url of entry.sameAs as string[]) {
+        expect(url).not.toMatch(/spotify|soundcloud|youtube|instagram|research\.zachscheffler/i);
+      }
     }
   });
 

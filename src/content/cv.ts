@@ -1,6 +1,5 @@
 /**
- * CV / résumé — single source of truth for the /cv page, its generated PDF,
- * and the About section's timeline and education blocks.
+ * CV / résumé — single source of truth for the /cv page and its generated PDF.
  *
  * Curate, don't catalog: every entry here is verified against at least two
  * independent sources (résumés, LinkedIn, cover letters, the Global Pulse CE
@@ -8,14 +7,15 @@
  *
  * Two hard rules, enforced by cv.test.ts:
  *   1. No phone number or street address — ever. The public contact channels
- *      are the email address below and the profiles in ARTIST_PROFILES.
+ *      are the email address below and the two profiles in
+ *      PROFESSIONAL_PROFILES.
  *   2. The Berklee credential is "M.M. Music Production, Technology &
  *      Innovation". Older résumés and LinkedIn say "M.A., Music Technology";
  *      that is stale and must not reappear here.
  */
 
 import { HEADLINE, POSITIONING } from "./positioning";
-import { ARTIST_PROFILES } from "./profiles";
+import { PROFESSIONAL_PROFILES } from "./profiles";
 
 /**
  * One filename for both copies of the résumé: the client-generated download on
@@ -76,15 +76,23 @@ export const CV_PROFILE = {
   /**
    * What I'm looking for. /cv never stated this \u2014 it listed history and left
    * the reader to infer the ask. Rendered on the page and drawn into the PDF.
+   *
+   * Since 27 November 2026 the ask is transit: the same subjects as the
+   * headline, and the kinds of organisation that do that work. It names no
+   * agency and claims no role at one.
    */
   target:
-    "Targeting data science, research, software engineering, and creative technology roles, including the public and non-profit sectors \u2014 government agencies at every level, multilateral and international development organizations, foundations and research institutes, and the consultancies that serve them. Transportation and urban development is the specialism; the methods travel. San Francisco Bay Area or remote.",
+    "I am looking for transportation policy and data roles on transit fares, rider access, and performance, with public agencies, regional planning bodies, and the research groups and consultancies that work with them. The methods are the ones used below for governments, multilaterals and foundations. San Francisco Bay Area or remote.",
   /** Where to reach me — the contact section or email, never a phone number. */
   contactPath: "/#contact",
   email: "zachscheffler@gmail.com",
   site: "https://zachscheffler.com",
+  // The music-research site. Nothing on this site links to it at the moment:
+  // the owner's default while the site is aimed at transit roles. The address
+  // stays here so that putting a link back is one line.
   research: "https://research.zachscheffler.com",
-  profiles: ARTIST_PROFILES,
+  // LinkedIn and GitHub only. The music profiles are on the music page.
+  profiles: PROFESSIONAL_PROFILES,
 };
 
 /**

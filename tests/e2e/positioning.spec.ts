@@ -53,11 +53,28 @@ test("the CV states what he is looking for", async ({ page }) => {
   await page.goto("/cv");
 
   // /cv listed history for a year and never named the ask, leaving the reader
-  // to infer it from a hero on a different route.
-  await expect(page.locator("body")).toContainText(
-    "public and non-profit sectors",
-  );
-  await expect(page.locator("body")).toContainText("San Francisco Bay Area");
+  // to infer it from a hero on a different route. Since 27 November 2026 the
+  // ask is transit, in the same subjects as the headline.
+  const body = page.locator("body");
+  await expect(body).toContainText("transportation policy and data roles");
+  await expect(body).toContainText("transit fares, rider access, and performance");
+  await expect(body).toContainText("San Francisco Bay Area");
+});
+
+test("the CV links to no music profile and not to the research site", async ({ page }) => {
+  await page.goto("/cv");
+  await expect(page.getByRole("heading", { name: "Elsewhere" })).toBeVisible();
+
+  // The music has a page of its own. On the CV those links were four more
+  // places to click that say nothing about the ask.
+  for (const host of ["spotify.com", "soundcloud.com", "youtube.com", "instagram.com", "research.zachscheffler.com"]) {
+    await expect(page.locator(`a[href*="${host}"]`), host).toHaveCount(0);
+  }
+  // What stays: the code, an address, the site and the profile.
+  const main = page.locator("main");
+  for (const name of ["GitHub", "Email", "Portfolio", "LinkedIn"]) {
+    await expect(main.getByRole("link", { name, exact: true })).toBeVisible();
+  }
 });
 
 test("the CV indexes the work by client, not only by employer", async ({ page }) => {

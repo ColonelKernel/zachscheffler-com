@@ -98,6 +98,24 @@ describe("SKILLS", () => {
 });
 
 describe("CV_PROFILE", () => {
+  it("lists LinkedIn and GitHub as its profiles, and no music profile", () => {
+    expect(Object.keys(CV_PROFILE.profiles).sort()).toEqual(["github", "linkedin"]);
+    for (const url of Object.values(CV_PROFILE.profiles)) {
+      expect(url).not.toMatch(/spotify|soundcloud|youtube|instagram/i);
+    }
+  });
+
+  it("states the transit ask, in the headline's own subjects", () => {
+    // The headline is "Transportation policy analyst | Transit fares, access,
+    // and performance". The ask has to name the same work, or the page
+    // introduces one person and asks for a job for another.
+    expect(CV_PROFILE.target).toMatch(/transportation policy and data roles/);
+    expect(CV_PROFILE.target).toMatch(/transit fares, rider access, and performance/);
+    expect(CV_PROFILE.target).toContain("San Francisco Bay Area");
+    // The retired ask.
+    expect(CV_PROFILE.target).not.toMatch(/creative technology|software engineering/i);
+  });
+
   it("exposes only https links", () => {
     const urls = [CV_PROFILE.site, CV_PROFILE.research, ...Object.values(CV_PROFILE.profiles)];
     for (const url of urls) {

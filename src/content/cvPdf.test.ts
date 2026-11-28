@@ -92,6 +92,17 @@ describe("drawCvPdf", () => {
     expect(body).toContain("Washington, DC");
   });
 
+  it("lists email, the site, GitHub and LinkedIn, and nothing else", () => {
+    expect(CV_PDF_LINKS.map((link) => link.label)).toEqual(["Email", "Portfolio", "GitHub", "LinkedIn"]);
+  });
+
+  it("names no music profile and not the research site, anywhere in the document", () => {
+    // This file is what goes out with an application. The page it comes from
+    // keeps the music on a page of its own; the PDF has no such page.
+    expect(body).not.toMatch(/spotify|soundcloud|youtube\.com|instagram|research\.zachscheffler/i);
+    expect(body).not.toContain(CV_PROFILE.research);
+  });
+
   it("draws each profile link with the mailto scheme stripped", () => {
     for (const link of CV_PDF_LINKS) {
       expect(body).toContain(`${link.label}: ${link.url.replace(/^mailto:/, "")}`);

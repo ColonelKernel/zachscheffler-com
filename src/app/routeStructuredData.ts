@@ -16,7 +16,7 @@ import {
 } from "../components/seo/structuredData";
 import { ROUTE_META, type RouteKey } from "./routeMeta";
 import { CV_PROFILE } from "../content/cv";
-import { ARTIST_PROFILES } from "../content/profiles";
+import { ARTIST_PROFILES, PROFESSIONAL_PROFILES } from "../content/profiles";
 
 /**
  * The homepage Person record.
@@ -25,15 +25,20 @@ import { ARTIST_PROFILES } from "../content/profiles";
  * changed CV_PROFILE.headline and ROUTE_META.home.description without reaching
  * them — so for a while the page said "Transportation Data Scientist" and the
  * structured data a crawler reads said something else. Both now come from the
- * constants the visible copy is built from, and sameAs comes from
- * ARTIST_PROFILES like every other sameAs in this file.
+ * constants the visible copy is built from.
+ *
+ * sameAs lists LinkedIn and GitHub, the two profiles the page itself shows.
+ * It used to list the music profiles as well, which told a search engine that
+ * this person and a recording artist's Spotify page are one and the same on
+ * the page whose headline is a policy role. The music profiles are still in
+ * the structured data for the music page, where they belong.
  */
 export const HOME_JSONLD: RouteStructuredData = createPersonStructuredData({
   name: CV_PROFILE.name,
   jobTitle: CV_PROFILE.headline,
   description: ROUTE_META.home.description,
   canonicalPath: ROUTE_META.home.path,
-  sameAs: Object.values(ARTIST_PROFILES),
+  sameAs: Object.values(PROFESSIONAL_PROFILES),
 });
 
 export const TOOLS_INDEX_JSONLD: RouteStructuredData = createToolStructuredData({
