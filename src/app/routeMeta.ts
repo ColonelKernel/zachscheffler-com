@@ -85,7 +85,7 @@ export const ROUTE_META = {
     path: "/projects/transit-atlas",
     title: "World Transit Atlas: Case Study | Zach Scheffler",
     description:
-      "How the transit atlas works: 201 metro and light-rail systems assembled from OpenStreetMap and open agency data, 899k vertices simplified to fit one static file, and why only 33 of them carry ridership.",
+      "How the transit atlas works: 201 metro and light-rail systems assembled from OpenStreetMap and open agency data, 966,031 vertices simplified to fit one static file, and why only 33 of them carry a monthly ridership series.",
   },
   sessionState: {
     path: "/projects/session-state",

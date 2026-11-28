@@ -36,6 +36,7 @@ const PROFESSIONAL_SOURCES = [
   "src/components/Hero.tsx",
   "src/components/Navbar.tsx",
   "src/components/Services.tsx",
+  "src/content/atlasFacts.ts",
   "src/content/cv.ts",
   "src/pages/CVPage.tsx",
   "src/pages/Index.tsx",

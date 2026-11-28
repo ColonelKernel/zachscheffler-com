@@ -61,8 +61,8 @@ const services: ServiceCard[] = [
     icon: LineChart,
     title: "Transportation & Geospatial",
     points: [
-      "World Transit Atlas — 201 rail systems and 22,641 stations assembled from OpenStreetMap, citylines.co and open agency data, at real alignments rather than schematics",
-      "A ridership audit that dismantled my own significant result: agencies count boardings, linked journeys and faregate entries differently, and the convention was unrecorded for 177 of 201 systems",
+      "World Transit Atlas — 201 rail systems and 23,129 stations assembled from OpenStreetMap, citylines.co and open agency data, at real alignments rather than schematics",
+      "A ridership audit that dismantled my own significant result: agencies count boardings, linked journeys and faregate entries differently, and the data file I had regressed on did not say which",
       "UCLA M.P.P. in Transportation & Urban Development; geospatial, NLP and web-scraping pipelines in Python, R and SQL",
     ],
     cta: "Open the transit atlas",

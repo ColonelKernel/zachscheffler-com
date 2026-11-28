@@ -55,8 +55,8 @@ import { TRANSIT_ATLAS_JSONLD } from "@/app/routeStructuredData";
  * is, and the geometry sources belong beside the counts they describe.
  */
 const AT_A_GLANCE: { label: string; value: string }[] = [
-  { label: "Coverage", value: "201 systems across 7 regions — 1,298 lines and 22,641 stations, at their real alignments from OpenStreetMap, citylines.co and agency open-data portals rather than as schematic diagrams" },
-  { label: "Ridership", value: "An annual figure for 196 of the 201; a monthly time series for only 33. What each figure counts is now recorded for 187 of them — it was 24" },
+  { label: "Coverage", value: "201 systems across 7 regions — 1,327 lines and 23,129 stations, at their real alignments from OpenStreetMap, citylines.co and agency open-data portals rather than as schematic diagrams" },
+  { label: "Ridership", value: "An annual figure for 196 of the 201; a monthly time series for only 33. What each figure counts is recorded for 187 of the 196" },
   { label: "Stack", value: "Python for fetch and generation, R (tidyverse) as the analysis layer, one self-contained HTML file as the output" },
   { label: "Status", value: "Live on GitHub Pages. Geometry is complete; ridership is not, and the page says which is which." },
 ];
@@ -68,10 +68,9 @@ const TransitAtlasCaseStudy = () => (
     title="World Transit Atlas"
     lede={
       <>
-        Every urban rail network on earth that publishes its geometry, in one map you
-can scrub through time. 201 systems, drawn at their real coordinates rather
-than as schematic diagrams, with monthly ridership layered on for the systems
-that report it. My graduate degree is in transportation policy; this is the
+        201 metro, light-rail and tram systems in one map you can scrub through time,
+drawn at their real coordinates rather than as schematic diagrams, with monthly
+ridership layered on for the systems that report it. My graduate degree is in transportation policy; this is the
 dataset I wanted then and could not assemble.
       </>
     }
@@ -83,20 +82,19 @@ dataset I wanted then and could not assemble.
     finding={
       <>
               <p>
-                I assembled a complete 201-city cross-section — every urban rail network
-                that publishes its geometry — and regressed ridership on city form.
-                Density came back at <strong>+0.53, p=0.0001</strong>.
+                I assembled a 201-city cross-section and regressed ridership on city form.
+                Density came back significant, at <strong>p=0.0001</strong>.
               </p>
               <p>
                 It did not survive verification. Agencies do not count the same thing, and
-                nothing in the data said which convention applied to 177 of the 201 systems.
-                Recovering that provenance, then refitting, removed most of the result in
-                four rounds.
+                the data file I was regressing on did not say which convention applied to
+                each system. Recovering that provenance, then refitting, removed most of the
+                result in four rounds.
               </p>
               <p>
                 What is left at n=196 is smaller and true: ridership scales{" "}
-                <em>sublinearly</em> with population, elasticity +0.39; network age holds at
-                +0.36 once station counts are controlled for; and the counting convention —
+                <em>sublinearly</em> with population, elasticity +0.38; network age holds at
+                +0.35 once station counts are controlled for; and the counting convention —
                 the variable this was all for — cannot be separated from geography at all.
               </p>
       </>
@@ -164,19 +162,19 @@ dataset I wanted then and could not assemble.
               </div>
 
               <div>
-                <h2 className="type-h2 mb-4">899,105 vertices into one file</h2>
+                <h2 className="type-h2 mb-4">966,031 vertices into one file</h2>
                 <div className="space-y-4 leading-relaxed text-muted-foreground">
                   <p>
-                    Raw OSM ways carry a vertex every few metres. Across all 1,298 lines that is{" "}
-                    <strong className="text-foreground">899,105 points</strong> — about 19 MB of
+                    Raw OSM ways carry a vertex every few metres. Across all 1,327 lines that is{" "}
+                    <strong className="text-foreground">966,031 points</strong> — about 20 MB of
                     geometry on disk, and far more precision than any screen can draw.
                   </p>
                   <p>
                     The generator runs Ramer-Douglas-Peucker on the way into the page at a
                     tolerance of roughly 17 metres, chosen because it sits below one screen pixel
                     at the deepest city zoom the map allows. That leaves{" "}
-                    <strong className="text-foreground">217,378 vertices, a 76% reduction</strong>,
-                    and brings the build from about 20 MB to 6.3 MB. The tolerance is a constant
+                    <strong className="text-foreground">228,435 vertices, a 76% reduction</strong>,
+                    and keeps the built page at about 6.8 MB. The tolerance is a constant
                     at the top of the generator, so the size-versus-precision trade is one number
                     someone can argue with rather than a decision buried in a pipeline.
                   </p>
@@ -217,8 +215,8 @@ dataset I wanted then and could not assemble.
                 <div className="space-y-4 leading-relaxed text-muted-foreground">
                   <p>
                     With a complete 201-city cross-section sitting unused, the obvious thing
-                    was to regress ridership on it. Density came back at{" "}
-                    <strong className="text-foreground">+0.53, p=0.0001</strong>. Denser
+                    was to regress ridership on it. Density came back significant, at{" "}
+                    <strong className="text-foreground">p=0.0001</strong>. Denser
                     cities ride more — a clean result, the kind that goes on a r&eacute;sum&eacute;.
                   </p>
                   <p>
@@ -239,22 +237,22 @@ dataset I wanted then and could not assemble.
                     An unrecorded convention does not add noise. It adds slope.
                   </p>
                   <p>
-                    Nothing in the dataset said which was which for 177 of the 201 systems. So
-                    the finding could not be published, and the work became building the thing
+                    Nothing in the data file I was regressing on said which was which. So the
+                    finding could not be published, and the work became building the thing
                     that would let it be.
                   </p>
                 </div>
               </div>
 
               <div>
-                <h2 className="type-h2 mb-4">Four axes, and the one nobody has data for</h2>
+                <h2 className="type-h2 mb-4">Four axes, and the one that was missing</h2>
                 <div className="space-y-4 leading-relaxed text-muted-foreground">
                   <p>
                     The provenance turned out to exist already — written alongside the atlas
                     and dropped at the packaging step, because the generator re-serializes its
                     data file verbatim and that file has no units field. The repository shipped
                     the numbers and left behind the record of what they meant. Recovering it
-                    moved the counting convention from known for 24 systems to known for{" "}
+                    put the counting convention on record for{" "}
                     <strong className="text-foreground">187 of the 196</strong> that carry a
                     figure at all.
                   </p>
@@ -269,12 +267,13 @@ dataset I wanted then and could not assemble.
                     figures run 2013 to 2026, straddling COVID.
                   </p>
                   <p>
-                    The fourth is recorded nowhere, and naming it matters more than the three
-                    that were fixed. It is what <em>modes</em> the numerator covers. Prague
-                    reads as 488 trips per capita, roughly five times the European median, and
-                    it is tagged metro-plus-tram — but the operator&rsquo;s headline figure
-                    covers the whole agency, buses included. Three graded axes should not be
-                    allowed to imply the problem is solved.
+                    The fourth had no record at all when this audit started, and it turned
+                    out to matter more than the three already fixed. It is what <em>modes</em>{" "}
+                    the numerator covers. Prague read as 488 trips per capita, roughly five
+                    times the European median, tagged metro-plus-tram — but the
+                    operator&rsquo;s headline figure covers the whole agency, buses included.
+                    Mode scope is now graded for 194 of the 196 systems, and grading it took
+                    the set a cross-city ratio can be defended on from 143 systems to 126.
                   </p>
                 </div>
               </div>
@@ -350,13 +349,13 @@ dataset I wanted then and could not assemble.
                     <strong className="text-foreground">Network age halved.</strong> Station
                     counts for all 201 systems were sitting in the geometry files, unused as a
                     control. Adding them cut the age elasticity from +0.63 to{" "}
-                    <strong className="text-foreground">+0.36</strong>. Old systems have big
+                    <strong className="text-foreground">+0.35</strong>. Old systems have big
                     networks; half the age effect was network size.
                   </p>
                   <p>
                     What is left, at n=196 and adjusted R&sup2; 0.68: ridership scales{" "}
                     <strong className="text-foreground">sublinearly</strong> with city
-                    population, elasticity +0.39; network age holds at +0.36; and mode matters
+                    population, elasticity +0.38; network age holds at +0.35; and mode matters
                     more than any of it. Two attenuated elasticities and a negative result. That
                     is a smaller claim than the one I started with, and it is the only one the
                     data supports.
@@ -418,9 +417,8 @@ dataset I wanted then and could not assemble.
                   </p>
                   <p>
                     And the counts here are recomputed from the data files rather than taken from
-                    the project&rsquo;s own README, which reported 1,303 lines where the files
-                    hold 1,298. That one is now fixed upstream. A number on a résumé should be
-                    one you can reproduce on demand.
+                    the project&rsquo;s own README, which has been wrong about them before. A
+                    number on a résumé should be one you can reproduce on demand.
                   </p>
                 </div>
               </div>

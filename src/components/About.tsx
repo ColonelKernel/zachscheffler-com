@@ -68,7 +68,7 @@ const About = () => {
                 .
               </p>
               <p className="text-foreground font-medium">
-                The through-line is measurement. Ridership across 201 transit systems,
+                The through-line is measurement. Ridership across 196 transit systems,
                 retention across six million exam records, cortisol against a
                 subjective-wellbeing scale — the work is deciding what a number means
                 before trusting it, and saying so when it turns out not to mean that. On
