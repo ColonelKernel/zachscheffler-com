@@ -7,9 +7,9 @@ import { FOOTER_LINKS } from "@/content/siteNav";
  * The footer: the same few ways onward at the end of every page.
  *
  * The links come from siteNav.ts, which the bar at the top reads too, so the
- * two agree. There is no music profile here and no link to the research site:
- * the owner asked for both to stay off this site's shared chrome until the
- * music site is live.
+ * two agree. There is no music profile here and no link to the research site.
+ * Both stay off the parts of the site that every page shares; the music has
+ * its own page.
  *
  * This stays a plain <footer> with no <nav> inside it. On the tool pages a
  * test finds the CV link by looking inside <nav>, and a second CV link in a

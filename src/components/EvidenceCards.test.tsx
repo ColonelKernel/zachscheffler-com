@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { ROUTE_META } from "@/app/routeMeta";
 import { ATLAS_SECTIONS, RECOVERY_FINDING } from "@/content/atlasFacts";
-import { EVIDENCE_CARDS, EVIDENCE_LABELS, type EvidenceCard } from "@/content/evidence";
+import { EVIDENCE_CARDS, EVIDENCE_LABELS, textOf, type EvidenceCard } from "@/content/evidence";
 
 import EvidenceCards from "./EvidenceCards";
 
@@ -74,7 +74,7 @@ describe("EvidenceCards", () => {
     expect(titles).toEqual(["Fixture a", "Fixture b", "Fixture c"]);
   });
 
-  it("states the atlas finding and links to the comparison and the withdrawn result", () => {
+  it("states the atlas finding and links to the comparison and the finding that did not survive", () => {
     renderCards();
     const atlas = screen.getByRole("article", { name: "World Transit Atlas" });
     expect(atlas).toHaveTextContent(RECOVERY_FINDING);
@@ -95,8 +95,13 @@ describe("EvidenceCards", () => {
     const tanzania = screen.getByRole("article", { name: /retention in Tanzania/ });
     expect(tanzania).toHaveAttribute("data-provenance", "employment");
     expect(tanzania).toHaveTextContent("Paid work");
-    expect(tanzania).toHaveTextContent("No public artifact.");
-    expect(tanzania).toHaveTextContent("Not published: the figures are not mine to publish.");
+    // Both held-back parts are printed in full; what they say is checked with the card's data.
+    const card = EVIDENCE_CARDS.find((item) => item.id === "tanzania-retention");
+    expect(card).toBeDefined();
+    for (const part of [card!.evidence, card!.finding]) {
+      expect("withheld" in part).toBe(true);
+      expect(tanzania).toHaveTextContent(textOf(part));
+    }
     expect(within(tanzania).getByRole("link", { name: "Role and dates on the CV" })).toHaveAttribute(
       "href",
       ROUTE_META.cv.path,

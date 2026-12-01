@@ -14,8 +14,8 @@ import { ROUTE_META } from "@/app/routeMeta";
  *
  * The last sentence is the only mention of music on the home page, and it
  * holds the only links from this page to the music page, the instruments and
- * the project list. The owner asked for exactly that: those pages stay on the
- * site, out of the navigation, behind one clause.
+ * the project list. That is deliberate: those pages stay on the site, out of
+ * the navigation, behind one clause.
  */
 const linkClass =
   "text-foreground underline underline-offset-4 transition-colors hover:text-primary";

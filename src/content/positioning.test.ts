@@ -12,13 +12,13 @@ import { HEADLINE, HOME_DESCRIPTION, HOME_TITLE, POSITIONING } from "./positioni
 /**
  * One introduction, on every surface.
  *
- * positioning.ts holds the wording Zach approved. Some surfaces import it and
+ * positioning.ts holds the settled wording. Some surfaces import it and
  * some cannot: index.html is hand-written, and the link-preview script is plain
  * JavaScript that must not be imported here (it starts a browser and rewrites
  * the image when it loads). Those are read as text and compared.
  *
- * The first test pins the approved words themselves, so changing them is a
- * decision made in two files, not a slip in one.
+ * The first test pins the words themselves, so changing them is a decision
+ * made in two files, not a slip in one.
  */
 
 const ROOT = join(__dirname, "..", "..");
@@ -45,8 +45,8 @@ function cardFields(): Record<string, string> {
   return fields;
 }
 
-describe("the approved wording", () => {
-  it("is what Zach approved on 27 November 2026", () => {
+describe("the settled wording", () => {
+  it("is the headline and the sentence under it, word for word", () => {
     expect(HEADLINE).toBe("Transportation policy analyst | Transit fares, access, and performance");
     expect(POSITIONING.supporting).toBe(
       "I use public data, program evaluation, and maps to help agencies understand who benefits, what a policy costs, and what to measure next.",

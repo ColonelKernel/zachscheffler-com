@@ -51,8 +51,7 @@ describe("ARTIST_PROFILES", () => {
 
 /**
  * The pair shown in the bar at the top and in the footer. No music profile
- * belongs here: the owner asked for none on those surfaces until the music
- * site is live.
+ * belongs here: those are on the music page.
  */
 describe("PROFESSIONAL_PROFILES", () => {
   it("is LinkedIn and GitHub, and nothing else", () => {

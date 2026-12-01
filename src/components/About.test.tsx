@@ -8,9 +8,9 @@ import About from "./About";
 
 /**
  * About is one paragraph, and its last sentence is the only way from the home
- * page to the music, the instruments and the project list. The owner asked
- * for those pages to stay on the site, out of the navigation, behind one
- * clause, so the three links are pinned here.
+ * page to the music, the instruments and the project list. Those pages stay
+ * on the site, out of the navigation, behind that one clause, so the three
+ * links are pinned here.
  */
 const renderAbout = () =>
   render(
@@ -40,9 +40,15 @@ describe("About", () => {
     const { container } = renderAbout();
     const text = container.querySelector("p")?.textContent ?? "";
     const sentences = text.split(/(?<=\.)\s+/);
-    const withMusic = sentences.filter((sentence) => /music|instruments/i.test(sentence));
-    expect(withMusic).toHaveLength(1);
-    expect(withMusic[0]).toBe(sentences[sentences.length - 1]);
+    const last = sentences[sentences.length - 1];
+    const earlier = sentences.slice(0, -1).join(" ");
+    // The sentence is found by its three links, not by a list of words, so an
+    // earlier sentence may say "survey instruments" without failing this.
+    for (const name of ["on its own page", "browser instruments", "all projects"]) {
+      expect(last).toContain(name);
+      expect(earlier).not.toContain(name);
+    }
+    expect(earlier).not.toMatch(/\bmusic/i);
 
     expect(screen.getByRole("link", { name: "on its own page" })).toHaveAttribute(
       "href",

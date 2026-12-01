@@ -9,11 +9,8 @@ import { useFadeIn } from "@/hooks/useFadeIn";
 /**
  * Contact, as three links.
  *
- * This was a form that wrote to a hosted database. That database pauses when
- * it sits idle, and on 27 November 2026 its address no longer resolved: every
- * submission failed after the visitor had already typed a message. A hiring
- * reader wants an address to paste into their own mail client anyway, so the
- * form is gone rather than repaired.
+ * There is no form. A hiring reader wants an address to paste into their own
+ * mail client, and a link has nothing that can fail to send.
  *
  * The address is shown as text as well as linked, because a mailto link does
  * nothing on a machine with no mail client set up.
@@ -57,8 +54,11 @@ const Contact = () => {
             >
               LinkedIn <ArrowUpRight size={14} aria-hidden="true" />
             </a>
+            {/* `download`, because the label says so: without it the browser
+                swaps the site for the PDF in the same tab. */}
             <a
               href={`/${CV_PDF_FILENAME}`}
+              download
               className="inline-flex items-center gap-1.5 font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary"
             >
               <FileText size={14} aria-hidden="true" /> Download CV (PDF)

@@ -108,8 +108,8 @@ describe("the order of the cards", () => {
   it("takes the line under the headline from whichever card is first", () => {
     expect(leadingProof(EVIDENCE_CARDS)).toBe(card("transit-atlas").proof);
     // A later piece goes first by taking a lower number, and its line goes with it.
-    const withMemo = [...EVIDENCE_CARDS, fixture("fare-memo", 1, "The memo in one line.")];
-    expect(leadingProof(withMemo)?.text).toBe("The memo in one line.");
+    const withLater = [...EVIDENCE_CARDS, fixture("later-piece", 1, "A later piece in one line.")];
+    expect(leadingProof(withLater)?.text).toBe("A later piece in one line.");
     // A first card with no line of its own leaves the hero without one.
     expect(leadingProof([fixture("quiet", 1), ...EVIDENCE_CARDS])).toBeNull();
     expect(leadingProof([])).toBeNull();
@@ -178,18 +178,21 @@ describe("the Tanzania card", () => {
     expect(textOf(tanzania.evidence)).toContain("nothing on this card can be checked online");
   });
 
-  it("shows the finding as not published until the owner supplies a sentence he may publish", () => {
-    expect(tanzania.finding).toEqual({
-      withheld: "Not published: the figures are not mine to publish.",
-    });
+  it("shows the finding as not published, with the reason", () => {
+    // Replacing this with a finding is a decision, so the reason is held here
+    // and nowhere else: the component test reads it from the card.
+    expect("withheld" in tanzania.finding).toBe(true);
+    expect(textOf(tanzania.finding)).toMatch(/^Not published: .*not mine to publish\.$/);
   });
 
-  it("claims the scrapers and the records, and not who computed the rates", () => {
-    // The CV says the same, from the same source. Who computed the rates is a
-    // question the owner has not answered, so the card does not say.
-    expect(tanzania.role).toContain("R scrapers");
-    expect(tanzania.role).toContain("six million exam records");
-    expect(tanzania.role).not.toMatch(/\bcomput|\bcalculat|\bestimat/i);
+  it("claims the scrapers and the records, and says nothing about the rates", () => {
+    // The role is what was written and assembled. Who turned the records into
+    // rates is not stated on this card, so the role may not mention rates at
+    // all, whatever verb would come before the word.
+    expect(tanzania.role).toMatch(/scrapers/i);
+    expect(tanzania.role).toMatch(/(?:six|6) million exam records/i);
+    expect(tanzania.role).not.toMatch(/\brates?\b/i);
+    expect(tanzania.role).not.toMatch(/\bcomput|\bcalculat|\bestimat|\bderiv/i);
   });
 
   it("links only to the CV, because there is nothing else to link to", () => {
@@ -209,7 +212,7 @@ describe("what no card may say", () => {
     }
   });
 
-  it("makes none of the claims on the owner's never-claim list", () => {
+  it("makes none of the claims on the never-claim list", () => {
     // claims.test.ts reads this file as source, where each sentence is cut up
     // by the code that builds it. This reads the finished sentences.
     const hits = EVIDENCE_CARDS.flatMap((item) =>

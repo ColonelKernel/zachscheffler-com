@@ -1,8 +1,8 @@
 /**
  * How the site introduces Zach, in one place.
  *
- * Zach approved these words on 27 November 2026. The headline names the work he
- * is looking for. It is not a job title held at a transit agency, and nothing
+ * These words are settled, and a test pins them. The headline names the work I
+ * am looking for. It is not a job title held at a transit agency, and nothing
  * built from these strings may read as one; src/content/claimRules.ts checks.
  *
  * Hero.tsx, cv.ts and routeMeta.ts import this module. Three places cannot, and

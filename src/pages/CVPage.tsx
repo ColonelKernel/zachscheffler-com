@@ -6,6 +6,7 @@ import { ROUTE_META } from "@/app/routeMeta";
 import { CV_JSONLD } from "@/app/routeStructuredData";
 import {
   CAREER_TIMELINE,
+  CV_LINKS,
   CV_PDF_FILENAME,
   CV_PROFILE,
   EDUCATION,
@@ -17,20 +18,6 @@ import {
 import { buttonClasses } from "@/components/ui/button";
 import { cardClasses } from "@/components/ui/card";
 import { useFadeIn } from "@/hooks/useFadeIn";
-
-/**
- * The links a reviewer opens: where the code is, how to write to him, and his
- * profile. Nothing else. The row used to carry the music-research site and,
- * under it, Spotify, SoundCloud and YouTube; on a CV aimed at transit roles
- * those were four more places to click that say nothing about the ask. The
- * music is on its own page.
- */
-const PROFILE_LINKS: { label: string; url: string }[] = [
-  { label: "GitHub", url: CV_PROFILE.profiles.github },
-  { label: "Email", url: `mailto:${CV_PROFILE.email}` },
-  { label: "Portfolio", url: CV_PROFILE.site },
-  { label: "LinkedIn", url: CV_PROFILE.profiles.linkedin },
-];
 
 const SkillLink = ({ to, children }: { to: string; children: React.ReactNode }) => (
   <Link
@@ -277,8 +264,8 @@ const CVPage = () => {
                     catalog intelligence
                   </SkillLink>
                   , ONNX inference in{" "}
-                  <SkillLink to={ROUTE_META.autoharm.path}>AutoHarm</SkillLink>, the
-                  geospatial pipeline in{" "}
+                  <SkillLink to={ROUTE_META.autoharm.path}>AutoHarm</SkillLink>, a
+                  ridership comparison and its checks in{" "}
                   <SkillLink to={ROUTE_META.transitAtlas.path}>the transit atlas</SkillLink>,
                   and the schema and classifier work in{" "}
                   <SkillLink to={ROUTE_META.sessionState.path}>
@@ -294,17 +281,31 @@ const CVPage = () => {
                 Elsewhere
               </h2>
               <div className="flex flex-wrap gap-x-6 gap-y-3">
-                {PROFILE_LINKS.map((link) => (
-                  <a
-                    key={link.url}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground transition-colors hover:text-primary"
-                  >
-                    {link.label} <ArrowUpRight size={14} />
-                  </a>
-                ))}
+                {CV_LINKS.map((link) => {
+                  const className =
+                    "inline-flex items-center gap-1.5 text-sm font-medium text-foreground transition-colors hover:text-primary";
+                  // This site's own address is the home page, one click away.
+                  if (link.url === CV_PROFILE.site) {
+                    return (
+                      <Link key={link.url} to={ROUTE_META.home.path} className={className}>
+                        {link.label}
+                      </Link>
+                    );
+                  }
+                  // A new tab is for another website. An email address has no
+                  // page to show, and a new tab for it is left behind empty.
+                  const elsewhere = /^https?:/.test(link.url);
+                  return (
+                    <a
+                      key={link.url}
+                      href={link.url}
+                      {...(elsewhere ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      className={className}
+                    >
+                      {link.label} {elsewhere && <ArrowUpRight size={14} aria-hidden="true" />}
+                    </a>
+                  );
+                })}
               </div>
             </div>
 

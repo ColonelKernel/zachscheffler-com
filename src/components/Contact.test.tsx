@@ -12,10 +12,8 @@ import Contact from "./Contact";
 /**
  * The contact section is three links and no form.
  *
- * The form it replaced posted to a hosted database that had gone offline, so
- * every message a visitor typed was lost. These tests hold the replacement to
- * the two things that matter: each channel points somewhere real, and nothing
- * on the page can fail to send.
+ * These tests hold it to the two things that matter: each channel points
+ * somewhere real, and nothing on the page can fail to send.
  */
 describe("Contact", () => {
   it("keeps the anchor every other page links to", () => {
@@ -40,10 +38,12 @@ describe("Contact", () => {
       "href",
       PROFESSIONAL_PROFILES.linkedin,
     );
-    expect(screen.getByRole("link", { name: /download cv \(pdf\)/i })).toHaveAttribute(
-      "href",
-      `/${CV_PDF_FILENAME}`,
-    );
+    const cv = screen.getByRole("link", { name: /download cv \(pdf\)/i });
+    expect(cv).toHaveAttribute("href", `/${CV_PDF_FILENAME}`);
+    // It says "Download", so it downloads: it does not replace the site with
+    // the file in the same tab.
+    expect(cv).toHaveAttribute("download");
+    expect(cv).not.toHaveAttribute("target");
   });
 
   it("has nothing to submit", () => {

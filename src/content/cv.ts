@@ -87,18 +87,29 @@ export const CV_PROFILE = {
   contactPath: "/#contact",
   email: "zachscheffler@gmail.com",
   site: "https://zachscheffler.com",
-  // The music-research site. Nothing on this site links to it at the moment:
-  // the owner's default while the site is aimed at transit roles. The address
-  // stays here so that putting a link back is one line.
+  // The music-research site. No page links to it. The address stays here so
+  // that adding a link is one line.
   research: "https://research.zachscheffler.com",
   // LinkedIn and GitHub only. The music profiles are on the music page.
   profiles: PROFESSIONAL_PROFILES,
 };
 
 /**
- * Career timeline. Also rendered by the About section, so the two can never
- * drift apart.
+ * The links at the head of the CV, on the /cv page and in the PDF alike, in
+ * the order a hiring reader wants them: how to write to me, this site, where
+ * the code is, and my profile. Nothing else. The list used to carry the
+ * music-research site and Spotify, SoundCloud and YouTube; on a CV sent with an
+ * application for a transit role those answered a question nobody asked. The
+ * music is on its own page.
  */
+export const CV_LINKS: readonly { label: string; url: string }[] = [
+  { label: "Email", url: `mailto:${CV_PROFILE.email}` },
+  { label: "Portfolio", url: CV_PROFILE.site },
+  { label: "GitHub", url: CV_PROFILE.profiles.github },
+  { label: "LinkedIn", url: CV_PROFILE.profiles.linkedin },
+];
+
+/** Career timeline. Rendered on /cv and drawn into the PDF, from this one list. */
 export const CAREER_TIMELINE: TimelineEntry[] = [
   { years: "2009–2013", role: "Grinnell College", note: "B.A. — Latin ensembles, jazz and rock bands alongside coursework" },
   { years: "2013", role: "Streetcar Scandal", note: "Started producing original music" },
@@ -319,11 +330,11 @@ export const METHODS: Method[] = [
   {
     label: "Disclosure over headline",
     detail:
-      "The transit ridership analysis ran four rounds and ended by dismantling its own significant result. The null is published, with the reasoning that got there.",
+      "The transit ridership analysis ended by dismantling its own significant result. The null is published, with the reasoning that got there.",
   },
 ];
 
-/** Degrees and certificates. Rendered by both /cv and the About sidebar. */
+/** Degrees and certificates. Rendered on /cv and drawn into the PDF. */
 export const EDUCATION: EducationEntry[] = [
   {
     institution: "Berklee College of Music",

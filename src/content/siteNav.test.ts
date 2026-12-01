@@ -5,14 +5,14 @@ import { describe, expect, it } from "vitest";
 
 import { ROUTE_META } from "@/app/routeMeta";
 
+import { CV_PROFILE } from "./cv";
 import { ARTIST_PROFILES, PROFESSIONAL_PROFILES } from "./profiles";
 import { FOOTER_LINKS, HOME_SECTIONS, NAV_LINKS, SITE_PROFILES, sectionOf } from "./siteNav";
 
 /**
- * The navigation is a decision the owner made, not a layout detail: the work,
- * About, the CV and Contact, with GitHub and LinkedIn beside them, and no way
- * to the music pages from the bar or the footer until the music site is live.
- * These tests hold the list to that decision.
+ * The navigation is a decision, not a layout detail: the work, About, the CV
+ * and Contact, with GitHub and LinkedIn beside them, and no way to the music
+ * pages from the bar or the footer. These tests hold the list to that.
  */
 
 const root = process.cwd();
@@ -28,7 +28,7 @@ const everyDestination = [
 ];
 
 describe("the bar at the top", () => {
-  it("lists the four destinations in the owner's order", () => {
+  it("lists the four destinations in order", () => {
     expect(NAV_LINKS.map((link) => [link.label, link.to])).toEqual([
       ["Selected Work", "/#evidence"],
       ["About", "/#about"],
@@ -106,7 +106,7 @@ describe("the home page's section addresses", () => {
   });
 
   it("each name a section the home page's source really has", () => {
-    // Text, not a render: the home page's sections arrive as separate chunks.
+    // Read as text, which is enough to say the id is written somewhere.
     // tests/e2e/hash-links.spec.ts lands on each one in a real browser.
     const componentsDir = join(root, "src", "components");
     const sources = [
@@ -125,6 +125,9 @@ describe("the home page's section addresses", () => {
 
   it("tell a section address from a page address", () => {
     expect(sectionOf("/#contact")).toBe("contact");
+    // The CV's "Get in touch" is written in cv.ts, which the build loads and
+    // which cannot import this module. It has to be the same address.
+    expect(CV_PROFILE.contactPath).toBe(HOME_SECTIONS.contact);
     expect(sectionOf(ROUTE_META.cv.path)).toBeNull();
     expect(sectionOf(ROUTE_META.home.path)).toBeNull();
   });

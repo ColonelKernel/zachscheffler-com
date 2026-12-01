@@ -21,7 +21,7 @@ import { EVIDENCE_CARDS, EVIDENCE_LABELS } from "../../src/content/evidence";
 test("the homepage states the role, the focus and the right location", async ({ page }) => {
   await page.goto("/");
 
-  // The headline Zach approved: the role he is pursuing, then the subjects
+  // The headline: the role being pursued, then the subjects
   // inside it. Both tiers sit in the one heading a screener reads first, and
   // there is exactly one such heading.
   await expect(page.locator("h1")).toHaveCount(1);
@@ -75,6 +75,9 @@ test("the CV links to no music profile and not to the research site", async ({ p
   for (const name of ["GitHub", "Email", "Portfolio", "LinkedIn"]) {
     await expect(main.getByRole("link", { name, exact: true })).toBeVisible();
   }
+  // In the PDF's order, from the same list.
+  const elsewhere = main.locator("h2", { hasText: "Elsewhere" }).locator("xpath=following-sibling::div[1]").getByRole("link");
+  expect((await elsewhere.allTextContents()).map((text) => text.trim())).toEqual(["Email", "Portfolio", "GitHub", "LinkedIn"]);
 });
 
 test("the CV indexes the work by client, not only by employer", async ({ page }) => {

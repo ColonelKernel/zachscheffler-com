@@ -2,7 +2,7 @@
  * The selected work on the home page.
  *
  * Each piece is set out the same way, in the same order: the decision it
- * informs, what I did, what can be checked, what it found, and where it stops.
+ * bears on, what I did, what can be checked, what it found, and where it stops.
  * A hiring reader gets the same five answers from every card and can compare
  * them, and a card cannot quietly leave out its limit.
  *
@@ -69,6 +69,7 @@ export interface EvidenceCard {
 const ATLAS_PAGE = ROUTE_META.transitAtlas.path;
 const COMPARISON = `${ATLAS_PAGE}#${ATLAS_SECTIONS.comparison}`;
 const RAIL_MODES = Object.values(NTD_MODES).join(", ");
+const MODE_COUNT = ["no", "one", "two", "three", "four", "five", "six"][Object.keys(NTD_MODES).length];
 
 const ATLAS_CARD: EvidenceCard = {
   id: "transit-atlas",
@@ -77,23 +78,26 @@ const ATLAS_CARD: EvidenceCard = {
   provenance: "independent",
   standing: "Built on public data. No agency asked for it.",
   decision:
-    `${RECOVERY_QUESTION} Agencies publish different counts, so this uses the federal count that ` +
-    "every agency in the comparison reports under one definition.",
+    `${RECOVERY_QUESTION} Agencies publish different counts, so this uses the one that every agency in ` +
+    "the comparison reports to the National Transit Database under a single federal definition.",
   role: ATLAS_ROLE,
   evidence: {
     text:
-      `National Transit Database monthly ${NTD.measure} for rail modes (${RAIL_MODES}), for the ` +
-      `${RECOVERY_ROWS.length} US systems in the atlas with twelve months in both ${NTD.baseYear} and ` +
-      `${NTD.compareYear}, as retrieved on ${longDate(NTD.retrieved)}. The table, the NTD IDs, a short ` +
-      "script and the limits are on the case page. The federal figures are public domain; the atlas code is public.",
+      `National Transit Database monthly ${NTD.measure} on ${MODE_COUNT} rail modes (${RAIL_MODES}), for the ` +
+      `${RECOVERY_ROWS.length} US systems the atlas holds, in ${NTD.baseYear} and ${NTD.compareYear}, as ` +
+      `retrieved on ${longDate(NTD.retrieved)}. The table, the NTD IDs and the limits are on the case page, ` +
+      "with a link to a short script that pulls the figures again. The federal figures are public domain; " +
+      "the atlas code is public.",
   },
   finding: { text: RECOVERY_FINDING },
   limit:
-    "A description, not an explanation. Rail modes only: commuter rail, streetcar and bus are excluded, " +
-    `which moves some systems a lot (Denver is ${DENVER_LIGHT_RAIL_ONLY} on light rail alone and ` +
-    `${DENVER_WITH_COMMUTER_RAIL} with its commuter rail). The federal count is every boarding, so it runs ` +
-    "higher than BART's own published ridership; compare shares, not totals. Counting methods differ " +
-    "between agencies. Line openings are not controlled for. Recent months get revised.",
+    `A description, not an explanation. ${MODE_COUNT[0].toUpperCase()}${MODE_COUNT.slice(1)} rail modes only: ` +
+    "commuter rail and streetcar are left out, and so is bus, which moves some systems a lot " +
+    `(Denver is ${DENVER_LIGHT_RAIL_ONLY} on light rail alone and ${DENVER_WITH_COMMUTER_RAIL} with its ` +
+    "commuter rail). The federal count is one for every boarding, so it runs higher than BART's own " +
+    "published ridership; compare shares, not totals. Counting methods differ between agencies, even under " +
+    "one federal definition. Openings, closures and strikes are not controlled for. Recent months get " +
+    `revised. The ${RECOVERY_ROWS.length} are the systems the atlas holds, not every US rail system.`,
   links: [
     { label: "Comparison, method and limits", to: COMPARISON },
     { label: "The finding that did not survive", to: `${ATLAS_PAGE}#${ATLAS_SECTIONS.didNotSurvive}` },
@@ -102,10 +106,10 @@ const ATLAS_CARD: EvidenceCard = {
 };
 
 /**
- * Work done at NORC. The role sentence says what the CV already says, from the
- * same source (the 2021 performance review); it does not say who computed the
- * rates, which the owner has not confirmed. Nothing here can be checked
- * online, and the card says so in the two places a reader would look.
+ * Work done at NORC. The role sentence claims the scrapers and the records,
+ * and says what they were for; it makes no statement about who computed the
+ * rates. Nothing here can be checked online, and the card says so in the two
+ * places a reader would look.
  */
 const TANZANIA_CARD: EvidenceCard = {
   id: "tanzania-retention",

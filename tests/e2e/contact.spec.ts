@@ -5,10 +5,8 @@ import { CV_PDF_FILENAME, CV_PROFILE } from "../../src/content/cv";
 /**
  * The contact section is three links: email, LinkedIn and the CV file.
  *
- * It used to be a form that posted to a hosted database, and this file tested
- * what happened when that insert failed. The database went offline and stayed
- * offline, so the failure path was the only path. The form is gone; what is
- * worth checking now is that each link leads somewhere that answers.
+ * What is worth checking is that each link leads somewhere that answers, and
+ * that the section has no form.
  */
 
 test("the contact section offers email, LinkedIn and a CV that downloads", async ({

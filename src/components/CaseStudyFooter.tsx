@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import { ROUTE_META } from "@/app/routeMeta";
 import { CASE_STUDY_RING, type CaseStudySlug } from "@/components/caseStudyRing";
+import { HOME_SECTIONS } from "@/content/siteNav";
 
 /**
  * The end of a case study, which until now was mostly a wall.
@@ -53,9 +54,12 @@ const CaseStudyFooter = ({ current }: { current: CaseStudySlug }) => {
         <Link to={ROUTE_META.cv.path} className="transition-colors hover:text-foreground">
           CV
         </Link>
-        <a href="/#contact" className="transition-colors hover:text-foreground">
+        {/* A router link to the same address the bar and the footer use, so
+            the reader lands on the contact section without the page loading
+            again. */}
+        <Link to={HOME_SECTIONS.contact} className="transition-colors hover:text-foreground">
           Get in touch
-        </a>
+        </Link>
       </div>
     </div>
   );

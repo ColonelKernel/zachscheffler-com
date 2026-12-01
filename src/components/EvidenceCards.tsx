@@ -96,10 +96,11 @@ const EvidenceCards = ({ cards = EVIDENCE_CARDS }: EvidenceCardsProps) => {
             Selected work
           </h2>
           {/* The five things named here are the five labels on every card,
-              in the same order. */}
+              in the same order. A card may hold back its evidence or its
+              finding, and then it prints the reason in that place. */}
           <p className="mt-4 leading-relaxed text-muted-foreground">
-            Each piece states the decision it informs, my role, the evidence, the finding and its
-            limit.
+            Each piece gives the decision it bears on, my role, the evidence, the finding and
+            its limit. Where one of those cannot be shown, the card says why.
           </p>
         </div>
 

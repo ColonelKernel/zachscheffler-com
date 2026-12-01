@@ -5,8 +5,8 @@
  * used to write out their own list. All three read this file now, so they
  * cannot disagree about where a reader can go.
  *
- * The order is the owner's: the work, then who he is, then the CV, then how to
- * reach him. Nothing here leads to the music pages. They are still on the
+ * The order is deliberate: the work, then who I am, then the CV, then how to
+ * reach me. Nothing here leads to the music pages. They are still on the
  * site, at their own addresses and behind one sentence in About.
  *
  * Navbar and Footer render on every page, so whatever this file imports is
