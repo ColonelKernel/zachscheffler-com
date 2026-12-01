@@ -87,7 +87,7 @@ describe("EvidenceCards", () => {
     ).toHaveAttribute("href", `${page}#${ATLAS_SECTIONS.comparison}`);
     expect(
       within(atlas).getByRole("link", { name: "The finding that did not survive" }),
-    ).toHaveAttribute("href", `${page}#${ATLAS_SECTIONS.withdrawn}`);
+    ).toHaveAttribute("href", `${page}#${ATLAS_SECTIONS.didNotSurvive}`);
   });
 
   it("says on the page what the Tanzania card cannot show", () => {

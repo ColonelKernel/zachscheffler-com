@@ -134,7 +134,7 @@ test("the transportation evidence is on the homepage, set out the same way on ev
   );
   await expect(atlas.getByRole("link", { name: "The finding that did not survive" })).toHaveAttribute(
     "href",
-    "/projects/transit-atlas#withdrawn",
+    "/projects/transit-atlas#did-not-survive",
   );
 });
 

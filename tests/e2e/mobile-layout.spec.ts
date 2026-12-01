@@ -1,5 +1,8 @@
 import { test, expect } from "@playwright/test";
 
+import { RECOVERY_RANKED, percent, recoveryShare } from "../../src/content/atlasFacts";
+import { drawnOpacity } from "./drawn";
+
 /**
  * No page may scroll horizontally on a 375px phone.
  *
@@ -29,6 +32,48 @@ for (const route of ROUTES) {
     ).toBeLessThanOrEqual(clientWidth);
   });
 }
+
+/**
+ * The atlas table scrolls sideways inside its own region, so the check above
+ * passes however wide the table grows. What a phone reader needs is the
+ * result before any sideways scroll: each system's name and its share.
+ */
+test("at 375px the atlas table shows the first system and its share without a sideways scroll", async ({ page }) => {
+  await page.goto("/projects/transit-atlas");
+  const region = page.getByRole("region", { name: /Rail boardings by system/ });
+  await expect(region).toBeAttached({ timeout: 15_000 });
+
+  // The cells are found by their place in the markup, under the column's
+  // heading, not by role: a role query skips hidden cells, so a share column
+  // hidden on phones would hand over the next cell, a count, in its place.
+  const shareColumn = await region
+    .locator("thead th")
+    .evaluateAll((headings) =>
+      headings.findIndex((heading) => /^Share of \d{4}$/.test(heading.textContent?.trim() ?? "")),
+    );
+  expect(shareColumn, "the column headed Share of the base year").toBeGreaterThan(0);
+  const firstRow = region.locator("tbody tr").first();
+  const cells = firstRow.locator(":scope > th, :scope > td");
+  const name = cells.first();
+  const share = cells.nth(shareColumn);
+
+  // Bring the row into the window by scrolling the page, not the region: the
+  // name cell is at the left, so "nearest" moves nothing sideways.
+  await name.evaluate((cell) => cell.scrollIntoView({ block: "center", inline: "nearest" }));
+  // The page body fades in. In the window is not the same as drawn.
+  await expect.poll(() => drawnOpacity(firstRow), { timeout: 10_000 }).toBe(1);
+
+  // The lowest share comes first.
+  const lowest = RECOVERY_RANKED[0];
+  await expect(name).toBeVisible();
+  await expect(name).toContainText(lowest.operator);
+  await expect(share).toBeVisible();
+  await expect(share).toHaveText(percent(recoveryShare(lowest)));
+
+  expect(await region.evaluate((element) => element.scrollLeft)).toBe(0);
+  await expect(name).toBeInViewport({ ratio: 1 });
+  await expect(share).toBeInViewport({ ratio: 1 });
+});
 
 /**
  * The navbar must stay one row at every width.

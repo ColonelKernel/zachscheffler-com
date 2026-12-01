@@ -89,7 +89,7 @@ export const ROUTE_META = {
     path: "/projects/transit-atlas",
     title: "World Transit Atlas: Case Study | Zach Scheffler",
     description:
-      "Rail ridership in 2025 against 2019 for 24 US systems, from the federal National Transit Database: the table, the method and the limits, and the cross-city result I withdrew. Part of the World Transit Atlas, 201 metro, light-rail and tram systems assembled from open data.",
+      "Rail ridership in 2025 against 2019 for 24 US systems, from the federal National Transit Database: the table, the method and the limits, and the cross-city result I dropped before publishing it. Part of the World Transit Atlas, a dataset of 201 metro, light-rail and tram systems.",
   },
   sessionState: {
     path: "/projects/session-state",

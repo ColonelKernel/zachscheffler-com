@@ -148,7 +148,7 @@ describe("the transit atlas card", () => {
   it("links to the comparison and to the finding that did not survive", () => {
     expect(atlas.links).toEqual([
       { label: "Comparison, method and limits", to: `${page}#${ATLAS_SECTIONS.comparison}` },
-      { label: "The finding that did not survive", to: `${page}#${ATLAS_SECTIONS.withdrawn}` },
+      { label: "The finding that did not survive", to: `${page}#${ATLAS_SECTIONS.didNotSurvive}` },
     ]);
   });
 

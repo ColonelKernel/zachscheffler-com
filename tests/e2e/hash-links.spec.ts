@@ -210,8 +210,8 @@ test("a card's second link lands on the finding that did not survive", async ({ 
     .getByRole("link", { name: "The finding that did not survive" })
     .click();
 
-  await expect(page).toHaveURL(/\/projects\/transit-atlas#withdrawn$/);
-  await expectLandedOn(page, "withdrawn");
+  await expect(page).toHaveURL(/\/projects\/transit-atlas#did-not-survive$/);
+  await expectLandedOn(page, "did-not-survive");
 });
 
 test("a cold load of the comparison's address lands on the comparison", async ({ page }) => {

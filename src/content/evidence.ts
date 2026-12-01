@@ -96,7 +96,7 @@ const ATLAS_CARD: EvidenceCard = {
     "between agencies. Line openings are not controlled for. Recent months get revised.",
   links: [
     { label: "Comparison, method and limits", to: COMPARISON },
-    { label: "The finding that did not survive", to: `${ATLAS_PAGE}#${ATLAS_SECTIONS.withdrawn}` },
+    { label: "The finding that did not survive", to: `${ATLAS_PAGE}#${ATLAS_SECTIONS.didNotSurvive}` },
   ],
   proof: { text: RECOVERY_PROOF, link: { label: "See the comparison", to: COMPARISON } },
 };

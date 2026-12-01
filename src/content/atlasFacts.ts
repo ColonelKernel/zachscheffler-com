@@ -16,14 +16,24 @@
  * twelve months for every mode in both years. The agency IDs and modes come
  * from that match; the atlas repository records neither.
  *
- * scripts/reproduce-rail-recovery.mjs re-pulls the same rows and prints them
- * beside the ones here. It reads this file as text, so keep each row on one
- * line in the shape below. atlasFacts.test.ts fails if the script can no
- * longer read them.
+ * Two more tables come from the same pull. They exist so the page can say how
+ * far its headline depends on its own rules: OTHER_REPORTERS is every agency
+ * the atlas does not hold, and EXTRA_RAIL is the commuter rail and streetcar
+ * that the five-mode rule leaves out.
  *
- * Imported by page components only. cv.ts and routeMeta.ts are loaded by the
- * Vite build plugins and must not import this; the two sentences there that
- * quote these numbers are literals, pinned to this module by test.
+ * scripts/reproduce-rail-recovery.mjs sums all three tables again from the
+ * federal site, or with --saved from the pull they were summed from, saved as
+ * scripts/data/ntd-rail-monthly.json, and prints them beside the ones here.
+ * It reads this file as text, so keep each row on one line in the shapes
+ * below. atlasFacts.test.ts fails if the script can no longer read them, and
+ * holds every row to the saved pull.
+ *
+ * Outside the tests, only the case page and evidence.ts, for the home page,
+ * import this. cv.ts and routeMeta.ts are loaded by the Vite build plugins
+ * and must not import it. The sentences there that quote these numbers are
+ * literals, and so are the ones in routeStructuredData.ts, projects.ts and
+ * WorkPage.tsx. Each is pinned to this module by test: the one in projects.ts
+ * by projects.test.ts, the rest by atlasFacts.test.ts.
  */
 
 /** The atlas repository state the counts below were taken from. */
@@ -66,13 +76,16 @@ export const ATLAS_MODEL = {
    * capita, p=.0001"), and where clustering the standard errors by country
    * alone left it ("to p=.07").
    */
-  withdrawnDensityP: 0.0001,
+  firstDensityP: 0.0001,
   densityPAfterClustering: 0.07,
   n: 196,
   adjustedR2: 0.676,
   populationElasticity: 0.376,
   ageElasticity: 0.348,
-  /** Specification D, before station counts enter as a control. */
+  /**
+   * Specification D, before station count and mode enter as controls. They
+   * enter together, in specification F; no specification adds either alone.
+   */
   ageElasticityBeforeStations: 0.628,
   /** Specification D with Asia in the sample, and specification E without it. */
   boardingsWithAsia: 1.048,
@@ -81,11 +94,33 @@ export const ATLAS_MODEL = {
   tripsPerCapita: { journeys: 52, entries: 47, boardings: 32 },
   countriesOnOneConvention: 49,
   countries: 58,
+  /**
+   * Specification G: specification F refitted on the systems that pass all
+   * four comparability checks (ATLAS.comparableForRatios of them).
+   */
+  comparable: {
+    n: 126,
+    adjustedR2: 0.71,
+    populationElasticity: 0.268,
+    populationP: 0.075,
+    ageElasticity: 0.366,
+    ageP: 0.034,
+  },
 } as const;
 
-/** National Transit Database monthly module, as published on data.transportation.gov. */
+/**
+ * The National Transit Database's monthly ridership, as the Federal Transit
+ * Administration publishes it on data.transportation.gov. This is the
+ * adjusted release: where an agency has not reported a recent month, the FTA
+ * fills it with its own estimate, and the dataset has no column that marks
+ * which values those are.
+ */
 export const NTD = {
-  name: "National Transit Database, monthly ridership",
+  /** What the site calls it in a sentence. */
+  name: "National Transit Database monthly ridership",
+  /** The title the dataset is published under. */
+  title: "Complete Monthly Ridership (with Adjustments and Estimates)",
+  publisher: "Federal Transit Administration",
   host: "data.transportation.gov",
   datasetId: "8bui-9xvu",
   url: "https://data.transportation.gov/d/8bui-9xvu",
@@ -95,16 +130,27 @@ export const NTD = {
   compareYear: 2025,
 } as const;
 
-/** The rail modes summed, the same five the atlas's loader uses. */
+/**
+ * The rail modes summed, the same five the atlas's loader uses. The names are
+ * the federal ones, in lower case.
+ */
 export const NTD_MODES = {
   HR: "heavy rail",
   LR: "light rail",
-  MG: "automated guideway",
+  MG: "monorail/automated guideway",
   YR: "hybrid rail",
   CC: "cable car",
 } as const;
 
 export type NtdMode = keyof typeof NTD_MODES;
+
+/** The two rail modes the rule leaves out that any of these agencies runs. */
+export const EXTRA_MODES = {
+  CR: "commuter rail",
+  SR: "streetcar",
+} as const;
+
+export type ExtraMode = keyof typeof EXTRA_MODES;
 
 export interface RecoveryRow {
   /** The atlas's own id for the system. */
@@ -150,13 +196,73 @@ export const RECOVERY_ROWS: readonly RecoveryRow[] = [
 ];
 
 /**
- * Denver's commuter rail over the same months, kept only to size how much the
- * rail-modes-only rule moves one system. Not part of the comparison.
+ * The agencies the atlas does not hold. Together with the 24 above, these are
+ * every agency in the federal dataset that reported boardings on one of the
+ * five modes in every month of both years. Not part of the table on the page:
+ * they are here to say what the median and BART's place would be with them.
  */
-export const DENVER_COMMUTER_RAIL = { ntdId: "80006", mode: "CR", upt2019: 9711377, upt2025: 8644691 } as const;
+export interface OtherReporter {
+  /** The reporting agency's name as the federal dataset gives it. */
+  agency: string;
+  ntdId: string;
+  modes: readonly NtdMode[];
+  upt2019: number;
+  upt2025: number;
+}
+
+export const OTHER_REPORTERS: readonly OtherReporter[] = [
+  { agency: "Jacksonville Transportation Authority", ntdId: "40040", modes: ["MG"], upt2019: 770189, upt2025: 252996 },
+  { agency: "Pittsburgh Regional Transit", ntdId: "30022", modes: ["LR"], upt2019: 7423997, upt2025: 3104412 },
+  { agency: "The Greater Cleveland Regional Transit Authority", ntdId: "50015", modes: ["HR", "LR"], upt2019: 7151569, upt2025: 3618173 },
+  { agency: "Port Authority Transit Corporation", ntdId: "20075", modes: ["HR"], upt2019: 11107474, upt2025: 5865870 },
+  { agency: "Niagara Frontier Transportation Authority", ntdId: "20004", modes: ["LR"], upt2019: 4404283, upt2025: 2453472 },
+  { agency: "Transportation District Commission of Hampton Roads", ntdId: "30083", modes: ["LR"], upt2019: 1345122, upt2025: 876433 },
+  { agency: "Staten Island Rapid Transit Operating Authority", ntdId: "20099", modes: ["HR"], upt2019: 7731849, upt2025: 5436672 },
+  { agency: "Port Authority Trans-Hudson Corporation", ntdId: "20098", modes: ["HR"], upt2019: 90275181, upt2025: 64279458 },
+  { agency: "Denton County Transportation Authority", ntdId: "60101", modes: ["YR"], upt2019: 387467, upt2025: 277263 },
+  { agency: "North County Transit District", ntdId: "90030", modes: ["YR"], upt2019: 2475849, upt2025: 1777028 },
+  { agency: "Detroit Transportation Corporation", ntdId: "50141", modes: ["MG"], upt2019: 1605583, upt2025: 1323589 },
+  { agency: "Capital Metropolitan Transportation Authority", ntdId: "60048", modes: ["YR"], upt2019: 671133, upt2025: 621168 },
+  { agency: "New Jersey Transit Corporation", ntdId: "20080", modes: ["LR", "YR"], upt2019: 23983330, upt2025: 22789286 },
+  { agency: "Alternativa de Transporte Integrado", ntdId: "40094", modes: ["HR"], upt2019: 5234509, upt2025: 5156088 },
+  { agency: "City of Seattle", ntdId: "00023", modes: ["MG"], upt2019: 1939224, upt2025: 2292743 },
+];
+
+/**
+ * Commuter rail and streetcar boardings reported by the 24 agencies above, as
+ * reported, whatever months each mode ran: Phoenix had no streetcar in 2019,
+ * and Charlotte's and Atlanta's each have months with none. Not part of the
+ * table on the page: they are here to say what the five-mode rule leaves out.
+ */
+export interface ExtraRail {
+  /** The slug of the row in RECOVERY_ROWS this belongs to. */
+  slug: string;
+  ntdId: string;
+  mode: ExtraMode;
+  upt2019: number;
+  upt2025: number;
+}
+
+export const EXTRA_RAIL: readonly ExtraRail[] = [
+  { slug: "atlanta", ntdId: "40022", mode: "SR", upt2019: 298374, upt2025: 216966 },
+  { slug: "baltimore", ntdId: "30034", mode: "CR", upt2019: 9187058, upt2025: 5298189 },
+  { slug: "boston", ntdId: "10003", mode: "CR", upt2019: 31883589, upt2025: 29801677 },
+  { slug: "charlotte", ntdId: "40008", mode: "SR", upt2019: 111603, upt2025: 689637 },
+  { slug: "dallas", ntdId: "60056", mode: "CR", upt2019: 1987803, upt2025: 1478638 },
+  { slug: "dallas", ntdId: "60056", mode: "SR", upt2019: 237680, upt2025: 165144 },
+  { slug: "denver", ntdId: "80006", mode: "CR", upt2019: 9711377, upt2025: 8644691 },
+  { slug: "minneapolis", ntdId: "50027", mode: "CR", upt2019: 767768, upt2025: 121754 },
+  { slug: "philadelphia", ntdId: "30019", mode: "CR", upt2019: 35114104, upt2025: 27356050 },
+  { slug: "philadelphia", ntdId: "30019", mode: "SR", upt2019: 24898413, upt2025: 14613651 },
+  { slug: "phoenix", ntdId: "90209", mode: "SR", upt2019: 0, upt2025: 677417 },
+  { slug: "salt-lake-city", ntdId: "80001", mode: "CR", upt2019: 5193879, upt2025: 4146976 },
+  { slug: "san-francisco-muni", ntdId: "90015", mode: "SR", upt2019: 6741614, upt2025: 3571885 },
+  { slug: "seattle", ntdId: "00040", mode: "CR", upt2019: 4612415, upt2025: 2029247 },
+  { slug: "seattle", ntdId: "00040", mode: "SR", upt2019: 936957, upt2025: 1147409 },
+];
 
 /** 2025 boardings as a share of 2019 boardings. */
-export const recoveryShare = (row: Pick<RecoveryRow, "upt2019" | "upt2025">): number =>
+export const recoveryShare = (row: { upt2019: number; upt2025: number }): number =>
   row.upt2025 / row.upt2019;
 
 /** Lowest share first. */
@@ -170,6 +276,9 @@ function median(values: readonly number[]): number {
   return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
+const sum = (values: readonly number[]): number =>
+  values.reduce((total, value) => total + value, 0);
+
 export const RECOVERY_MEDIAN: number = median(RECOVERY_ROWS.map(recoveryShare));
 
 export function recoveryRow(slug: string): RecoveryRow {
@@ -182,14 +291,95 @@ export function recoveryRow(slug: string): RecoveryRow {
 export const recoveryRank = (slug: string): number =>
   RECOVERY_RANKED.findIndex((row) => row.slug === slug) + 1;
 
+/**
+ * The 24 taken as one: all their 2025 boardings over all their 2019
+ * boardings. The largest row is most of both totals, so this figure is mostly
+ * that one system. It is why the page leads with the median, where every
+ * agency counts once.
+ */
+export const RECOVERY_POOLED: number =
+  sum(RECOVERY_ROWS.map((row) => row.upt2025)) / sum(RECOVERY_ROWS.map((row) => row.upt2019));
+
+/** The row with the most 2019 boardings, and its part of all of them. */
+export const LARGEST_ROW: RecoveryRow = [...RECOVERY_ROWS].sort((a, b) => b.upt2019 - a.upt2019)[0];
+export const LARGEST_ROW_PART: number =
+  LARGEST_ROW.upt2019 / sum(RECOVERY_ROWS.map((row) => row.upt2019));
+
+/**
+ * The wider mode rule: a row with its agency's commuter rail and streetcar
+ * added. For these 24 agencies that is every rail mode they report.
+ */
+export function widerTotals(slug: string): { upt2019: number; upt2025: number } {
+  const row = recoveryRow(slug);
+  const extra = EXTRA_RAIL.filter((entry) => entry.slug === slug);
+  return {
+    upt2019: row.upt2019 + sum(extra.map((entry) => entry.upt2019)),
+    upt2025: row.upt2025 + sum(extra.map((entry) => entry.upt2025)),
+  };
+}
+
+export const widerShare = (slug: string): number => recoveryShare(widerTotals(slug));
+
+/** Lowest share first, under the wider rule. */
+export const WIDER_RANKED: readonly RecoveryRow[] = [...RECOVERY_ROWS].sort(
+  (a, b) => widerShare(a.slug) - widerShare(b.slug),
+);
+
+export const WIDER_MEDIAN: number = median(RECOVERY_ROWS.map((row) => widerShare(row.slug)));
+
+export const widerRank = (slug: string): number =>
+  WIDER_RANKED.findIndex((row) => row.slug === slug) + 1;
+
+/** One agency among all the federal reporters, whether or not the atlas holds it. */
+export interface Reporter {
+  /** City and operator for the 24 in the table; the federal agency name for the rest. */
+  name: string;
+  ntdId: string;
+  modes: readonly NtdMode[];
+  share: number;
+  inTable: boolean;
+}
+
+/**
+ * Every agency in the federal dataset that reported boardings on one of the
+ * five modes in every month of both years: the 24 in the table and the
+ * others, lowest share first.
+ */
+export const ALL_REPORTERS: readonly Reporter[] = [
+  ...RECOVERY_ROWS.map((row) => ({
+    name: `${row.city} ${row.operator}`,
+    ntdId: row.ntdId,
+    modes: row.modes,
+    share: recoveryShare(row),
+    inTable: true,
+  })),
+  ...OTHER_REPORTERS.map((row) => ({
+    name: row.agency,
+    ntdId: row.ntdId,
+    modes: row.modes,
+    share: recoveryShare(row),
+    inTable: false,
+  })),
+].sort((a, b) => a.share - b.share);
+
+export const ALL_REPORTERS_MEDIAN: number = median(ALL_REPORTERS.map((reporter) => reporter.share));
+
+/** 1 is the lowest share of all the reporters. */
+export const allReportersRank = (ntdId: string): number =>
+  ALL_REPORTERS.findIndex((reporter) => reporter.ntdId === ntdId) + 1;
+
 /** "48.5%": one decimal, which is all a revised monthly series supports. */
 export const percent = (share: number): string => `${(share * 100).toFixed(1)}%`;
 
 /** "43%", for the two round figures in the Limit line. */
 export const wholePercent = (share: number): string => `${Math.round(share * 100)}%`;
 
-/** "61.8M". */
-export const millions = (count: number): string => `${(count / 1_000_000).toFixed(1)}M`;
+/**
+ * "61.84M". Two decimals, so that the two counts printed beside a share
+ * divide to that share: 61.8 over 127.6 is 48.4%, not the 48.5% the full
+ * counts give.
+ */
+export const millions = (count: number): string => `${(count / 1_000_000).toFixed(2)}M`;
 
 /** "23,129". */
 export const grouped = (count: number): string => count.toLocaleString("en-US");
@@ -207,45 +397,60 @@ export function longDate(iso: string): string {
 
 /** 1 to "the lowest", 2 to "the second-lowest". */
 export function rankPhrase(rank: number): string {
-  const words = ["", "the lowest", "the second-lowest", "the third-lowest"];
+  const words = ["", "the lowest", "the second-lowest", "the third-lowest", "the fourth-lowest", "the fifth-lowest"];
   return words[rank] ?? `number ${rank} from the bottom`;
 }
 
+/** "a", "a and b", "a, b and c". */
+export function listed(items: readonly string[]): string {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
 /**
- * Where a reader can re-run the comparison. The script lives in this site's
- * repository, so the link resolves once the branch that carries it is public.
+ * Where a reader can re-run the comparison. Both links name portfolio/rebuild,
+ * the branch the site is built from, so they lead to the script and the saved
+ * pull that shipped with the page.
  */
 export const REPRODUCE = {
   command: "node scripts/reproduce-rail-recovery.mjs",
   script: "scripts/reproduce-rail-recovery.mjs",
   url: "https://github.com/ColonelKernel/zachscheffler-com/blob/portfolio/rebuild/scripts/reproduce-rail-recovery.mjs",
+  /**
+   * The federal answer on the date in NTD.retrieved, saved beside the script,
+   * and the option that makes the script read it instead of asking again.
+   */
+  savedPull: "scripts/data/ntd-rail-monthly.json",
+  savedPullUrl: "https://github.com/ColonelKernel/zachscheffler-com/blob/portfolio/rebuild/scripts/data/ntd-rail-monthly.json",
+  savedOption: "--saved",
 } as const;
 
 /**
  * The two parts of the case page that the home page links to directly. The
- * values are the ids of those sections.
+ * values are the ids of those sections, and so the ends of two addresses.
  */
 export const ATLAS_SECTIONS = {
   comparison: "comparison",
-  withdrawn: "withdrawn",
+  didNotSurvive: "did-not-survive",
 } as const;
 
 /** A coefficient as the atlas's script prints it: three decimals, signed. */
 export const coefficient = (value: number): string =>
-  `${value < 0 ? "\u2212" : "+"}${Math.abs(value).toFixed(3)}`;
+  `${value < 0 ? "−" : "+"}${Math.abs(value).toFixed(3)}`;
 
 /**
  * Who did what. The atlas README credits the AI assistant, so the site does
- * too. Draft wording, awaiting Zach's edit.
+ * too. The first result was dropped before it was published: the model
+ * script's own header says the question "stopped it being published".
  */
 export const ATLAS_ROLE =
   "I chose the question and the sources, directed the build with an AI coding assistant, and did the checking, " +
-  "including withdrawing my own first cross-city result when it failed.";
+  "which included dropping my first cross-city result before it was published.";
 
 /** The question the comparison answers, as the first evidence card states it. */
 export const RECOVERY_QUESTION =
   "Before an agency sets ridership assumptions for its fare and service plans, how far has its rail ridership " +
-  "recovered compared with peer systems?";
+  "recovered compared with other US rail systems?";
 
 const BART = recoveryRow("san-francisco-bart");
 const VTA = recoveryRow("san-jose");
@@ -255,8 +460,8 @@ const DENVER = recoveryRow("denver");
 
 /** The Finding line of the first evidence card, built from the rows above. */
 export const RECOVERY_FINDING =
-  `In ${NTD.compareYear} the median of the ${RECOVERY_ROWS.length} systems carried ${percent(RECOVERY_MEDIAN)} ` +
-  `of its ${NTD.baseYear} rail boardings. BART carried ${percent(recoveryShare(BART))} ` +
+  `In ${NTD.compareYear} the ${RECOVERY_ROWS.length} systems carried a median ${percent(RECOVERY_MEDIAN)} ` +
+  `of their ${NTD.baseYear} rail boardings. BART carried ${percent(recoveryShare(BART))} ` +
   `(${millions(BART.upt2025)} against ${millions(BART.upt2019)}); ` +
   `VTA light rail ${percent(recoveryShare(VTA))}, ` +
   `Muni light rail and cable cars ${percent(recoveryShare(MUNI))}, ` +
@@ -264,18 +469,13 @@ export const RECOVERY_FINDING =
 
 /**
  * The same comparison in one line, for the first screen of the home page. It
- * keeps the Finding's wording ("the median of the systems"): with an even
- * number of systems there is no single system in the middle to point at.
+ * names the source, because "the federal count" could be anyone's.
  */
 export const RECOVERY_PROOF =
-  `In ${NTD.compareYear} the median of ${RECOVERY_ROWS.length} US rail systems carried ${percent(RECOVERY_MEDIAN)} ` +
-  `of its ${NTD.baseYear} boardings, by the federal count. BART carried ${percent(recoveryShare(BART))}.`;
+  `In National Transit Database figures, ${RECOVERY_ROWS.length} US rail systems carried a median ` +
+  `${percent(RECOVERY_MEDIAN)} of their ${NTD.baseYear} boardings in ${NTD.compareYear}. ` +
+  `BART carried ${percent(recoveryShare(BART))}.`;
 
 /** Denver with and without its commuter rail, for the Limit line. */
 export const DENVER_LIGHT_RAIL_ONLY = wholePercent(recoveryShare(DENVER));
-export const DENVER_WITH_COMMUTER_RAIL = wholePercent(
-  recoveryShare({
-    upt2019: DENVER.upt2019 + DENVER_COMMUTER_RAIL.upt2019,
-    upt2025: DENVER.upt2025 + DENVER_COMMUTER_RAIL.upt2025,
-  }),
-);
+export const DENVER_WITH_COMMUTER_RAIL = wholePercent(widerShare(DENVER.slug));
