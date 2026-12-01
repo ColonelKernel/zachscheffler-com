@@ -10,10 +10,9 @@ import { useEffect, useRef } from "react";
  * block's own height had to be on screen. A block taller than ten windows can
  * never have a tenth of itself on screen, so it stayed invisible however far
  * the reader scrolled. The body of the transit atlas case page is one block,
- * about 6,800px tall on a phone, and on a phone window under about 720px tall
- * the page stopped after its summary. A tall card had the same problem in a
- * milder form: its top could sit in the window, unseen, until the reader
- * scrolled further.
+ * many times taller than a phone window, so on a phone the page stopped after
+ * its summary. A tall card had the same problem in a milder form: its top
+ * could sit in the window, unseen, until the reader scrolled further.
  */
 const REVEAL: IntersectionObserverInit = { threshold: 0, rootMargin: "0px 0px -40px 0px" };
 

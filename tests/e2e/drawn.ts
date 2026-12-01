@@ -24,12 +24,16 @@ export const drawnOpacity = (target: Locator): Promise<number> =>
     return opacity;
   });
 
-/** The blocks that fade in and are not fully drawn right now, by class name. */
+/**
+ * The blocks that fade in and are not fully drawn right now. Each is named by
+ * its class and its height, which is usually enough to find it on the page and
+ * to see whether its size is what keeps it hidden.
+ */
 export const blocksNotDrawn = (page: Page): Promise<string[]> =>
   page.evaluate(() =>
     [...document.querySelectorAll(".fade-up")]
       .filter((block) => getComputedStyle(block).opacity !== "1")
-      .map((block) => block.className),
+      .map((block) => `${block.className} (${Math.round(block.getBoundingClientRect().height)}px tall)`),
   );
 
 /**

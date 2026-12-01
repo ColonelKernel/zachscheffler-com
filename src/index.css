@@ -147,6 +147,52 @@
   }
 }
 
+/* Paper is white. The site is light text on a dark page, and a browser leaves
+   backgrounds out of a print unless asked, which would put near-white text on
+   white paper. So on paper the same tokens swap to dark text on white, and
+   every surface built from them follows. */
+@media print {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 9%;
+
+    --primary: 0 0% 9%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 0 0% 95%;
+    --secondary-foreground: 0 0% 9%;
+
+    --muted: 0 0% 95%;
+    --muted-foreground: 0 0% 30%;
+
+    --accent: 0 0% 95%;
+    --accent-foreground: 0 0% 9%;
+
+    --border: 0 0% 78%;
+    --ring: 0 0% 9%;
+  }
+
+  /* A filled button is white text on its fill. With the fill left out it
+     would be white on white, so the fill is one background that always
+     prints. */
+  .bg-primary {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* A table row is read across, so it is never cut in two by the edge of a
+     sheet. */
+  tr {
+    break-inside: avoid;
+  }
+}
+
 @layer utilities {
   .section-padding {
     @apply py-20 md:py-28;

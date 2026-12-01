@@ -52,7 +52,7 @@ const CVPage = () => {
         canonicalPath={ROUTE_META.cv.path}
         jsonLd={CV_JSONLD}
       />
-      <main className="pt-16">
+      <main className="pt-16 print:pt-0">
         <section className="section-padding bg-background">
           <div className="container mx-auto max-w-4xl">
             <div className="fade-up mb-12">
