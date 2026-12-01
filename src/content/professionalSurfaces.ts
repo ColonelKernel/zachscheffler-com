@@ -3,13 +3,16 @@
  *
  * Three pages make the case for hiring me: the home page, the CV and the
  * transit atlas case study. The fourth, the project list, is one link from
- * the About section of the home page. These four are held to a stricter rule
- * than the rest of the site: no placeholder text. The rule against a phone
- * number or a street address holds on every page.
+ * the About section of the home page. These four are held to stricter rules
+ * than the rest of the site: no placeholder text, and none of the claims in
+ * claimRules.ts. The rule against a phone number or a street address holds on
+ * every page.
  *
- * The checks for a phone number, a street address and placeholder text
- * (src/content/surfaceRules.test.ts and tests/e2e/surface.spec.ts) read these
- * pages from this list. The unit tests read the files named below and
+ * Two sets of checks read these pages from this list, so that both always
+ * read the same ones: the never-claim checks (src/content/claims.test.ts and
+ * tests/e2e/claims.spec.ts) and the checks for a phone number, a street
+ * address and placeholder text (src/content/surfaceRules.test.ts and
+ * tests/e2e/surface.spec.ts). The unit tests read the files named below and
  * everything they import; the browser tests open each page at its path in
  * ROUTE_META and read it as a browser draws it.
  *

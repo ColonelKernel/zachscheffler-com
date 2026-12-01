@@ -5,9 +5,10 @@
  * drift between the router and the page heads.
  *
  * Keep this module to one import, by relative path: positioning.ts, which has
- * no imports of its own. The Playwright suite and the Vite build plugins load
- * this file directly, where the "@/" alias does not resolve, and everything it
- * imports lands in the entry bundle.
+ * no imports of its own. Three things load it: the Vite build plugins, through
+ * the Vite config, where the "@/" alias does not resolve; the Playwright
+ * suite, in Node, outside Vite; and the app, whose entry bundle takes in
+ * everything this module imports.
  */
 
 import { HOME_DESCRIPTION, HOME_TITLE } from "../content/positioning";

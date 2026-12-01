@@ -43,7 +43,8 @@ import {
  * structured data of every route, and over every line the CV PDF draws. It
  * reads the text files of the whole repository for phone numbers and the
  * links that dial. tests/e2e/surface.spec.ts reads the pages as a browser
- * draws them.
+ * draws them. The never-claim checks read the same files and pages, and this
+ * file checks that they take them from the same list.
  *
  * A source file wraps a line of copy wherever the code does, so its lines
  * are joined before they are read, and so is each finished string.
@@ -297,11 +298,43 @@ async function finishedStrings(sources: readonly string[]): Promise<Record<strin
   return finished;
 }
 
-/** The list claims.test.ts keeps by hand, read from its text: a test file is never imported. */
-function handListedSources(): string[] {
-  const list = read("src/content/claims.test.ts").match(/const PROFESSIONAL_SOURCES = \[([\s\S]*?)\];/)?.[1] ?? "";
-  return [...list.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+/**
+ * The never-claim check of the source, and the two browser tests that read
+ * the professional pages. A test file is never imported, so each is read as
+ * text.
+ */
+const NEVER_CLAIM_TEST = "src/content/claims.test.ts";
+const BROWSER_TESTS = ["tests/e2e/claims.spec.ts", "tests/e2e/surface.spec.ts"];
+
+/** The repository files that the file at `path` imports for their values. */
+const importedFiles = (path: string): string[] =>
+  importsOf(read(path), path).flatMap((specifier) => resolveImport(path, specifier) ?? []);
+
+/**
+ * What a list of files or pages would name: a file the walk reads, a route's
+ * key or a route's path.
+ */
+const namesFrom = (sources: readonly string[]): ReadonlySet<string> =>
+  new Set([...sources, ...Object.keys(ROUTE_META), ...Object.values(ROUTE_META).map((route) => route.path)]);
+
+/**
+ * Each place `text` writes two names in a row, the way a list does: two
+ * quoted strings with nothing but a comma, white space or a line comment
+ * between them, each one of `names`.
+ */
+function listsIn(text: string, names: ReadonlySet<string>): string[] {
+  const pairs = text.matchAll(/(["'`])([^"'`\n]*)\1(?=\s*,(?:\s|\/\/[^\n]*)*(["'`])([^"'`\n]*)\3)/g);
+  return [...pairs]
+    .filter(([, , first, , second]) => names.has(first) && names.has(second))
+    .map(([, , first, , second]) => `${first}, ${second}`);
 }
+
+/** Each professional page's path, in quotes, and each ready selector that `text` writes out. */
+const pagesWrittenIn = (text: string): string[] =>
+  PROFESSIONAL_PAGES.flatMap(({ key, ready }) => {
+    const { path } = ROUTE_META[key];
+    return [`"${path}"`, `'${path}'`, `\`${path}\``, ready].filter((written) => text.includes(written));
+  });
 
 describe("the professional pages' sources", () => {
   const sources = professionalSources();
@@ -378,13 +411,45 @@ describe("the professional pages' sources", () => {
     expect(sources).toEqual([...sources].sort());
   });
 
-  it("include every file claims.test.ts lists by hand", () => {
-    // The walk has to find at least the files picked by hand. If it misses
-    // one, either the walk cannot read how that file is reached or the file
-    // is not part of these pages.
-    const listed = handListedSources();
-    expect(listed.length, "PROFESSIONAL_SOURCES in claims.test.ts").toBeGreaterThan(10);
-    expect(listed.filter((path) => !sources.includes(path))).toEqual([]);
+  it("are what the never-claim checks read too, from the same list", () => {
+    // The never-claim check of the source takes its files from the walk, as
+    // this file does, and both browser tests take their pages from the list
+    // in professionalSurfaces.ts. None writes down a file or a page of its
+    // own, so a module a page starts to import, or a page added to the list,
+    // is read by every check from that day on.
+    const names = namesFrom(sources);
+
+    expect(importedFiles(NEVER_CLAIM_TEST)).toEqual(
+      expect.arrayContaining(["src/test/importWalk.ts", "src/content/professionalSurfaces.ts"]),
+    );
+    expect(read(NEVER_CLAIM_TEST)).toMatch(/=\s*professionalSources\(\)/);
+    expect(listsIn(read(NEVER_CLAIM_TEST), names)).toEqual([]);
+
+    for (const path of BROWSER_TESTS) {
+      expect(importedFiles(path), path).toContain("src/content/professionalSurfaces.ts");
+      expect(read(path), path).toMatch(/\bof\s+PROFESSIONAL_PAGES\b/);
+      expect(listsIn(read(path), names), path).toEqual([]);
+      expect(pagesWrittenIn(read(path)), path).toEqual([]);
+    }
+  });
+
+  it("would notice a check that keeps a list of files or pages of its own", () => {
+    // Without this, a reading that found nothing would make the test above
+    // pass forever. Each plant is a list of the kind it looks for: files,
+    // route keys, and pages with their ready selectors.
+    const names = namesFrom(sources);
+    const [first, second] = sources;
+    const files = `const SOURCES = [\n  "${first}",\n  // the next one\n  "${second}",\n];`;
+    expect(listsIn(files, names)).toEqual([`${first}, ${second}`]);
+
+    const keys = PROFESSIONAL_PAGES.map((page) => page.key);
+    const routes = `const ROUTES = [${keys.map((key) => `"${key}"`).join(", ")}] as const;`;
+    expect(listsIn(routes, names)).toEqual(keys.slice(1).map((key, index) => `${keys[index]}, ${key}`));
+
+    const pages = PROFESSIONAL_PAGES.map(({ key, ready }) => `  { path: "${ROUTE_META[key].path}", ready: '${ready}' },`);
+    expect(pagesWrittenIn(`const PAGES = [\n${pages.join("\n")}\n];`)).toEqual(
+      PROFESSIONAL_PAGES.flatMap(({ key, ready }) => [`"${ROUTE_META[key].path}"`, ready]),
+    );
   });
 
   it("do not reach the music pages", () => {
