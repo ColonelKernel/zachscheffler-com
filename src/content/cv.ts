@@ -18,9 +18,9 @@ import { HEADLINE, POSITIONING } from "./positioning";
 import { PROFESSIONAL_PROFILES } from "./profiles";
 
 /**
- * One filename for both copies of the résumé: the client-generated download on
- * /cv and the static build-time artifact at the site root. Two names for one
- * document is a drift surface. Lives here rather than in cvPdf.ts so pages can
+ * The CV PDF's filename. The build writes the file at the site root under
+ * this name, and /cv and the contact section link to this name, so the links
+ * and the file always agree. Lives here rather than in cvPdf.ts so pages can
  * link the file without pulling the PDF layout into their route chunk.
  */
 export const CV_PDF_FILENAME = "Zach-Scheffler-CV.pdf";
