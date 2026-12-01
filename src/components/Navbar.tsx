@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Github, Linkedin, Menu, X, type LucideIcon } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 
@@ -17,6 +17,13 @@ import { cn } from "@/lib/utils";
  * Three of the four lead to a section of the home page. They are router links,
  * not plain "#section" anchors, so they work from any page, and
  * app/useHashScroll.ts takes the reader to the section when they arrive.
+ *
+ * Below the lg breakpoint the links are in a menu. That is every phone, and
+ * also a laptop window zoomed to 200%, where the menu can be taller than the
+ * window. So the menu closes on Escape, when the reader goes anywhere, and
+ * when keyboard focus leaves the bar, and it scrolls inside itself when the
+ * window is too short to hold it. Otherwise it would sit over the page and
+ * hide whatever the keyboard had reached.
  */
 
 /** The animated underline every non-CTA desktop link carries. */
@@ -97,6 +104,7 @@ const Navbar = () => {
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const isToolsRoute = location.pathname.startsWith(ROUTE_META.toolsIndex.path);
   const isAnalyticsRoute = location.pathname === ROUTE_META.musicAnalytics.path;
@@ -137,6 +145,36 @@ const Navbar = () => {
       if (rafId) cancelAnimationFrame(rafId);
     };
   }, [isHomePage]);
+
+  // Going anywhere closes the menu: a link in the menu, a link in the page
+  // under it, or the browser's back button.
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname, location.hash]);
+
+  // A link in the menu disappears with the menu, and focus would fall to the
+  // top of the document. Give it to the button, where it was before the menu
+  // opened. Whatever then takes the reader somewhere (a section, a new page)
+  // moves focus on from there; a link to the page already open leaves it here.
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !menuOpen && document.activeElement === document.body) {
+      menuButton.current?.focus({ preventScroll: true });
+    }
+    wasOpen.current = menuOpen;
+  }, [menuOpen]);
+
+  // Escape closes it and hands focus back to the button that opened it.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      menuButton.current?.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
   /**
    * Whether a link is where the reader is now, and how to say so to a screen
@@ -275,8 +313,23 @@ const Navbar = () => {
     // background at all. src/app/tailwindOpacity.test.ts holds the line.
     <nav
       aria-label="Main"
+      // Tabbing out of the bar closes the menu. Only a move to something
+      // else on the page counts: when the whole window loses focus there is
+      // nothing to move to, and the menu stays as it was.
+      onBlur={(event) => {
+        const next = event.relatedTarget;
+        if (menuOpen && next instanceof Node && !event.currentTarget.contains(next)) {
+          // Focus is on its way to `next`, so the effect that hands focus to
+          // the button must leave this close alone. The browser lets go of
+          // focus before this runs, and that effect, seeing nothing focused,
+          // would take focus back to the button and stop the move.
+          wasOpen.current = false;
+          setMenuOpen(false);
+        }
+      }}
       className={cn(
-        "fixed left-0 right-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-200 ease-out",
+        // Not on paper: a fixed bar is printed again at the top of every sheet, over the text.
+        "fixed left-0 right-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-200 ease-out print:hidden",
         scrolled
           ? "border-b border-border bg-background/[0.88] backdrop-blur-xl"
           : "border-b border-transparent bg-transparent",
@@ -288,7 +341,11 @@ const Navbar = () => {
             top, which is what the old "Home" link did. */}
         <Link
           to={ROUTE_META.home.path}
-          onClick={() => {
+          onClick={(event) => {
+            // A click that opens the page somewhere else (a new tab, a new
+            // window, a download) leaves this one as it is.
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            setMenuOpen(false);
             if (isHomePage) window.scrollTo({ top: 0, left: 0 });
           }}
           className="font-display text-lg font-bold tracking-tight text-foreground"
@@ -315,10 +372,14 @@ const Navbar = () => {
         </div>
 
         <button
+          ref={menuButton}
           type="button"
           onClick={() => setMenuOpen((value) => !value)}
           className="rounded-xl border border-border/70 bg-background/70 p-2 text-foreground lg:hidden"
           aria-expanded={menuOpen}
+          // The menu is only in the page while it is open, so the button
+          // points at it only then.
+          aria-controls={menuOpen ? "site-menu" : undefined}
           aria-label="Toggle menu"
         >
           {menuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -328,7 +389,11 @@ const Navbar = () => {
       {menuOpen && (
         <div
           id="site-menu"
-          className="border-b border-border bg-background/[0.96] px-6 pb-6 pt-2 backdrop-blur-xl lg:hidden"
+          // No taller than the window under the bar (4rem), and it scrolls
+          // inside itself when its links do not fit. The window's height is
+          // measured as the browser shows it now (dvh) where that unit
+          // exists, and as the tallest it can be (vh) where it does not.
+          className="max-h-[calc(100vh-4rem)] overflow-y-auto overscroll-contain border-b border-border bg-background/[0.96] px-6 pb-6 pt-2 backdrop-blur-xl supports-[height:100dvh]:max-h-[calc(100dvh-4rem)] lg:hidden"
         >
           <div className="space-y-2">
             {isToolsRoute ? (

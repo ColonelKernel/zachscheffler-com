@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ROUTE_META } from "@/app/routeMeta";
 import { PROFESSIONAL_PROFILES } from "@/content/profiles";
@@ -165,6 +165,105 @@ describe("Navbar", () => {
     fireEvent.click(screen.getAllByRole("link", { name: "About" })[1]);
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(screen.getAllByRole("link", { name: "About" })).toHaveLength(1);
+  });
+
+  describe("the phone menu", () => {
+    const openMenu = () => {
+      const toggle = screen.getByRole("button", { name: "Toggle menu" });
+      fireEvent.click(toggle);
+      expect(toggle).toHaveAttribute("aria-expanded", "true");
+      return toggle;
+    };
+
+    it("tells a screen reader which element the button opens, while it is open", () => {
+      open(ROUTE_META.cv.path);
+      const toggle = screen.getByRole("button", { name: "Toggle menu" });
+      // Closed, the menu is not in the page, so there is nothing to point at.
+      expect(toggle).not.toHaveAttribute("aria-controls");
+      fireEvent.click(toggle);
+      expect(toggle).toHaveAttribute("aria-controls", "site-menu");
+      expect(document.getElementById("site-menu")).not.toBeNull();
+    });
+
+    it("closes on Escape and gives focus back to its button", () => {
+      open(ROUTE_META.cv.path);
+      const toggle = openMenu();
+      screen.getAllByRole("link", { name: "About" })[1].focus();
+
+      fireEvent.keyDown(document, { key: "Escape" });
+      expect(toggle).toHaveAttribute("aria-expanded", "false");
+      expect(document.getElementById("site-menu")).toBeNull();
+      expect(toggle).toHaveFocus();
+    });
+
+    it("ignores other keys", () => {
+      open(ROUTE_META.cv.path);
+      const toggle = openMenu();
+      fireEvent.keyDown(document, { key: "a" });
+      expect(toggle).toHaveAttribute("aria-expanded", "true");
+    });
+
+    it("closes when the wordmark is used, on the home page too", () => {
+      // On the home page the address does not change, so nothing else would
+      // close it, and it would stay open over the page the reader asked for.
+      const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+      open(ROUTE_META.home.path);
+      const toggle = openMenu();
+      fireEvent.click(screen.getByRole("link", { name: "ZS" }));
+      expect(toggle).toHaveAttribute("aria-expanded", "false");
+      // And it still takes the reader to the top, as before.
+      expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0 });
+      scrollTo.mockRestore();
+    });
+
+    it("leaves this page alone when the wordmark is opened in a new tab", () => {
+      const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+      open(ROUTE_META.home.path);
+      const toggle = openMenu();
+      const wordmark = screen.getByRole("link", { name: "ZS" });
+      // jsdom cannot open a tab; stop it trying, as a browser's own handling would.
+      wordmark.addEventListener("click", (event) => event.preventDefault());
+      fireEvent.click(wordmark, { metaKey: true });
+      fireEvent.click(wordmark, { ctrlKey: true });
+      fireEvent.click(wordmark, { button: 1 });
+      expect(scrollTo).not.toHaveBeenCalled();
+      expect(toggle).toHaveAttribute("aria-expanded", "true");
+      scrollTo.mockRestore();
+    });
+
+    it("closes when keyboard focus leaves the bar, and not when it moves within it", () => {
+      render(
+        <MemoryRouter initialEntries={[ROUTE_META.cv.path]}>
+          <Navbar />
+          <a href="#somewhere">A link in the page</a>
+        </MemoryRouter>,
+      );
+      const toggle = openMenu();
+      const inMenu = screen.getAllByRole("link", { name: "About" })[1];
+      const inPage = screen.getByRole("link", { name: "A link in the page" });
+
+      // From the button to a link in the menu: still inside the bar.
+      fireEvent.blur(toggle, { relatedTarget: inMenu });
+      expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+      // The whole window losing focus is not a move to somewhere else.
+      fireEvent.blur(inMenu, { relatedTarget: null });
+      expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+      // Out of the bar and into the page: the menu must not stay over it.
+      fireEvent.blur(inMenu, { relatedTarget: inPage });
+      expect(toggle).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("is no taller than the window under the bar, and scrolls inside itself", () => {
+      // At 200% zoom on a laptop the menu is taller than the window. Without a
+      // limit its last rows could not be reached and it covered the page.
+      open(ROUTE_META.cv.path);
+      openMenu();
+      const menu = document.getElementById("site-menu");
+      expect(menu?.className).toContain("max-h-[calc(100dvh-4rem)]");
+      expect(menu?.className).toContain("overflow-y-auto");
+    });
   });
 
   it("keeps the tool pages' own links, with a way out to the CV", () => {

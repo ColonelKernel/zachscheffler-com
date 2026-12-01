@@ -257,6 +257,46 @@ test.describe("on a phone", () => {
     });
     expect(alpha).toBeGreaterThan(0.9);
   });
+
+  test("a Tab past the menu's last link closes the menu and goes on into the page", async ({ page }) => {
+    // Focus leaving the bar closes the menu. The browser lets go of focus
+    // before it moves it on, so the close must not take that moment to give
+    // focus back to the menu's button: that stops the move, and the reader
+    // has to press Tab again to reach the page.
+    await page.goto("/");
+    const toggle = page.getByRole("button", { name: "Toggle menu" });
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+    const last = page.locator("#site-menu").getByRole("link").last();
+    const lastIsFocused = () => last.evaluate((link) => link === document.activeElement);
+    for (let tabs = 0; tabs < 10 && !(await lastIsFocused()); tabs += 1) {
+      await page.keyboard.press("Tab");
+    }
+    await expect(last).toBeFocused();
+
+    await page.keyboard.press("Tab");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("#site-menu")).toHaveCount(0);
+    await expect(
+      page.locator("#hero").getByRole("link", { name: "See the comparison", exact: true }),
+    ).toBeFocused();
+  });
+
+  test("the menu is no taller than the window under the bar", async ({ page }) => {
+    // Navbar.test.tsx checks the class that sets the limit, but a class
+    // Tailwind does not generate does nothing. So the limit is read here as
+    // the browser applies it, on the phone turned sideways, where the window
+    // is short.
+    const sideways = { width: 812, height: 375 };
+    await page.setViewportSize(sideways);
+    await page.goto("/");
+    await page.getByRole("button", { name: "Toggle menu" }).click();
+
+    const limit = await page.locator("#site-menu").evaluate((menu) => getComputedStyle(menu).maxHeight);
+    // The bar above the menu is 4rem, 64px, tall.
+    expect(limit).toBe(`${sideways.height - 64}px`);
+  });
 });
 
 test("focus moves with the jump, so the next Tab continues from the section", async ({ page }) => {
