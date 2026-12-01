@@ -25,6 +25,7 @@ import {
   textOf,
   type EvidenceCard,
 } from "./evidence";
+import { findPlaceholders } from "./surfaceRules";
 
 /**
  * The selected work is the proof the home page offers, so the cards are held
@@ -205,9 +206,7 @@ describe("what no card may say", () => {
   it("holds no placeholder or promise of work to come", () => {
     for (const item of EVIDENCE_CARDS) {
       for (const text of everythingIn(item)) {
-        expect(text, item.id).not.toMatch(
-          /coming soon|to be (?:confirmed|added|announced)|\bTBD\b|\bTBC\b|\bTODO\b|placeholder|lorem ipsum|in progress|forthcoming|\?\?\?/i,
-        );
+        expect(findPlaceholders(text), item.id).toEqual([]);
       }
     }
   });

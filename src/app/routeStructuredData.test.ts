@@ -4,6 +4,7 @@ import { ROUTE_META } from "./routeMeta";
 import { CV_JSONLD, HOME_JSONLD, ROUTE_JSONLD, WORK_JSONLD } from "./routeStructuredData";
 import { CV_PROFILE } from "../content/cv";
 import { ARTIST_PROFILES, PROFESSIONAL_PROFILES } from "../content/profiles";
+import { findPhoneNumbers, isWebAddress, joinLines, valuesIn } from "../content/surfaceRules";
 
 /**
  * ROUTE_JSONLD feeds both the hydrated <RouteHead> and the build-time static
@@ -74,8 +75,15 @@ describe("routeStructuredData", () => {
   });
 
   it("never leaks a phone number", () => {
-    const serialized = JSON.stringify(ROUTE_JSONLD);
-    expect(serialized).not.toMatch(/\d{3}[.\-\s]\d{3}[.\-\s]\d{4}/);
+    // Every value on its own, as one line, numbers as well as strings: JSON-LD
+    // can give a value without quotes, and a crawler reads it all the same.
+    // A web address is read for numbers written in groups, not for ten digits
+    // in a row: on the music page one can name an album or an artist by a
+    // catalogue number that long.
+    const found = valuesIn(ROUTE_JSONLD).flatMap((value) =>
+      findPhoneNumbers(joinLines(value), { unbroken: !isWebAddress(value) }),
+    );
+    expect(found).toEqual([]);
   });
 });
 

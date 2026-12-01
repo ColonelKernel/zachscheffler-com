@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import * as cv from "./cv";
 import {
   CAREER_TIMELINE,
   CV_PROFILE,
@@ -9,17 +10,24 @@ import {
   METHODS,
   SKILLS,
 } from "./cv";
+import { findPhoneLinks, findPhoneNumbers, findStreetAddresses, joinLines, stringsIn } from "./surfaceRules";
 
 /**
- * The CV model backs the /cv page and its generated PDF. Two of these tests are
- * publishing safeguards rather than style checks:
+ * The CV model backs the /cv page and its generated PDF. Some of these tests
+ * are publishing safeguards rather than style checks:
  *
- *   - Zach's phone number was deliberately removed from the site; the résumé
- *     PDF it came from must never re-introduce it through this model.
+ *   - No phone number and no street address, anywhere on the site. Here no
+ *     string in the model may hold a phone number, a link that dials or a
+ *     street address. The finders are the shared ones in surfaceRules.ts;
+ *     surfaceRules.test.ts runs them over every line of the PDF as well, and
+ *     tests/e2e/surface.spec.ts over the page as a browser draws it.
  *   - Older résumés and LinkedIn call the Berklee degree "M.A., Music
  *     Technology". The verified credential is "M.M. Music Production,
  *     Technology & Innovation", and the site must not contradict itself.
  */
+
+/** Every string the CV model exports, each on its own and as one line, the way the page draws it. */
+const strings = stringsIn(cv).map(joinLines);
 
 /** Everything the CV model would ever render, flattened to one string. */
 const serialized = JSON.stringify({
@@ -34,10 +42,9 @@ const serialized = JSON.stringify({
 
 describe("CV publishing safeguards", () => {
   it("contains no phone number", () => {
-    // Classic NANP shapes, shown with made-up digits: (555) 010-0142,
-    // 555-010-0142, 555.010.0142, +1 555 010 0142
-    const phonePattern = /(?:\+?\d{1,2}[\s.-])?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}/;
-    expect(phonePattern.test(serialized)).toBe(false);
+    // Finished strings, so ten digits in a row count as a number too.
+    expect(strings.length).toBeGreaterThan(50);
+    expect(strings.flatMap((text) => findPhoneNumbers(text, { unbroken: true }))).toEqual([]);
   });
 
   it("never states the stale Berklee credential", () => {
@@ -124,7 +131,15 @@ describe("CV_PROFILE", () => {
   });
 
   it("routes contact through the site, not a raw phone or address", () => {
+    // The way to reach me is the contact section of this site, and nothing in
+    // the model gives a number, dials one or names a street.
     expect(CV_PROFILE.contactPath.startsWith("/")).toBe(true);
+    expect(strings.flatMap((text) => findPhoneNumbers(text, { unbroken: true }))).toEqual([]);
+    expect(strings.flatMap(findPhoneLinks)).toEqual([]);
+    expect(strings.flatMap(findStreetAddresses)).toEqual([]);
+  });
+
+  it("opens with a summary", () => {
     expect(CV_PROFILE.summary.length).toBeGreaterThan(40);
   });
 });

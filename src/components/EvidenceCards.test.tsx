@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { ROUTE_META } from "@/app/routeMeta";
 import { ATLAS_SECTIONS, RECOVERY_FINDING } from "@/content/atlasFacts";
 import { EVIDENCE_CARDS, EVIDENCE_LABELS, textOf, type EvidenceCard } from "@/content/evidence";
+import { findPlaceholders } from "@/content/surfaceRules";
 
 import EvidenceCards from "./EvidenceCards";
 
@@ -110,9 +111,7 @@ describe("EvidenceCards", () => {
 
   it("shows no placeholder and no promise of work to come", () => {
     const { container } = renderCards();
-    expect(container.textContent).not.toMatch(
-      /coming soon|to be (?:confirmed|added|announced)|\bTBD\b|\bTODO\b|placeholder|lorem ipsum|forthcoming/i,
-    );
+    expect(findPlaceholders(container.textContent ?? "")).toEqual([]);
   });
 
   it("plays nothing and embeds nothing", () => {

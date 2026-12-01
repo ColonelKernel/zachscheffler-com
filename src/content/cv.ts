@@ -5,13 +5,16 @@
  * independent sources (résumés, LinkedIn, cover letters, the Global Pulse CE
  * paper). Add nothing that can't be traced the same way.
  *
- * Two hard rules, enforced by cv.test.ts:
- *   1. No phone number or street address — ever. The public contact channels
+ * Two hard rules:
+ *   1. No phone number and no street address. The public contact channels
  *      are the email address below and the two profiles in
- *      PROFESSIONAL_PROFILES.
+ *      PROFESSIONAL_PROFILES. The checks are the finders in surfaceRules.ts:
+ *      cv.test.ts runs them over every string here, surfaceRules.test.ts over
+ *      this file and every line of the PDF, and tests/e2e/surface.spec.ts and
+ *      tests/e2e/cv.spec.ts over /cv as a browser draws it.
  *   2. The Berklee credential is "M.M. Music Production, Technology &
  *      Innovation". Older résumés and LinkedIn say "M.A., Music Technology";
- *      that is stale and must not reappear here.
+ *      that is stale and must not reappear here. cv.test.ts checks it.
  */
 
 import { HEADLINE, POSITIONING } from "./positioning";
