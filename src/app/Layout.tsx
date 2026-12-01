@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation, useNavigationType } from "react-router-dom";
 
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
@@ -22,6 +22,11 @@ const Layout = () => {
   const location = useLocation();
   const contentRef = useRef<HTMLDivElement>(null);
   const isInitialLoad = useRef(true);
+  const lastPath = useRef(location.pathname);
+  // Read through a ref so that the effect below runs when the address
+  // changes and at no other time.
+  const navigationType = useRef(useNavigationType());
+  navigationType.current = useNavigationType();
 
   // react-router keeps the window scroll position on push navigation, so a
   // click from a scrolled subnav would land the next route mid-page with no
@@ -29,9 +34,22 @@ const Layout = () => {
   // focus on every pathname change — instantly, because index.css sets
   // scroll-behavior: smooth on the root. Hash locations are left alone here
   // and handled by useHashScroll below, and the initial load keeps native focus.
+  //
+  // Back and Forward are different. The browser puts the reader back where
+  // they were on that page, and scrolling here would fight it. So the scroll
+  // position is left alone, and focus still moves when the page changed, which
+  // is how a screen reader hears that it did.
   useEffect(() => {
+    const pathChanged = lastPath.current !== location.pathname;
+    lastPath.current = location.pathname;
+
     if (isInitialLoad.current) {
       isInitialLoad.current = false;
+      return;
+    }
+
+    if (navigationType.current === "POP") {
+      if (pathChanged) contentRef.current?.focus({ preventScroll: true });
       return;
     }
 
@@ -42,7 +60,7 @@ const Layout = () => {
   }, [location.pathname, location.hash]);
 
   // A location with a "#section" goes to that section: on first load, after a
-  // move from another page, and on the same page.
+  // move from another page, and on the same page. Not on Back or Forward.
   useHashScroll();
 
   return (

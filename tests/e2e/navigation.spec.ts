@@ -1,6 +1,7 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 
 import { ROUTE_META } from "../../src/app/routeMeta";
+import { expectLandedOn } from "./landing";
 
 /**
  * Client-side navigation: follow the bar at the top through the four places it
@@ -65,13 +66,16 @@ test("the bar leads to the selected work, About, the CV and Contact, and home ag
   await page.goto("/");
   await expect(page).toHaveTitle(ROUTE_META.home.title);
 
+  // Where each section's top edge ends up, not whether any of it is on
+  // screen: the selected work starts on the first screen of the home page, so
+  // it is "in the viewport" before the link has done anything.
   await nav.getByRole("link", { name: "Selected Work", exact: true }).click();
   await expect(page).toHaveURL(/\/#evidence$/);
-  await expect(page.locator("#evidence")).toBeInViewport();
+  await expectLandedOn(page, "evidence");
 
   await nav.getByRole("link", { name: "About", exact: true }).click();
   await expect(page).toHaveURL(/\/#about$/);
-  await expect(page.locator("#about")).toBeInViewport();
+  await expectLandedOn(page, "about");
   // The bar marks the section the reader arrived at, not the one before it.
   await expect(nav.getByRole("link", { name: "About", exact: true })).toHaveAttribute(
     "aria-current",
@@ -91,7 +95,7 @@ test("the bar leads to the selected work, About, the CV and Contact, and home ag
   await nav.getByRole("link", { name: "Contact", exact: true }).click();
   await expect(page).toHaveURL(/\/#contact$/);
   await expect(page).toHaveTitle(ROUTE_META.home.title, { timeout: 15_000 });
-  await expect(page.locator("#contact")).toBeInViewport();
+  await expectLandedOn(page, "contact");
 
   await nav.getByRole("link", { name: "ZS", exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`${appOrigin}/$`));
