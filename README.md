@@ -6,8 +6,9 @@ transportation policy and data roles: transit fares, rider access, and
 performance.
 
 The home page is four sections: the headline, two pieces of selected work, a
-short About, and contact links. Each piece of selected work states the decision
-it informs, the role, the evidence, the finding and its limit. The first, the
+short About, and contact links. Each piece of selected work gives the decision
+it bears on, the role, the evidence, the finding and its limit, and says why
+where one of those cannot be shown. The first, the
 World Transit Atlas, links to a case page with the comparison table, its
 inputs, a script that reproduces it, and its limits.
 
