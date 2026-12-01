@@ -8,19 +8,34 @@ import { drawnOpacity } from "./drawn";
  *
  * A hiring manager should see the target and the strongest proof on the first
  * screen, and reach a work sample and its method within two clicks. These
- * tests hold the built site to that on a laptop screen and on a phone.
+ * tests hold the built site to that on a laptop and on a phone.
  *
  * "On the first screen" means entirely on it, without scrolling: an element
  * that only pokes over the bottom edge has not been seen. And it means drawn:
  * the cards fade in, and a card that is in the window at opacity 0 has not
  * been seen either (see ./drawn.ts).
+ *
+ * A browser never gets the whole screen. Its own bars take 100 to 180 pixels,
+ * so a 1440 by 900 laptop shows a page about 790 high and a 390 by 844 phone
+ * about 664. Each test below says which it is checking, the screen or the
+ * window, and claims only what is true there.
  */
 
 const ATLAS = ROUTE_META.transitAtlas.path;
 
+/** Where the headline and the link to the work sample need no scrolling. */
 const SCREENS = [
-  { name: "a laptop", width: 1440, height: 900 },
-  { name: "a phone", width: 375, height: 812 },
+  { name: "a laptop screen", width: 1440, height: 900 },
+  { name: "a laptop window", width: 1440, height: 790 },
+  { name: "a small laptop window", width: 1280, height: 720 },
+  { name: "a phone screen", width: 375, height: 812 },
+  { name: "a phone window", width: 390, height: 664 },
+];
+
+/** Windows too short for the link. The headline still fits, and the link is close. */
+const SHORT_WINDOWS = [
+  { name: "a small phone window", width: 375, height: 553 },
+  { name: "a narrow phone window", width: 360, height: 640 },
 ];
 
 /** The link under the headline that leads straight to the comparison. */
@@ -47,7 +62,48 @@ for (const screen of SCREENS) {
   });
 }
 
-test.describe("on a laptop", () => {
+for (const screen of SHORT_WINDOWS) {
+  test.describe(`the first screen on ${screen.name}`, () => {
+    test.use({ viewport: { width: screen.width, height: screen.height } });
+
+    test("states the role, with the work sample less than half a screen further down", async ({ page }) => {
+      await page.goto("/");
+
+      const headline = page.locator("h1");
+      await expect(headline).toContainText("Transportation policy analyst");
+      await expect(headline).toBeInViewport({ ratio: 1 });
+
+      // The link does not fit here: the headline, the sentence under it and
+      // the client line come first. It must stay a short scroll away.
+      await expect(proofLink(page)).toBeVisible();
+      const box = await proofLink(page).boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.y + box!.height).toBeLessThanOrEqual(screen.height * 1.5);
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    });
+  });
+}
+
+for (const size of [
+  { name: "a laptop window", width: 1440, height: 790 },
+  { name: "a small laptop window", width: 1280, height: 720 },
+]) {
+  test.describe(`on ${size.name}`, () => {
+    test.use({ viewport: { width: size.width, height: size.height } });
+
+    test("the heading of the selected work is on the first screen", async ({ page }) => {
+      // The cards themselves start just below a window this short. Their
+      // heading says what comes next and that there is more to read.
+      await page.goto("/");
+      const heading = page.getByRole("heading", { level: 2, name: "Selected work" });
+      await expect(heading).toBeInViewport({ ratio: 1 });
+      await expect.poll(() => drawnOpacity(heading), { timeout: 10_000 }).toBe(1);
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    });
+  });
+}
+
+test.describe("on a laptop screen", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
   test("the selected work starts on the first screen", async ({ page }) => {

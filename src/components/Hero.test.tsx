@@ -14,7 +14,7 @@ import Hero from "./Hero";
 
 /**
  * The hero is the first thing a hiring reader sees, so it is held to the
- * approved wording in positioning.ts instead of to a copy of it, and to being
+ * wording in positioning.ts instead of to a copy of it, and to being
  * text: the photograph it replaced said "music studio" before the headline
  * said anything.
  */
@@ -39,6 +39,18 @@ describe("Hero", () => {
     const text = screen.getByRole("heading", { level: 1 }).textContent ?? "";
     expect(text.indexOf(POSITIONING.role)).toBeGreaterThanOrEqual(0);
     expect(text.indexOf(POSITIONING.role)).toBeLessThan(text.indexOf(POSITIONING.focus));
+  });
+
+  it("names him, above the headline, without making the name a second heading", () => {
+    const { container } = renderHero();
+    const name = container.querySelector("[data-hero-name]");
+    expect(name).toHaveTextContent(POSITIONING.name);
+    expect(name?.tagName).toBe("P");
+    const headline = screen.getByRole("heading", { level: 1 });
+    expect(
+      (name?.compareDocumentPosition(headline) ?? 0) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(headline).not.toHaveTextContent(POSITIONING.name);
   });
 
   it("says where he is, that he is available, what he does and who the work was for", () => {
