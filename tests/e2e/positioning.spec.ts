@@ -16,18 +16,18 @@ import { expect, test } from "@playwright/test";
  * many wordings; what they forbid is the specific regression.
  */
 
-test("the homepage connects data science and creative systems with the right location", async ({
+test("the homepage leads with policy analysis and transportation, in the right location", async ({
   page,
 }) => {
   await page.goto("/");
 
-  // The identity a screener reads first. The sector leads because that is
-  // where the seven years are — World Bank, USAID through NORC, CMS through
-  // Rios — and because government, multilateral and non-profit postings screen
-  // on "policy" and "public" before they screen on tooling.
+  // The identity a screener reads first. Policy analyst leads because that is
+  // where the work is — World Bank, USAID through NORC, CMS through Rios — and
+  // because government, multilateral and non-profit postings screen on
+  // "policy" before they screen on tooling. Transportation is the specialism.
   const h1 = page.locator("h1").first();
-  await expect(h1).toContainText("Creative Systems Engineer");
-  await expect(h1).toContainText("Data Scientist");
+  await expect(h1).toContainText("Policy Analyst");
+  await expect(h1).toContainText("Transportation");
 
   // The specialism survives the reframe rather than being replaced by it: the
   // UCLA M.P.P. is literally titled Transportation & Urban Development, and
@@ -47,7 +47,7 @@ test("the homepage connects data science and creative systems with the right loc
 test("the first screenful names who commissioned the work", async ({ page }) => {
   await page.goto("/");
 
-  // A hero that says "Data Scientist" and nothing else is indistinguishable
+  // A hero that says "Policy Analyst" and nothing else is indistinguishable
   // from every other one. The clients are the differentiator, and they are
   // verifiable — each maps to an entry in EXPERIENCE.
   const hero = page.locator("main").locator("section").first();

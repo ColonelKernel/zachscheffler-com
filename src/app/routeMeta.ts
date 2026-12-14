@@ -20,9 +20,9 @@ export const ROUTE_META = {
     path: "/",
     // Matches the static index.html title exactly, so the pre-hydration and
     // hydrated titles never differ.
-    title: "Zach Scheffler — Data Scientist & Creative Systems Engineer",
+    title: "Zach Scheffler — Policy Analyst: Transportation & Data",
     description:
-      "Data scientist and creative systems engineer in the San Francisco Bay Area. Public-policy experience with the World Bank, USAID through NORC, and CMS through Rios Partners; open-data tools, musical instruments, and inspectable audio systems.",
+      "Policy analyst in the San Francisco Bay Area, focused on transportation and data. Experience with the World Bank, USAID through NORC, and CMS through Rios Partners; open transit data, music technology, and inspectable audio systems.",
   },
   toolsIndex: {
     path: "/tools",

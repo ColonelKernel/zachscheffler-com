@@ -73,6 +73,20 @@ jobs:
       - name: Run e2e suite
         run: npm run e2e
 
+      # TEMPORARY: regenerate the share card for the headline change, since the
+      # authoring sandbox cannot download a browser. Removed in the next commit.
+      - name: Regenerate og card (temporary)
+        if: always()
+        run: npm run og-card
+      - name: Upload og card (temporary)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: og-card
+          path: |
+            public/og-image.png
+            public/og-image.meta.json
+
   lighthouse:
     name: Lighthouse (accessibility floor 1.0)
     needs: gates
