@@ -48,39 +48,40 @@ const Hero = () => {
           </div>
 
           <div className="space-y-5">
-            {/* Two tiers rather than one long line. The sector is the headline
-                because it is the market being addressed and it is where the
-                seven years are; the specialism sits under it because the M.P.P.
-                is literally titled "Transportation & Urban Development".
-                Splitting them also keeps both lines short: the single-line
-                version ran 42 characters and wrapped to three lines at 375px. */}
+            {/* Two tiers rather than one long line. Policy analyst leads because
+                that is the market being addressed and where the work is (World
+                Bank, USAID through NORC, CMS through Rios); transportation is the
+                specialism because the M.P.P. is literally titled
+                "Transportation & Urban Development". Matches the LinkedIn
+                positioning he set in November 2026. */}
             <h1 className="text-[2.6rem] font-bold leading-[1.05] text-white sm:text-5xl md:text-6xl lg:text-[4rem] [text-shadow:_0_2px_20px_rgba(0,0,0,0.6)]">
-              Data Scientist & Creative Systems Engineer
+              Policy Analyst: Transportation & Data
             </h1>
             <p className="text-lg font-medium tracking-tight text-white/80 md:text-2xl">
-              Public policy foundations. Creative technology practice.
+              International development fieldwork, public-sector data, and the software to back it up.
             </p>
 
             <p className="max-w-xl text-base leading-relaxed text-white/75 md:text-lg">
-              Seven years of applied data work for governments, multilaterals and
+              More than five years of applied data work for governments, multilaterals and
               foundations: World Bank fieldwork in Peru, USAID country-strategy analysis
               at NORC, and an enterprise data inventory for the Centers for Medicare and
-              Medicaid Services. I built the World Transit Atlas — 201 rail systems from
-              OpenStreetMap and open agency data, with a ridership audit that took apart
-              my own headline finding instead of publishing it. I also build musical instruments,
-              evidence-aware audio systems, and tools that make complex software inspectable.
+              Medicaid Services. My UCLA M.P.P. is in Transportation & Urban Development,
+              and I build open transit data: the World Transit Atlas covers 201 rail systems
+              from OpenStreetMap and open agency data, with a ridership audit that took apart
+              my own headline finding instead of publishing it, and I'm building a GTFS
+              schedule database for the Bay Area. Music technology is where I learned to
+              build software; the recordings and tools have their own pages.
             </p>
           </div>
 
           <p className="max-w-xl text-sm leading-relaxed text-white/55">
-            UCLA M.P.P., Public policy foundations. Creative technology practice. → World Bank → NORC at the
-            University of Chicago → Rios Partners data strategy → MIT Applied Data
-            Science.
+            UCLA M.P.P. → World Bank → NORC at the University of Chicago → Rios Partners
+            data strategy → Berklee M.M. → open transit data and music technology.
           </p>
 
           <p className="max-w-xl text-sm leading-relaxed text-white/75">
-            Open to full-time and contract work in data science, research, software, and
-            creative technology. Bay Area or
+            Open to full-time and contract roles in policy analysis, research, and data,
+            with a focus on transportation. Bay Area or
             remote —{" "}
             <Link to="/cv" className="font-medium text-white underline underline-offset-4 hover:text-white/80">
               see my CV

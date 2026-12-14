@@ -49,13 +49,13 @@ const services: ServiceCard[] = [
     // fieldwork — inside /cv alone. Seven years of work for governments,
     // multilaterals and foundations was reaching a reader as a name-drop.
     points: [
-      "World Bank, Lima — managed 14 field teams across metropolitan Lima and the rural Sierra Central, and built the project database that reported on fieldwork in real time",
+      "World Bank, Lima — coordinated 14 field teams across metropolitan Lima and the rural Sierra Central, and built the project database that reported on fieldwork in real time",
       "NORC at the University of Chicago — over six million exam records assembled from Tanzania's National Examinations Council, mapping primary-to-secondary retention to inform USAID's Country Development Cooperation Strategy",
       "Rios Partners — a new enterprise data inventory for the Centers for Medicare and Medicaid Services, and the data strategy practice I grew and led",
     ],
     cta: "Read the CV",
     href: "/cv",
-    secondary: { label: "Research writing", href: "https://research.zachscheffler.com" },
+    secondary: { label: "Music research", href: "https://research.zachscheffler.com" },
   },
   {
     icon: LineChart,

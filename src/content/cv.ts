@@ -64,7 +64,8 @@ export const CV_PROFILE = {
   // One canonical identity across the hero, the meta title, the JSON-LD, and
   // this PDF.
   //
-  // The sector leads because that is where the seven years are — World Bank,
+  // Policy analyst leads (his LinkedIn positioning since Nov 2026) because that
+  // is where the work is — World Bank,
   // USAID through NORC, CMS through Rios — and because government, multilateral
   // and non-profit postings screen on "policy" and "public" before they screen
   // on tooling. The specialism follows it rather than replacing it: the UCLA
@@ -74,16 +75,16 @@ export const CV_PROFILE = {
   // "ML Engineer" comes out of the headline for this market and stays in the
   // summary and the skills. It is a claim about tooling, and these readers want
   // the method and the domain first.
-  headline: "Data Scientist & Creative Systems Engineer",
+  headline: "Policy Analyst: Transportation & Data",
   location: "San Francisco Bay Area",
   summary:
-    "Seven years of applied data work for governments, multilaterals and foundations. At the World Bank I managed 14 field teams across metropolitan Lima and the rural Sierra Central and built the project database that reported on them in real time. At NORC I assembled over six million exam records from Tanzania's National Examinations Council to inform USAID's Country Development Cooperation Strategy, and ran NLP over social-media corpora for the Robert Wood Johnson Foundation. At Rios Partners I grew the data strategy work from an informal group into a standing practice and led it, establishing a new enterprise data inventory for the Centers for Medicare and Medicaid Services. My UCLA M.P.P. is in Transportation & Urban Development. The World Transit Atlas is the clearest public sample of how I work: 201 rail systems and 22,641 stations assembled from OpenStreetMap and open agency data, and a ridership audit that dismantled my own significant result rather than publishing it. I build the software as well as the analysis \u2014 pipelines, models and the interfaces over them \u2014 and I did not come up through a computer-science program.",
+    "More than five years of applied data work for governments, multilaterals and foundations. At the World Bank I coordinated 14 field teams across metropolitan Lima and the rural Sierra Central and built the project database that reported on them in real time. At NORC I assembled over six million exam records from Tanzania's National Examinations Council to inform USAID's Country Development Cooperation Strategy, and ran NLP over social-media corpora for the Robert Wood Johnson Foundation. At Rios Partners I grew the data strategy work from an informal group into a standing practice and led it, establishing a new enterprise data inventory for the Centers for Medicare and Medicaid Services. My UCLA M.P.P. is in Transportation & Urban Development. The World Transit Atlas is the clearest public sample of how I work: 201 rail systems and 22,641 stations assembled from OpenStreetMap and open agency data, and a ridership audit that dismantled my own significant result rather than publishing it. I build the software as well as the analysis \u2014 pipelines, models and the interfaces over them \u2014 and I did not come up through a computer-science program.",
   /**
    * What I'm looking for. /cv never stated this \u2014 it listed history and left
    * the reader to infer the ask. Rendered on the page and drawn into the PDF.
    */
   target:
-    "Targeting data science, research, software engineering, and creative technology roles, including the public and non-profit sectors \u2014 government agencies at every level, multilateral and international development organizations, foundations and research institutes, and the consultancies that serve them. Transportation and urban development is the specialism; the methods travel. San Francisco Bay Area or remote.",
+    "Targeting policy analysis, research, and data roles, including the public and non-profit sectors \u2014 government agencies at every level, multilateral and international development organizations, foundations and research institutes, and the consultancies that serve them. Transportation and urban development is the specialism; the methods travel. San Francisco Bay Area or remote.",
   /** Where to reach me — the contact form or email, never a phone number. */
   contactPath: "/#contact",
   email: "zachscheffler@gmail.com",
@@ -108,17 +109,18 @@ export const CAREER_TIMELINE: TimelineEntry[] = [
   // tenure the UCLA M.P.P. occupies most of, and gave the Peru fieldwork the
   // junior of the two titles; EXPERIENCE below carries the detail.
   { years: "2016", role: "World Bank, Washington DC", note: "Consultant — measurement-validity research on subjective wellbeing in Peru" },
-  { years: "2018–2019", role: "World Bank, Lima", note: "Policy Analyst — supervised 14 field teams across two provinces for a wellbeing study" },
+  { years: "2018–2019", role: "World Bank, Lima", note: "Policy Analyst — coordinated 14 field teams across two provinces for a wellbeing study" },
   { years: "2018–2023", role: "7DrumCity", note: "Mentor & workshop leader" },
   // "National scale" was doing a number's job here. The figure is his own, from
   // the 2021 NORC performance review and corroborated in it by his manager:
   // R web scrapers over the Tanzanian examinations council site, assembled to
   // map primary-to-secondary retention for USAID's country strategy.
-  // Dec 2019, not 2020: the site rounded a start date the résumé states
-  // precisely. The social-media studies were funded by the Robert Wood Johnson
+  // Jan 2020 – Jul 2022: the dates Zach confirmed for application forms in
+  // Nov 2026, which supersede the Dec 2019 start taken from the 2023 résumé.
+  // The social-media studies were funded by the Robert Wood Johnson
   // Foundation and by Facebook; the NIH-funded work here was NSHAP, which is
   // accelerometry and biomarkers rather than NLP.
-  { years: "2019–2022", role: "NORC at the University of Chicago", note: "Research associate — wrote R scrapers that assembled 6M+ national exam records in Tanzania; NLP over social-media corpora for Robert Wood Johnson- and Facebook-funded studies" },
+  { years: "2020–2022", role: "NORC at the University of Chicago", note: "Research associate — wrote R scrapers that assembled 6M+ national exam records in Tanzania; NLP over social-media corpora for Robert Wood Johnson- and Facebook-funded studies" },
   { years: "2022", role: "MIT Professional Education", note: "Applied Data Science certificate" },
   { years: "2022–2023", role: "Rios Partners", note: "Consultant — grew the firm's data strategy work into a standing practice and led it; built an enterprise data inventory for CMS" },
   { years: "2024–2025", role: "Berklee College of Music, Valencia", note: "M.M. Music Production, Technology & Innovation" },
@@ -126,8 +128,8 @@ export const CAREER_TIMELINE: TimelineEntry[] = [
   // role rather than a city, and points at the work that backs it.
   {
     years: "2025–present",
-    role: "Independent producer & music-software developer",
-    note: "Producing records and recording sessions, and building music software: the zachscheffler.com tool suite, AutoHarm, the vcv-rack-mcp C++ audio tooling, and four Ableton Live extensions (github.com/ColonelKernel)",
+    role: "Producer & Creative Technologist, Streetcar Scandal Productions",
+    note: "Producing records and recording sessions, building independent transit-data projects (a Bay Area GTFS transit-schedule database), and building music software: the zachscheffler.com tool suite, AutoHarm, the vcv-rack-mcp C++ audio tooling, and four Ableton Live extensions (github.com/ColonelKernel)",
   },
 ];
 
@@ -161,7 +163,7 @@ export const EXPERIENCE: ExperienceEntry[] = [
   {
     org: "NORC at the University of Chicago",
     role: "Research Associate",
-    period: "Dec 2019 – Aug 2022",
+    period: "Jan 2020 – Jul 2022",
     summary:
       "Statistical analysis, text analysis, and data collection across international development, public health, and social-media research.",
     highlights: [
@@ -180,7 +182,7 @@ export const EXPERIENCE: ExperienceEntry[] = [
     summary:
       "Fieldwork and analysis on subjective wellbeing with Senior Economist Jed Friedman, in the development economics group.",
     highlights: [
-      "Managed and supervised 14 field teams across two provinces, covering metropolitan Lima and the rural Sierra Central.",
+      "Coordinated 14 field enumeration teams across two provinces, covering metropolitan Lima and the rural Sierra Central.",
       "Built the project database and automated it in R, generating progress reports on fieldwork in real time.",
       "Semiparametric regression estimation of the relationship between cortisol levels and subjective-wellbeing measures.",
     ],
@@ -229,12 +231,12 @@ export const ENGAGEMENTS: EngagementGroup[] = [
       {
         client: "World Bank",
         period: "2016, 2018\u20132019",
-        work: "Subjective-wellbeing measurement study in Peru. Supervised 14 field teams across metropolitan Lima and the rural Sierra Central, built and automated the project database that reported on them in real time, and reviewed the study\u2019s difference-in-differences design and Likert instruments before it went to field.",
+        work: "Subjective-wellbeing measurement study in Peru. Coordinated 14 field teams across metropolitan Lima and the rural Sierra Central, built and automated the project database that reported on them in real time, and reviewed the study\u2019s difference-in-differences design and Likert instruments before it went to field.",
       },
       {
         client: "USAID",
         via: "NORC at the University of Chicago",
-        period: "2019\u20132022",
+        period: "2020\u20132022",
         work: "Assembled over six million exam records from Tanzania\u2019s National Examinations Council into primary-to-secondary retention rates, informing the Country Development Cooperation Strategy for Tanzania. Contributed to three further USAID proposals.",
       },
     ],
@@ -256,13 +258,13 @@ export const ENGAGEMENTS: EngagementGroup[] = [
       {
         client: "Robert Wood Johnson Foundation",
         via: "NORC at the University of Chicago",
-        period: "2019\u20132022",
+        period: "2020\u20132022",
         work: "NLP over social-media corpora on smokeless-tobacco marketing, in NORC\u2019s Social Data Collaboratory.",
       },
       {
         client: "NSHAP (National Social Life, Health and Aging Project)",
         via: "NORC at the University of Chicago",
-        period: "2019\u20132022",
+        period: "2020\u20132022",
         work: "Accelerometry and biomarker analysis in R.",
       },
     ],
