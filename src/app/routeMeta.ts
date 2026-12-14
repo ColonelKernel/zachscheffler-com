@@ -114,7 +114,7 @@ export const ROUTE_META = {
     path: "/cv",
     title: "CV | Zach Scheffler",
     description:
-      "Curriculum vitae for Zach Scheffler: seven years of applied data work for the World Bank, USAID through NORC, and the Centers for Medicare & Medicaid Services through Rios Partners \u2014 selected engagements by client, the methods behind them, and the software.",
+      "Curriculum vitae for Zach Scheffler: more than five years of applied data work for the World Bank, USAID through NORC, and the Centers for Medicare & Medicaid Services through Rios Partners \u2014 selected engagements by client, the methods behind them, and the software.",
   },
   notFound: {
     path: "*",

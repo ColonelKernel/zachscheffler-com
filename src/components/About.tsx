@@ -51,7 +51,7 @@ const About = () => {
                 analysis kept needing it.
               </p>
               <p>
-                That is the combination on offer. Most people who can supervise fourteen
+                That is the combination on offer. Most people who can coordinate fourteen
                 enumeration teams in two provinces cannot also write the scraper that
                 recovers six million exam records from a portal with no bulk export, and
                 most people who can write the scraper have never watched a survey

@@ -62,7 +62,7 @@ const Hero = () => {
             </p>
 
             <p className="max-w-xl text-base leading-relaxed text-white/75 md:text-lg">
-              Seven years of applied data work for governments, multilaterals and
+              More than five years of applied data work for governments, multilaterals and
               foundations: World Bank fieldwork in Peru, USAID country-strategy analysis
               at NORC, and an enterprise data inventory for the Centers for Medicare and
               Medicaid Services. I built the World Transit Atlas — 201 rail systems from
@@ -73,14 +73,13 @@ const Hero = () => {
           </div>
 
           <p className="max-w-xl text-sm leading-relaxed text-white/55">
-            UCLA M.P.P., Public policy foundations. Creative technology practice. → World Bank → NORC at the
-            University of Chicago → Rios Partners data strategy → MIT Applied Data
-            Science.
+            UCLA M.P.P. → World Bank → NORC at the University of Chicago → Rios Partners
+            data strategy → Berklee M.M. → open transit data and music technology.
           </p>
 
           <p className="max-w-xl text-sm leading-relaxed text-white/75">
-            Open to full-time and contract work in data science, research, software, and
-            creative technology. Bay Area or
+            Open to full-time and contract roles in policy analysis, research, and data,
+            with a focus on transportation. Bay Area or
             remote —{" "}
             <Link to="/cv" className="font-medium text-white underline underline-offset-4 hover:text-white/80">
               see my CV
