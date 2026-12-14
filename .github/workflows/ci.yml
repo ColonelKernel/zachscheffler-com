@@ -54,7 +54,9 @@ jobs:
   e2e:
     name: Playwright e2e
     needs: gates
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, and Playwright 1.59 cannot install
+    # chromium there ("Playwright does not support chromium on ubuntu26.04-x64").
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
@@ -71,6 +73,7 @@ jobs:
 
       - name: Run e2e suite
         run: npm run e2e
+
 
   lighthouse:
     name: Lighthouse (accessibility floor 1.0)
