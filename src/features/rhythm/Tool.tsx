@@ -6,6 +6,7 @@ import { useToolPerformance } from "@/hooks/useToolPerformance";
 import { toolMeta } from "@/features/shared/toolMeta";
 import { useTool } from "./useTool";
 import RhythmToolUI from "./ToolUI";
+import { useAfterFirstPaint } from "@/app/useAfterFirstPaint";
 
 const GlobalRhythmEngine = lazy(() => import("@/components/Blipblox/GlobalRhythmEngine"));
 
@@ -18,6 +19,9 @@ const loadingCard = (
 const RhythmTool = () => {
   useToolPerformance("rhythm-route");
   const tool = useTool();
+  // The engine and its map (Leaflet) load after the intro copy has painted,
+  // so they do not compete with the route's LCP element.
+  const painted = useAfterFirstPaint();
   // Stable for the life of the component (memoized on the singleton store),
   // so the callback names them directly in its dependency array.
   const { setRhythm, suggestTempo } = tool;
@@ -90,6 +94,7 @@ const RhythmTool = () => {
         tempo={tool.tempo}
         source={tool.canonicalSource}
         engine={
+          !painted ? loadingCard : (
           <Suspense fallback={loadingCard}>
             <GlobalRhythmEngine
               tempo={tool.tempo}
@@ -102,6 +107,7 @@ const RhythmTool = () => {
               onRhythmChange={handleRhythmChange}
             />
           </Suspense>
+          )
         }
       />
     </ToolPageLayout>
