@@ -1,25 +1,29 @@
 /**
- * CV / résumé — single source of truth for the /cv page, its generated PDF,
- * and the About section's timeline and education blocks.
+ * CV / résumé — single source of truth for the /cv page and its generated PDF.
  *
  * Curate, don't catalog: every entry here is verified against at least two
  * independent sources (résumés, LinkedIn, cover letters, the Global Pulse CE
  * paper). Add nothing that can't be traced the same way.
  *
- * Two hard rules, enforced by cv.test.ts:
- *   1. No phone number or street address — ever. The public contact channels
- *      are the site's contact form and the profiles in ARTIST_PROFILES.
+ * Two hard rules:
+ *   1. No phone number and no street address. The public contact channels
+ *      are the email address below and the two profiles in
+ *      PROFESSIONAL_PROFILES. The checks are the finders in surfaceRules.ts:
+ *      cv.test.ts runs them over every string here, surfaceRules.test.ts over
+ *      this file and every line of the PDF, and tests/e2e/surface.spec.ts and
+ *      tests/e2e/cv.spec.ts over /cv as a browser draws it.
  *   2. The Berklee credential is "M.M. Music Production, Technology &
  *      Innovation". Older résumés and LinkedIn say "M.A., Music Technology";
- *      that is stale and must not reappear here.
+ *      that is stale and must not reappear here. cv.test.ts checks it.
  */
 
-import { ARTIST_PROFILES } from "./profiles";
+import { HEADLINE, POSITIONING } from "./positioning";
+import { PROFESSIONAL_PROFILES } from "./profiles";
 
 /**
- * One filename for both copies of the résumé: the client-generated download on
- * /cv and the static build-time artifact at the site root. Two names for one
- * document is a drift surface. Lives here rather than in cvPdf.ts so pages can
+ * The CV PDF's filename. The build writes the file at the site root under
+ * this name, and /cv and the contact section link to this name, so the links
+ * and the file always agree. Lives here rather than in cvPdf.ts so pages can
  * link the file without pulling the PDF layout into their route chunk.
  */
 export const CV_PDF_FILENAME = "Zach-Scheffler-CV.pdf";
@@ -60,43 +64,55 @@ export interface ExperienceEntry {
 
 /** Headline identity. First person, matching the site's voice. */
 export const CV_PROFILE = {
-  name: "Zach Scheffler",
-  // One canonical identity across the hero, the meta title, the JSON-LD, and
-  // this PDF.
+  // Name, headline and location come from positioning.ts, which also feeds the
+  // hero and the home page title, so the CV page, the PDF and the structured
+  // data cannot introduce him differently from the home page.
   //
-  // Policy analyst leads (his LinkedIn positioning since Nov 2026) because that
-  // is where the work is — World Bank,
-  // USAID through NORC, CMS through Rios — and because government, multilateral
-  // and non-profit postings screen on "policy" and "public" before they screen
-  // on tooling. The specialism follows it rather than replacing it: the UCLA
-  // M.P.P. is literally titled Transportation & Urban Development, and the
-  // transit atlas is the largest artifact here.
-  //
-  // "ML Engineer" comes out of the headline for this market and stays in the
-  // summary and the skills. It is a claim about tooling, and these readers want
-  // the method and the domain first.
-  headline: "Policy Analyst: Transportation & Data",
-  location: "San Francisco Bay Area",
+  // The headline names the work being pursued: transportation policy, with
+  // transit fares, access and performance as the subjects. It is not a title
+  // held at a transit agency, and the experience below does not include one.
+  name: POSITIONING.name,
+  headline: HEADLINE,
+  location: POSITIONING.location,
   summary:
-    "More than five years of applied data work for governments, multilaterals and foundations. At the World Bank I coordinated 14 field teams across metropolitan Lima and the rural Sierra Central and built the project database that reported on them in real time. At NORC I assembled over six million exam records from Tanzania's National Examinations Council to inform USAID's Country Development Cooperation Strategy, and ran NLP over social-media corpora for the Robert Wood Johnson Foundation. At Rios Partners I grew the data strategy work from an informal group into a standing practice and led it, establishing a new enterprise data inventory for the Centers for Medicare and Medicaid Services. My UCLA M.P.P. is in Transportation & Urban Development. The World Transit Atlas is the clearest public sample of how I work: 201 rail systems and 22,641 stations assembled from OpenStreetMap and open agency data, and a ridership audit that dismantled my own significant result rather than publishing it. I build the software as well as the analysis \u2014 pipelines, models and the interfaces over them \u2014 and I did not come up through a computer-science program.",
+    "More than five years of applied data work for governments, multilaterals and foundations. At the World Bank I coordinated 14 field teams across metropolitan Lima and the rural Sierra Central and built the project database that reported on them in real time. At NORC I assembled over six million exam records from Tanzania's National Examinations Council to inform USAID's Country Development Cooperation Strategy, and ran NLP over social-media corpora for the Robert Wood Johnson Foundation. At Rios Partners I grew the data strategy work from an informal group into a standing practice and led it, establishing a new enterprise data inventory for the Centers for Medicare and Medicaid Services. My UCLA M.P.P. is in Transportation & Urban Development. The World Transit Atlas is the clearest public sample of how I work: 201 rail systems and 23,129 stations in one dataset, and a ridership audit that dismantled my own significant result rather than publishing it. I build the software as well as the analysis \u2014 pipelines, models and the interfaces over them \u2014 and I did not come up through a computer-science program.",
   /**
    * What I'm looking for. /cv never stated this \u2014 it listed history and left
    * the reader to infer the ask. Rendered on the page and drawn into the PDF.
+   *
+   * Since 27 November 2026 the ask is transit: the same subjects as the
+   * headline, and the kinds of organisation that do that work. It names no
+   * agency and claims no role at one.
    */
   target:
-    "Targeting policy analysis, research, and data roles, including the public and non-profit sectors \u2014 government agencies at every level, multilateral and international development organizations, foundations and research institutes, and the consultancies that serve them. Transportation and urban development is the specialism; the methods travel. San Francisco Bay Area or remote.",
-  /** Where to reach me — the contact form or email, never a phone number. */
+    "I am looking for transportation policy and data roles on transit fares, rider access, and performance, with public agencies, regional planning bodies, and the research groups and consultancies that work with them. The methods are the ones used below for governments, multilaterals and foundations. San Francisco Bay Area or remote.",
+  /** Where to reach me — the contact section or email, never a phone number. */
   contactPath: "/#contact",
   email: "zachscheffler@gmail.com",
   site: "https://zachscheffler.com",
+  // The music-research site. No page links to it. The address stays here so
+  // that adding a link is one line.
   research: "https://research.zachscheffler.com",
-  profiles: ARTIST_PROFILES,
+  // LinkedIn and GitHub only. The music profiles are on the music page.
+  profiles: PROFESSIONAL_PROFILES,
 };
 
 /**
- * Career timeline. Also rendered by the About section, so the two can never
- * drift apart.
+ * The links at the head of the CV, on the /cv page and in the PDF alike, in
+ * the order a hiring reader wants them: how to write to me, this site, where
+ * the code is, and my profile. Nothing else. The list used to carry the
+ * music-research site and Spotify, SoundCloud and YouTube; on a CV sent with an
+ * application for a transit role those answered a question nobody asked. The
+ * music is on its own page.
  */
+export const CV_LINKS: readonly { label: string; url: string }[] = [
+  { label: "Email", url: `mailto:${CV_PROFILE.email}` },
+  { label: "Portfolio", url: CV_PROFILE.site },
+  { label: "GitHub", url: CV_PROFILE.profiles.github },
+  { label: "LinkedIn", url: CV_PROFILE.profiles.linkedin },
+];
+
+/** Career timeline. Rendered on /cv and drawn into the PDF, from this one list. */
 export const CAREER_TIMELINE: TimelineEntry[] = [
   { years: "2009–2013", role: "Grinnell College", note: "B.A. — Latin ensembles, jazz and rock bands alongside coursework" },
   { years: "2013", role: "Streetcar Scandal", note: "Started producing original music" },
@@ -318,11 +334,11 @@ export const METHODS: Method[] = [
   {
     label: "Disclosure over headline",
     detail:
-      "The transit ridership analysis ran four rounds and ended by dismantling its own significant result. The null is published, with the reasoning that got there.",
+      "The transit ridership analysis ended by dismantling its own significant result. The null is published, with the reasoning that got there.",
   },
 ];
 
-/** Degrees and certificates. Rendered by both /cv and the About sidebar. */
+/** Degrees and certificates. Rendered on /cv and drawn into the PDF. */
 export const EDUCATION: EducationEntry[] = [
   {
     institution: "Berklee College of Music",

@@ -9,7 +9,6 @@ export interface RhythmLessonMaterial {
   country?: string;
   materialType: "docx" | "pdf";
   fileName: string;
-  path: string;
   summary: string;
   topics: string[];
   relatedPatternIds: string[];
@@ -26,12 +25,6 @@ export interface RhythmReferenceSource {
   relatedPatternIds: string[];
 }
 
-const MATERIAL_ROOT = "/Users/zacharyscheffler/Downloads/Cross Cultural Rhythm/research/materials";
-
-function materialPath(fileName: string) {
-  return `${MATERIAL_ROOT}/${fileName}`;
-}
-
 const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
   {
     id: "lesson_afroperuvian_overview",
@@ -40,7 +33,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     country: "Peru",
     materialType: "docx",
     fileName: "AFROPERUVIAN-1.docx",
-    path: materialPath("AFROPERUVIAN-1.docx"),
     summary: "Course overview covering Afro-Peruvian history, instruments, and the core genres Marinera, Lando, and Festejo.",
     topics: ["history", "cajon", "cajita", "quijada", "marinera", "lando", "festejo"],
     relatedPatternIds: [
@@ -57,7 +49,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     country: "Ghana",
     materialType: "pdf",
     fileName: "African Rhythms & calls.pdf",
-    path: materialPath("African Rhythms & calls.pdf"),
     summary: "Notation packet focused on African bell timelines, layered calls, and 12/8 coordination.",
     topics: ["12/8", "calls", "bell-pattern", "ostinato", "polyrhythm"],
     relatedPatternIds: [
@@ -74,7 +65,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     country: "Ghana",
     materialType: "docx",
     fileName: "African rhythms 2024.docx",
-    path: materialPath("African rhythms 2024.docx"),
     summary: "Course overview on African rhythmic structure, call-and-response, repetition, and interlocking parts.",
     topics: ["history", "call-and-response", "polyrhythm", "timeline", "interlocking"],
     relatedPatternIds: [
@@ -91,7 +81,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     region: "west_africa",
     materialType: "pdf",
     fileName: "Afro claves in six.pdf",
-    path: materialPath("Afro claves in six.pdf"),
     summary: "Reference notation for six-pulse clave translation and Afro-diasporic 12/8 timelines.",
     topics: ["clave-in-6", "timeline", "12/8", "cross-rhythm"],
     relatedPatternIds: ["west_africa_timeline_in_six"],
@@ -103,7 +92,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     country: "Argentina",
     materialType: "pdf",
     fileName: "Argentina leguero.pdf",
-    path: materialPath("Argentina leguero.pdf"),
     summary: "Pattern sheet for bombo leguero accompaniment in Vidala, Zamba, and Chacarera.",
     topics: ["bombo-leguero", "vidala", "zamba", "chacarera"],
     relatedPatternIds: ["argentina_vidala", "argentina_zamba", "argentina_chacarera"],
@@ -115,7 +103,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     country: "Argentina",
     materialType: "pdf",
     fileName: "Argentinean rhythms.pdf",
-    path: materialPath("Argentinean rhythms.pdf"),
     summary: "Notation packet for bombo leguero phrasing across core Argentine folk styles.",
     topics: ["bombo-leguero", "vidala", "zamba", "chacarera"],
     relatedPatternIds: ["argentina_vidala", "argentina_zamba", "argentina_chacarera", "argentina_malambo"],
@@ -127,7 +114,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     country: "Bulgaria",
     materialType: "docx",
     fileName: "BALKAN RHYTHMS 2024.docx",
-    path: materialPath("BALKAN RHYTHMS 2024.docx"),
     summary: "Survey of Balkan dance meters covering simple, compound, and combined groupings from 5/8 to 15/8.",
     topics: ["odd-meter", "dance", "5/8", "7/8", "9/8", "11/8", "13/8", "15/8"],
     relatedPatternIds: [
@@ -147,7 +133,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     country: "Bulgaria",
     materialType: "pdf",
     fileName: "Bulgarian Rhythms - Past, Present And Future .pdf",
-    path: materialPath("Bulgarian Rhythms - Past, Present And Future .pdf"),
     summary: "Research article on Bulgarian rhythmic practice and its implications for performers.",
     topics: ["bulgaria", "odd-meter", "analysis", "performance-practice"],
     relatedPatternIds: [
@@ -165,7 +150,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     country: "Spain",
     materialType: "docx",
     fileName: "CROSS CULTURAL RHYTHM _ Flamenco.docx",
-    path: materialPath("CROSS CULTURAL RHYTHM _ Flamenco.docx"),
     summary: "Course packet covering flamenco compas, palos, palmas, toque, and the cajon's adoption into flamenco.",
     topics: ["compas", "palos", "palmas", "buleria", "solea", "alegria", "seguiriya", "tangos", "tanguillos"],
     relatedPatternIds: [
@@ -184,7 +168,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     country: "Cuba",
     materialType: "docx",
     fileName: "CUBA  PUERTO RICO 2024.docx",
-    path: materialPath("CUBA  PUERTO RICO 2024.docx"),
     summary: "Course packet covering Cuban clave-based styles plus Puerto Rican Bomba and Plena traditions.",
     topics: ["clave", "son", "rumba", "cha-cha", "mozambique", "bomba", "plena"],
     relatedPatternIds: [
@@ -205,7 +188,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     country: "Spain",
     materialType: "pdf",
     fileName: "Cajon Flamenco 2023.pdf",
-    path: materialPath("Cajon Flamenco 2023.pdf"),
     summary: "Basic cajon flamenco pattern sheet aligned with compas accents.",
     topics: ["cajon", "flamenco", "buleria", "solea", "compas"],
     relatedPatternIds: ["flamenco_buleria", "flamenco_solea", "flamenco_tangos", "flamenco_alegria"],
@@ -217,7 +199,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     country: "Uruguay",
     materialType: "pdf",
     fileName: "Candombe.pdf",
-    path: materialPath("Candombe.pdf"),
     summary: "Ensemble notation showing the candombe madera and drum roles used in Afro-Uruguayan performance.",
     topics: ["candombe", "madera", "llamada", "ensemble"],
     relatedPatternIds: ["uruguay_candombe_base", "uruguay_candombe_llamada", "uruguay_candombe_porton"],
@@ -228,7 +209,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     region: "fundamentals",
     materialType: "pdf",
     fileName: "Ch 1 Ex 1.pdf",
-    path: materialPath("Ch 1 Ex 1.pdf"),
     summary: "Reading and subdivision exercise used as a foundational rhythm literacy drill.",
     topics: ["reading", "subdivision", "coordination"],
     relatedPatternIds: [],
@@ -239,7 +219,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     region: "fundamentals",
     materialType: "pdf",
     fileName: "Ch 1 Ex 2.pdf",
-    path: materialPath("Ch 1 Ex 2.pdf"),
     summary: "Follow-on subdivision drill for internal pulse and consistent phrasing.",
     topics: ["reading", "subdivision", "coordination"],
     relatedPatternIds: [],
@@ -250,7 +229,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     region: "fundamentals",
     materialType: "pdf",
     fileName: "Ch 1 Ex 3.pdf",
-    path: materialPath("Ch 1 Ex 3.pdf"),
     summary: "Voice-led rhythmic exercise focused on spoken count alignment and pulse control.",
     topics: ["voice", "counting", "coordination"],
     relatedPatternIds: [],
@@ -261,7 +239,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     region: "fundamentals",
     materialType: "pdf",
     fileName: "Ch 1 Selva Improvisation w_counts.pdf",
-    path: materialPath("Ch 1 Selva Improvisation w_counts.pdf"),
     summary: "Improvisation reading exercise with explicit counts for internalizing pulse placement.",
     topics: ["improvisation", "reading", "voice", "coordination"],
     relatedPatternIds: [],
@@ -273,7 +250,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     country: "Brazil",
     materialType: "pdf",
     fileName: "Claves Brasil.pdf",
-    path: materialPath("Claves Brasil.pdf"),
     summary: "Clave-oriented guide to Brazilian rhythmic phrasing including bossa and related syncopations.",
     topics: ["brazil", "clave", "bossa-nova", "syncopation"],
     relatedPatternIds: ["brazil_bossa_nova", "brazil_baiao", "brazil_coco", "brazil_samba_de_roda"],
@@ -285,7 +261,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     country: "Uruguay",
     materialType: "pdf",
     fileName: "Claves Candombe Uruguay.pdf",
-    path: materialPath("Claves Candombe Uruguay.pdf"),
     summary: "Candombe clave variants linked to the Hugo Fattoruso repertoire and son-clave transformations.",
     topics: ["candombe", "clave", "syncopation", "variations"],
     relatedPatternIds: ["uruguay_candombe_base", "uruguay_candombe_llamada", "uruguay_candombe_porton"],
@@ -297,7 +272,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     country: "Cuba",
     materialType: "pdf",
     fileName: "Claves in the caribbean.pdf",
-    path: materialPath("Claves in the caribbean.pdf"),
     summary: "Clave reference showing son, rumba, contra-clave, and 6/8 translations used throughout Afro-Caribbean practice.",
     topics: ["clave", "son", "rumba", "6/8", "translation"],
     relatedPatternIds: [
@@ -316,7 +290,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     country: "Cuba",
     materialType: "pdf",
     fileName: "Cowbell patterns and more.pdf",
-    path: materialPath("Cowbell patterns and more.pdf"),
     summary: "Bell-pattern reference for bongo bell, mambo, montuno, and arrangement-side awareness.",
     topics: ["cowbell", "campana", "mambo", "montuno", "clave-side"],
     relatedPatternIds: [
@@ -333,7 +306,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     country: "Argentina",
     materialType: "docx",
     fileName: "Cross Cultural Rhythms Argentina.docx",
-    path: materialPath("Cross Cultural Rhythms Argentina.docx"),
     summary: "Historical survey of Argentine folk traditions, bombo leguero construction, and the Vidala-Zamba-Chacarera core repertoire.",
     topics: ["history", "bombo-leguero", "vidala", "zamba", "chacarera", "malambo"],
     relatedPatternIds: ["argentina_vidala", "argentina_zamba", "argentina_chacarera", "argentina_malambo"],
@@ -345,7 +317,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     country: "India",
     materialType: "pdf",
     fileName: "Indian phrasing reductions.pdf",
-    path: materialPath("Indian phrasing reductions.pdf"),
     summary: "Reduction study moving phrase cells across pulse groupings for konnakol and tala phrasing.",
     topics: ["konnakol", "phrasing", "takita", "takadimi", "speed"],
     relatedPatternIds: ["india_teentaal", "india_jhaptaal", "india_adi_tala", "india_rupak"],
@@ -357,7 +328,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     country: "India",
     materialType: "docx",
     fileName: "Indian rhythms 2024-1.docx",
-    path: materialPath("Indian rhythms 2024-1.docx"),
     summary: "Course overview on tala, konnakol syllables, Adi Tala, phrase speeds, and odd-meter recitation.",
     topics: ["tala", "konnakol", "adi-tala", "jhaptaal", "rupak", "speed-change"],
     relatedPatternIds: ["india_teentaal", "india_keharwa", "india_rupak", "india_jhaptaal", "india_adi_tala"],
@@ -368,7 +338,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     region: "fundamentals",
     materialType: "pdf",
     fileName: "Page 39 Modern reading text in 4_4 by Louie Bellson (1).pdf",
-    path: materialPath("Page 39 Modern reading text in 4_4 by Louie Bellson (1).pdf"),
     summary: "Reading-page reference used for straight-meter fluency and sight-reading accuracy.",
     topics: ["4/4", "reading", "literacy"],
     relatedPatternIds: [],
@@ -380,7 +349,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     country: "Spain",
     materialType: "pdf",
     fileName: "Palmas Flamencas 2024-1.pdf",
-    path: materialPath("Palmas Flamencas 2024-1.pdf"),
     summary: "Palmas notation covering Alegria, Tanguillos, Buleria, Solea, Seguiriya, and Tangos.",
     topics: ["palmas", "alegria", "tanguillos", "buleria", "solea", "seguiriya", "tangos"],
     relatedPatternIds: [
@@ -399,7 +367,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     country: "Peru",
     materialType: "pdf",
     fileName: "Perú Cajon.pdf",
-    path: materialPath("Per\u00fa Cajon.pdf"),
     summary: "Pattern sheet for Marinera limenia, Marinera nortena, Festejo, and Lando on cajon.",
     topics: ["cajon", "marinera", "festejo", "lando"],
     relatedPatternIds: [
@@ -415,7 +382,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     region: "fundamentals",
     materialType: "pdf",
     fileName: "Rhythmic Exercises in 15.pdf",
-    path: materialPath("Rhythmic Exercises in 15.pdf"),
     summary: "Odd-meter coordination material rooted in African pulse organization and long-form grouping.",
     topics: ["15/8", "odd-meter", "pulse", "coordination"],
     relatedPatternIds: ["balkans_buchimish"],
@@ -427,7 +393,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     country: "Brazil",
     materialType: "pdf",
     fileName: "Samba de roda.pdf",
-    path: materialPath("Samba de roda.pdf"),
     summary: "Ensemble sheet for samba de roda layering across palms, agogo, pandeiro, surdo, and allied parts.",
     topics: ["samba-de-roda", "ensemble", "palmas", "agogo", "surdo"],
     relatedPatternIds: ["brazil_samba_de_roda"],
@@ -439,7 +404,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     country: "Uruguay",
     materialType: "pdf",
     fileName: "Se-Abre-El-Porton.pdf",
-    path: materialPath("Se-Abre-El-Porton.pdf"),
     summary: "Arrangement reference tied to candombe clave variants highlighted in the Uruguay materials.",
     topics: ["candombe", "arrangement", "clave-variation"],
     relatedPatternIds: ["uruguay_candombe_porton"],
@@ -451,7 +415,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     country: "Brazil",
     materialType: "pdf",
     fileName: "The Brazilian swing.pdf",
-    path: materialPath("The Brazilian swing.pdf"),
     summary: "Triplet-emptying and hand-to-hand studies for Brazilian forward motion and micro-timing.",
     topics: ["swing", "triplet-feel", "microtiming", "brazil"],
     relatedPatternIds: ["brazil_baiao", "brazil_xote", "brazil_coco", "brazil_samba_de_roda", "brazil_bossa_nova"],
@@ -462,7 +425,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     region: "fundamentals",
     materialType: "pdf",
     fileName: "Triplet reading.pdf",
-    path: materialPath("Triplet reading.pdf"),
     summary: "Triplet-reading page for fluency between binary and ternary subdivisions.",
     topics: ["triplets", "reading", "ternary-feel"],
     relatedPatternIds: [],
@@ -474,7 +436,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     country: "Brazil",
     materialType: "pdf",
     fileName: "Zabumba.pdf",
-    path: materialPath("Zabumba.pdf"),
     summary: "Northeastern Brazil pattern sheet covering Baiao and zabumba-led groove vocabulary.",
     topics: ["zabumba", "baiao", "forro", "northeast-brazil"],
     relatedPatternIds: ["brazil_baiao", "brazil_xote"],
@@ -485,7 +446,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     region: "west_africa",
     materialType: "pdf",
     fileName: "claves in 6 references.pdf",
-    path: materialPath("claves in 6 references.pdf"),
     summary: "Reference packet for hearing and counting six-pulse clave families across traditions.",
     topics: ["clave-in-6", "12/8", "reference"],
     relatedPatternIds: ["west_africa_timeline_in_six"],
@@ -496,7 +456,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     region: "fundamentals",
     materialType: "pdf",
     fileName: "coordinacion con ostinato.pdf",
-    path: materialPath("coordinacion con ostinato.pdf"),
     summary: "Coordination studies built on fixed ostinatos and layered independence work.",
     topics: ["coordination", "ostinato", "independence"],
     relatedPatternIds: [],
@@ -507,7 +466,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     region: "fundamentals",
     materialType: "pdf",
     fileName: "pdf#1 Basic rhythm subdivisions.pdf",
-    path: materialPath("pdf#1 Basic rhythm subdivisions.pdf"),
     summary: "Core 16th-note subdivision worksheet used as foundational reading material.",
     topics: ["16th-notes", "subdivision", "reading"],
     relatedPatternIds: [],
@@ -518,7 +476,6 @@ const RHYTHM_LESSONS: RhythmLessonMaterial[] = [
     region: "fundamentals",
     materialType: "pdf",
     fileName: "triplet subdivision.pdf",
-    path: materialPath("triplet subdivision.pdf"),
     summary: "Triplet-subdivision worksheet for alternate clicks and ternary internalization.",
     topics: ["triplets", "subdivision", "reading"],
     relatedPatternIds: [],

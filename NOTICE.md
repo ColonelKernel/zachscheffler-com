@@ -30,9 +30,11 @@ Included or referenced here, and not covered by the grant above:
 - `public/data/spotify_songs.csv` — the 2020 TidyTuesday Spotify sample.
 - `public/data/egmd.json` — derived from the Expanded Groove MIDI Dataset
   (E-GMD v1.0.0, Google Magenta).
-- Ethnomusicological citations in `src/content/atlasCitations.ts` — titles and
-  bibliographic references to third-party scholarship, cited but not licensed
-  here.
+- Rhythm references in `src/components/DrumMachine/rhythmResearch.ts` — titles
+  of lesson materials and of published sources, with links to the published
+  ones. Cited, not licensed here.
+- Rail boardings in `src/content/atlasFacts.ts` — from the Federal Transit
+  Administration's National Transit Database, which is in the public domain.
 - Fonts: DM Sans and Space Grotesk, under the
   [SIL Open Font License](public/fonts/LICENSE.md).
 - Basemap tiles are served by Esri and are subject to Esri's terms.

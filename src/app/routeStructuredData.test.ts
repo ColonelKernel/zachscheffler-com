@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { ROUTE_META } from "./routeMeta";
-import { CV_JSONLD, ROUTE_JSONLD, WORK_JSONLD } from "./routeStructuredData";
+import { CV_JSONLD, HOME_JSONLD, ROUTE_JSONLD, WORK_JSONLD } from "./routeStructuredData";
 import { CV_PROFILE } from "../content/cv";
-import { ARTIST_PROFILES } from "../content/profiles";
+import { ARTIST_PROFILES, PROFESSIONAL_PROFILES } from "../content/profiles";
+import { findPhoneNumbers, isWebAddress, joinLines, valuesIn } from "../content/surfaceRules";
 
 /**
  * ROUTE_JSONLD feeds both the hydrated <RouteHead> and the build-time static
@@ -41,6 +42,29 @@ describe("routeStructuredData", () => {
     expect(CV_JSONLD.sameAs).toEqual(Object.values(CV_PROFILE.profiles));
   });
 
+  it("describes the same person on the home page and on the CV, with no employer", () => {
+    expect(HOME_JSONLD["@type"]).toBe("Person");
+    expect(HOME_JSONLD.name).toBe(CV_JSONLD.name);
+    expect(HOME_JSONLD.jobTitle).toBe(CV_JSONLD.jobTitle);
+    // jobTitle is the site headline, which names work he is pursuing. Neither
+    // entry may add an employer beside it.
+    for (const entry of [HOME_JSONLD, CV_JSONLD]) {
+      expect(Object.keys(entry)).not.toContain("worksFor");
+    }
+  });
+
+  it("ties the person to LinkedIn and GitHub, and to no music profile", () => {
+    // sameAs tells a search engine "this is the same entity". On the two pages
+    // that introduce a policy analyst, that must not be a Spotify artist page.
+    const professional = Object.values(PROFESSIONAL_PROFILES);
+    for (const entry of [HOME_JSONLD, CV_JSONLD]) {
+      expect(entry.sameAs).toEqual(professional);
+      for (const url of entry.sameAs as string[]) {
+        expect(url).not.toMatch(/spotify|soundcloud|youtube|instagram|research\.zachscheffler/i);
+      }
+    }
+  });
+
   it("the work entry mirrors the verified artist profiles", () => {
     expect(WORK_JSONLD["@type"]).toBe("MusicGroup");
     expect(WORK_JSONLD.sameAs).toEqual([
@@ -51,8 +75,15 @@ describe("routeStructuredData", () => {
   });
 
   it("never leaks a phone number", () => {
-    const serialized = JSON.stringify(ROUTE_JSONLD);
-    expect(serialized).not.toMatch(/\d{3}[.\-\s]\d{3}[.\-\s]\d{4}/);
+    // Every value on its own, as one line, numbers as well as strings: JSON-LD
+    // can give a value without quotes, and a crawler reads it all the same.
+    // A web address is read for numbers written in groups, not for ten digits
+    // in a row: on the music page one can name an album or an artist by a
+    // catalogue number that long.
+    const found = valuesIn(ROUTE_JSONLD).flatMap((value) =>
+      findPhoneNumbers(joinLines(value), { unbroken: !isWebAddress(value) }),
+    );
+    expect(found).toEqual([]);
   });
 });
 

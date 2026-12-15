@@ -1,16 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { CAREER_TIMELINE, CV_PDF_FILENAME, CV_PROFILE, EDUCATION, EXPERIENCE, SKILLS } from "./cv";
+import { CAREER_TIMELINE, CV_LINKS, CV_PDF_FILENAME, CV_PROFILE, EDUCATION, EXPERIENCE, SKILLS } from "./cv";
 import { CV_PDF_LINKS, drawCvPdf, type CvPdfDoc } from "./cvPdf";
 
 /**
- * drawCvPdf is shared by the /cv download button and build/emitCvPdfPlugin.ts,
- * which writes the static copy served at the site root. Nothing else asserts
- * that the two stay wired to src/content/cv.ts, so this does: it draws onto a
- * recording stub and checks the essentials actually reach the page.
+ * drawCvPdf has one caller, build/emitCvPdfPlugin.ts, which writes the PDF
+ * served at the site root; the download button on /cv links that file. This
+ * keeps the drawing wired to src/content/cv.ts: it draws onto a recording
+ * stub and checks the essentials actually reach the page.
  *
- * A real jsPDF is deliberately not used — the point is to pin the content that
- * gets drawn, not to re-test the PDF library.
+ * A real jsPDF is deliberately not used here — the point is to pin the content
+ * that gets drawn, not to re-test the PDF library. cvPdf.layout.test.ts draws
+ * it with the real jsPDF and measures where every line lands.
  */
 
 /** Records every string drawn, so the test can assert on the document body. */
@@ -92,6 +93,19 @@ describe("drawCvPdf", () => {
     expect(body).toContain("Washington, DC");
   });
 
+  it("lists email, the site, GitHub and LinkedIn, and nothing else", () => {
+    expect(CV_PDF_LINKS.map((link) => link.label)).toEqual(["Email", "Portfolio", "GitHub", "LinkedIn"]);
+    // The /cv page shows the same list, so the two cannot drift apart.
+    expect(CV_PDF_LINKS).toEqual(CV_LINKS);
+  });
+
+  it("names no music profile and not the research site, anywhere in the document", () => {
+    // This file is what goes out with an application. The page it comes from
+    // keeps the music on a page of its own; the PDF has no such page.
+    expect(body).not.toMatch(/spotify|soundcloud|youtube\.com|instagram|research\.zachscheffler/i);
+    expect(body).not.toContain(CV_PROFILE.research);
+  });
+
   it("draws each profile link with the mailto scheme stripped", () => {
     for (const link of CV_PDF_LINKS) {
       expect(body).toContain(`${link.label}: ${link.url.replace(/^mailto:/, "")}`);
@@ -103,7 +117,7 @@ describe("drawCvPdf", () => {
     expect(pageCount()).toBeGreaterThan(1);
   });
 
-  it("keeps one filename for both copies of the document", () => {
+  it("names the file in letters, digits and hyphens, so a link carries the name as it is", () => {
     expect(CV_PDF_FILENAME).toMatch(/^[A-Za-z0-9-]+\.pdf$/);
   });
 });

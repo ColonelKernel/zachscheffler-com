@@ -30,11 +30,26 @@ describe("static shell metadata stays in sync with ROUTE_META", () => {
     expect(indexHtml).toContain(`<title>${ROUTE_META.home.title}</title>`);
   });
 
+  it("index.html link-preview titles match the home route title", () => {
+    // A link preview shows og:title, not <title>. The two were free to differ.
+    const title = ROUTE_META.home.title;
+    expect(indexHtml).toContain(`<meta property="og:title" content="${title}">`);
+    expect(indexHtml).toContain(`<meta name="twitter:title" content="${title}">`);
+  });
+
   it("index.html description metas match the home route description", () => {
     const description = ROUTE_META.home.description;
     expect(indexHtml).toContain(`<meta name="description" content="${description}">`);
     expect(indexHtml).toContain(`<meta property="og:description" content="${description}">`);
     expect(indexHtml).toContain(`<meta name="twitter:description" content="${description}">`);
+  });
+
+  it("index.html preloads no image", () => {
+    // The hero was a photograph, preloaded here and stripped again from every
+    // other route by the stamp plugin. The hero is text now, and a preload
+    // left behind would make every visitor download a picture no page shows.
+    expect(indexHtml).not.toMatch(/<link rel="preload" as="image"/);
+    expect(indexHtml).not.toContain("hero-photo");
   });
 
   it("sitemap.xml lists exactly the real routes, each on the site origin", () => {

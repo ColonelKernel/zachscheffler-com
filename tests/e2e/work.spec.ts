@@ -65,9 +65,9 @@ test("work page shows every labeled embed and the full EP credits", async ({ pag
 test("the homepage does not play music", async ({ page }) => {
   await page.goto("/");
 
-  // Every section on the homepage is lazy, so an empty result here is only
-  // meaningful once the page has actually finished assembling. Contact is the
-  // last section in the tree; waiting on it means the whole page mounted.
+  // An empty result here is only meaningful once the page is there to look
+  // at. Contact is the last section in the tree; waiting on it means the
+  // whole page mounted.
   await page.locator("#contact").waitFor({ state: "attached", timeout: 15_000 });
 
   // No embed facades, and therefore no path to a third-party player.

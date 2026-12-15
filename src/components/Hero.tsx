@@ -1,129 +1,113 @@
-import { ArrowRight, FileText } from "lucide-react";
+import { ArrowDown, FileText } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { ROUTE_META } from "@/app/routeMeta";
 import { buttonClasses } from "@/components/ui/button";
+import { EVIDENCE_CARDS, leadingProof } from "@/content/evidence";
+import { POSITIONING } from "@/content/positioning";
+import { HOME_SECTIONS } from "@/content/siteNav";
 
-// Decorative only, and deliberately abstract rather than a waveform readout:
-// it is the one audio motif left in the first screenful, and it reads as a
-// texture, not a claim about what this person does.
-const WAVEFORM_HEIGHTS = Array.from(
-  { length: 80 },
-  (_, i) => Math.sin(i * 0.2) * 40 + ((i * 7919) % 30) + 10,
-);
-
+/**
+ * The first screen: who this is by name, what work he is looking for, and who
+ * the earlier work was for.
+ *
+ * Text only, on the page's own background. The hero used to be a full-screen
+ * photograph of a music studio with the headline set over it, which told a
+ * hiring reader for a policy role the wrong thing first and pushed the work
+ * below the fold. It is now short enough that the first piece of work starts
+ * on the same screen.
+ *
+ * Every sentence comes from positioning.ts, except one: the line of proof
+ * under the past clients. That is the first piece of selected work in one
+ * sentence, with a link straight to the comparison behind it, so a reader who
+ * goes no further than this screen has still been shown something checkable.
+ * It is read from evidence.ts, and whichever piece is first there supplies it.
+ * On a laptop it is set at the size of body text; on a phone it stays small,
+ * where the first screen has no room to spare.
+ *
+ * Nothing here is written twice.
+ */
 const Hero = () => {
+  const proof = leadingProof(EVIDENCE_CARDS);
+
   return (
-    <section
-      id="hero"
-      className="relative flex min-h-screen items-center overflow-hidden scroll-mt-24"
-    >
-      <div className="absolute inset-0">
-        <img
-          src="/hero-photo.webp"
-          srcSet="/hero-photo-750.webp 750w, /hero-photo.webp 1400w"
-          sizes="100vw"
-          alt="Zach Scheffler's home studio: guitars and a bass on the wall, studio monitors, and a workstation running a DAW"
-          width={1400}
-          height={1050}
-          className="h-full w-full object-cover"
-          {...{ fetchpriority: "high" }}
-        />
-        <div className="absolute inset-0 bg-black/65" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(0,0,0,0.35)_0%,transparent_100%)]" />
-      </div>
+    // pt-16 clears the fixed navigation bar, which is h-16. The space inside
+    // is kept short on purpose: every line of it pushes the work sample, and
+    // the selected work under it, further from the first screen.
+    // There is no bar on paper, so nothing to clear there.
+    <section id="hero" className="scroll-mt-24 border-b border-border/60 bg-background pt-16 print:pt-0">
+      <div className="container mx-auto pb-10 pt-8 md:py-12">
+        {/* The name, then availability and location, above the headline on
+            purpose. The bar shows only two initials, so without the name a
+            visitor who arrives from a link reads a job title with nobody
+            attached. A hiring visitor decides in seconds whether to keep
+            reading, and nothing else on the page says this person is a
+            candidate here.
 
-      <div className="relative z-10 container mx-auto py-28 md:py-32">
-        <div className="max-w-2xl space-y-7">
-          {/* The availability pill sits in the first screenful on purpose: a
-              hiring visitor decides whether to keep reading in seconds, and
-              nothing else on the page says this person is a candidate. */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-            <p className="text-sm font-medium uppercase tracking-[0.34em] text-white/60">
-              San Francisco Bay Area
-            </p>
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/40 bg-emerald-400/10 px-3 py-1 text-xs font-medium text-emerald-100">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-              Open to new roles
-            </span>
-          </div>
-
-          <div className="space-y-5">
-            {/* Two tiers rather than one long line. Policy analyst leads because
-                that is the market being addressed and where the work is (World
-                Bank, USAID through NORC, CMS through Rios); transportation is the
-                specialism because the M.P.P. is literally titled
-                "Transportation & Urban Development". Matches the LinkedIn
-                positioning he set in November 2026. */}
-            <h1 className="text-[2.6rem] font-bold leading-[1.05] text-white sm:text-5xl md:text-6xl lg:text-[4rem] [text-shadow:_0_2px_20px_rgba(0,0,0,0.6)]">
-              Policy Analyst: Transportation & Data
-            </h1>
-            <p className="text-lg font-medium tracking-tight text-white/80 md:text-2xl">
-              International development fieldwork, public-sector data, and the software to back it up.
-            </p>
-
-            <p className="max-w-xl text-base leading-relaxed text-white/75 md:text-lg">
-              More than five years of applied data work for governments, multilaterals and
-              foundations: World Bank fieldwork in Peru, USAID country-strategy analysis
-              at NORC, and an enterprise data inventory for the Centers for Medicare and
-              Medicaid Services. My UCLA M.P.P. is in Transportation & Urban Development,
-              and I build open transit data: the World Transit Atlas covers 201 rail systems
-              from OpenStreetMap and open agency data, with a ridership audit that took apart
-              my own headline finding instead of publishing it, and I'm building a GTFS
-              schedule database for the Bay Area. Music technology is where I learned to
-              build software; the recordings and tools have their own pages.
-            </p>
-          </div>
-
-          <p className="max-w-xl text-sm leading-relaxed text-white/55">
-            UCLA M.P.P. → World Bank → NORC at the University of Chicago → Rios Partners
-            data strategy → Berklee M.M. → open transit data and music technology.
+            The name and the pill come first in the row so that on a phone
+            they share one line and the location takes the next: the same two
+            lines the row took before the name was added. */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <p
+            data-hero-name
+            className="font-display text-base font-semibold tracking-tight text-foreground"
+          >
+            {POSITIONING.name}
           </p>
-
-          <p className="max-w-xl text-sm leading-relaxed text-white/75">
-            Open to full-time and contract roles in policy analysis, research, and data,
-            with a focus on transportation. Bay Area or
-            remote —{" "}
-            <Link to="/cv" className="font-medium text-white underline underline-offset-4 hover:text-white/80">
-              see my CV
-            </Link>{" "}
-            or{" "}
-            <a href="#contact" className="font-medium text-white underline underline-offset-4 hover:text-white/80">
-              get in touch
-            </a>
-            .
-          </p>
-
-          <div className="flex flex-col gap-4 sm:flex-row">
-            <Link
-              to="/cv"
-              className={buttonClasses({ variant: "onImage", size: "lg" })}
-            >
-              <FileText size={16} /> View CV
-            </Link>
-            {/* Slot two sends a hiring reader at the evidence rather than the
-                contact form: "get in touch" already exists as an inline link one
-                paragraph up, so spending a button on it was duplication. */}
-            <a
-              href="#evidence"
-              className={buttonClasses({ variant: "onImageGhost", size: "lg" })}
-            >
-              See the evidence <ArrowRight size={16} />
-            </a>
-          </div>
+          {/* Pale green on a dark page; on white paper the same words need dark green. */}
+          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/40 bg-emerald-400/10 px-3 py-1 text-xs font-medium text-emerald-100 print:border-emerald-700/50 print:text-emerald-900">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+            {POSITIONING.availability}
+          </span>
+          <p className="eyebrow">{POSITIONING.location}</p>
         </div>
-      </div>
 
-      <div
-        className="absolute bottom-0 left-0 right-0 flex h-24 items-end justify-center gap-[2px] overflow-hidden opacity-25"
-        aria-hidden="true"
-      >
-        {WAVEFORM_HEIGHTS.map((height, index) => (
-          <div
-            key={index}
-            className="w-[3px] rounded-t-full bg-white/55"
-            style={{ height: `${height}%` }}
-          />
-        ))}
+        {/* The headline, in two tiers inside one heading: the role,
+            then the subjects inside it. */}
+        <h1 className="mt-6 max-w-5xl">
+          <span className="block text-4xl font-bold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-[3.5rem]">
+            {POSITIONING.role}
+          </span>
+          <span className="mt-3 block text-xl font-medium leading-snug tracking-tight text-muted-foreground md:text-2xl">
+            {POSITIONING.focus}
+          </span>
+        </h1>
+
+        <p className="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-foreground">
+          {POSITIONING.supporting}
+        </p>
+
+        <p className="mt-4 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
+          {POSITIONING.clients}
+        </p>
+
+        {proof && (
+          <p
+            data-hero-proof
+            className="mt-4 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground md:text-base"
+          >
+            <span className="font-medium text-foreground">Work sample: </span>
+            {proof.text}{" "}
+            <Link
+              to={proof.link.to}
+              className="whitespace-nowrap font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary"
+            >
+              {proof.link.label}
+            </Link>
+          </p>
+        )}
+
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link to={HOME_SECTIONS.evidence} className={buttonClasses({ size: "lg" })}>
+            Selected work <ArrowDown size={16} aria-hidden="true" />
+          </Link>
+          <Link
+            to={ROUTE_META.cv.path}
+            className={buttonClasses({ variant: "secondary", size: "lg" })}
+          >
+            <FileText size={16} aria-hidden="true" /> CV
+          </Link>
+        </div>
       </div>
     </section>
   );

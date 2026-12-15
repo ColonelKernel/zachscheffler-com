@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ROUTE_META } from "@/app/routeMeta";
+import { ATLAS, ATLAS_ROLE, grouped } from "./atlasFacts";
 import { PROJECT_SECTIONS, PROJECTS } from "./projects";
 
 /**
@@ -46,6 +47,21 @@ describe("PROJECTS", () => {
         `section ${section.kind} is empty`,
       ).toBe(true);
     }
+  });
+
+  it("says the same about the transit atlas as the home page and its case study do", () => {
+    // The /projects card prints "My contribution" too. Two answers to "who
+    // built this", one click apart, is the thing a careful reader finds.
+    // projects.ts cannot import the facts module, which carries the table
+    // rows, so the sentence is written there and held to it here.
+    const atlas = PROJECTS.find((project) => project.id === "transit-atlas");
+    expect(atlas?.role).toBe(ATLAS_ROLE);
+    expect(atlas?.tagline).toContain(`${ATLAS.systems} rail systems`);
+    // The whole number before "rail systems", so "1201" does not pass for 201.
+    expect(atlas?.tagline.match(/[\d,]+(?= rail systems)/g)).toEqual([grouped(ATLAS.systems)]);
+    // The source of most of the atlas's network geometry is not on record, so
+    // the card makes no statement about where it came from.
+    expect(atlas?.tagline).not.toMatch(/open data|OpenStreetMap|real geographic/i);
   });
 
   it("keeps scaffold repos off the page", () => {

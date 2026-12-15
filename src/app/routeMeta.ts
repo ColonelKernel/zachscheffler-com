@@ -4,9 +4,14 @@
  * feeds its <RouteHead> from its entry here — paths and titles cannot
  * drift between the router and the page heads.
  *
- * Keep this module dependency-free: the Playwright suite imports it
- * directly to assert titles during navigation.
+ * Keep this module to one import, by relative path: positioning.ts, which has
+ * no imports of its own. Three things load it: the Vite build plugins, through
+ * the Vite config, where the "@/" alias does not resolve; the Playwright
+ * suite, in Node, outside Vite; and the app, whose entry bundle takes in
+ * everything this module imports.
  */
+
+import { HOME_DESCRIPTION, HOME_TITLE } from "../content/positioning";
 
 export interface AppRouteMeta {
   /** react-router path pattern; also the canonical path for real pages */
@@ -18,11 +23,11 @@ export interface AppRouteMeta {
 export const ROUTE_META = {
   home: {
     path: "/",
-    // Matches the static index.html title exactly, so the pre-hydration and
-    // hydrated titles never differ.
-    title: "Zach Scheffler — Policy Analyst: Transportation & Data",
-    description:
-      "Policy analyst in the San Francisco Bay Area, focused on transportation and data. Experience with the World Bank, USAID through NORC, and CMS through Rios Partners; open transit data, music technology, and inspectable audio systems.",
+    // Both come from positioning.ts. index.html repeats them by hand, and
+    // routeMeta.test.ts fails if the two differ, so the title a crawler reads
+    // and the title the app sets are the same string.
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
   },
   toolsIndex: {
     path: "/tools",
@@ -85,7 +90,7 @@ export const ROUTE_META = {
     path: "/projects/transit-atlas",
     title: "World Transit Atlas: Case Study | Zach Scheffler",
     description:
-      "How the transit atlas works: 201 metro and light-rail systems assembled from OpenStreetMap and open agency data, 899k vertices simplified to fit one static file, and why only 33 of them carry ridership.",
+      "Rail ridership in 2025 against 2019 for 24 US systems, from the federal National Transit Database: the table, the method and the limits, and the cross-city result I dropped before publishing it. Part of the World Transit Atlas, a dataset of 201 metro, light-rail and tram systems.",
   },
   sessionState: {
     path: "/projects/session-state",

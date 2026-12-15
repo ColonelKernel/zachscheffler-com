@@ -16,7 +16,6 @@ import { test, expect } from "@playwright/test";
 const CASE_STUDIES = [
   "/projects/autoharm",
   "/projects/catalog-intelligence",
-  "/projects/transit-atlas",
   "/projects/session-state",
 ];
 
@@ -50,6 +49,25 @@ for (const path of CASE_STUDIES) {
     await expect(page).toHaveURL(/\/cv$/);
   });
 }
+
+test("the transit atlas page leads back to the selected work, the CV and contact", async ({ page }) => {
+  // This page is reached from the home page, not from the other case studies,
+  // so it ends with the way back there instead of a "next case study".
+  await page.goto("/projects/transit-atlas");
+  const main = page.locator("main");
+  await expect(main.getByText("Next case study")).toHaveCount(0);
+
+  const ending = main.getByRole("link", { name: "Selected work" }).last();
+  await ending.scrollIntoViewIfNeeded();
+  await expect(ending).toBeVisible();
+  await expect(main.getByRole("link", { name: "Contact", exact: true })).toHaveAttribute(
+    "href",
+    "/#contact",
+  );
+
+  await main.getByRole("link", { name: "CV", exact: true }).click();
+  await expect(page).toHaveURL(/\/cv$/);
+});
 
 test("the CV points back at the work it claims", async ({ page }) => {
   await page.goto("/cv");

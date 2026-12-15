@@ -7,9 +7,9 @@
 #
 # ⚠️ DO NOT add VITE_* keys to [build.environment]. The real values live in
 # the Netlify UI (scope: All); keys declared here SHADOW the UI values at
-# build time, and empty VITE_SUPABASE_* silently compiles the contact form
-# down to its fallback panel (see BACKEND_CONFIGURED in
-# src/components/Contact.tsx).
+# build time, and with an empty VITE_SUPABASE_URL the build still passes but
+# the Supabase client throws in the browser, so two tabs of /music-analytics
+# fail to mount (see src/integrations/supabase/client.ts).
 
 [build]
   command = "npm run build"

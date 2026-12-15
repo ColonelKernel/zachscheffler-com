@@ -6,6 +6,7 @@ import { ROUTE_META } from "@/app/routeMeta";
 import { CV_JSONLD } from "@/app/routeStructuredData";
 import {
   CAREER_TIMELINE,
+  CV_LINKS,
   CV_PDF_FILENAME,
   CV_PROFILE,
   EDUCATION,
@@ -17,26 +18,6 @@ import {
 import { buttonClasses } from "@/components/ui/button";
 import { cardClasses } from "@/components/ui/card";
 import { useFadeIn } from "@/hooks/useFadeIn";
-
-/**
- * The links a technical reviewer opens. These used to sit in one flat row with
- * Spotify, SoundCloud and YouTube at identical weight, so the row read as
- * eight equally-plausible next clicks and GitHub was the third of them.
- */
-const PROFILE_LINKS: { label: string; url: string }[] = [
-  { label: "GitHub", url: CV_PROFILE.profiles.github },
-  { label: "Email", url: `mailto:${CV_PROFILE.email}` },
-  { label: "Portfolio", url: CV_PROFILE.site },
-  { label: "Research", url: CV_PROFILE.research },
-  { label: "LinkedIn", url: CV_PROFILE.profiles.linkedin },
-];
-
-/** The catalog. Still here, deliberately quieter — it is evidence, not the ask. */
-const MUSIC_LINKS: { label: string; url: string }[] = [
-  { label: "Spotify", url: CV_PROFILE.profiles.spotify },
-  { label: "SoundCloud", url: CV_PROFILE.profiles.soundcloud },
-  { label: "YouTube", url: CV_PROFILE.profiles.youtube },
-];
 
 const SkillLink = ({ to, children }: { to: string; children: React.ReactNode }) => (
   <Link
@@ -58,7 +39,7 @@ const CVPage = () => {
         canonicalPath={ROUTE_META.cv.path}
         jsonLd={CV_JSONLD}
       />
-      <main className="pt-16">
+      <main className="pt-16 print:pt-0">
         <section className="section-padding bg-background">
           <div className="container mx-auto max-w-4xl">
             <div className="fade-up mb-12">
@@ -66,8 +47,11 @@ const CVPage = () => {
               <h1 className="type-h1 mb-4">
                 {CV_PROFILE.name}
               </h1>
-              <p className="text-lg text-muted-foreground mb-2">
-                {CV_PROFILE.headline} · {CV_PROFILE.location}
+              <p className="text-lg leading-snug text-foreground">
+                {CV_PROFILE.headline}
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {CV_PROFILE.location}
               </p>
               <p className="text-muted-foreground leading-relaxed max-w-2xl mt-5">
                 {CV_PROFILE.summary}
@@ -280,8 +264,8 @@ const CVPage = () => {
                     catalog intelligence
                   </SkillLink>
                   , ONNX inference in{" "}
-                  <SkillLink to={ROUTE_META.autoharm.path}>AutoHarm</SkillLink>, the
-                  geospatial pipeline in{" "}
+                  <SkillLink to={ROUTE_META.autoharm.path}>AutoHarm</SkillLink>, a
+                  ridership comparison and its checks in{" "}
                   <SkillLink to={ROUTE_META.transitAtlas.path}>the transit atlas</SkillLink>,
                   and the schema and classifier work in{" "}
                   <SkillLink to={ROUTE_META.sessionState.path}>
@@ -297,34 +281,31 @@ const CVPage = () => {
                 Elsewhere
               </h2>
               <div className="flex flex-wrap gap-x-6 gap-y-3">
-                {PROFILE_LINKS.map((link) => (
-                  <a
-                    key={link.url}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground transition-colors hover:text-primary"
-                  >
-                    {link.label} <ArrowUpRight size={14} />
-                  </a>
-                ))}
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-                <span className="text-xs uppercase tracking-widest text-muted-foreground">
-                  Catalog
-                </span>
-                {MUSIC_LINKS.map((link) => (
-                  <a
-                    key={link.url}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    {link.label} <ArrowUpRight size={13} />
-                  </a>
-                ))}
+                {CV_LINKS.map((link) => {
+                  const className =
+                    "inline-flex items-center gap-1.5 text-sm font-medium text-foreground transition-colors hover:text-primary";
+                  // This site's own address is the home page, one click away.
+                  if (link.url === CV_PROFILE.site) {
+                    return (
+                      <Link key={link.url} to={ROUTE_META.home.path} className={className}>
+                        {link.label}
+                      </Link>
+                    );
+                  }
+                  // A new tab is for another website. An email address has no
+                  // page to show, and a new tab for it is left behind empty.
+                  const elsewhere = /^https?:/.test(link.url);
+                  return (
+                    <a
+                      key={link.url}
+                      href={link.url}
+                      {...(elsewhere ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      className={className}
+                    >
+                      {link.label} {elsewhere && <ArrowUpRight size={14} aria-hidden="true" />}
+                    </a>
+                  );
+                })}
               </div>
             </div>
 

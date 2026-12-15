@@ -1,0 +1,66 @@
+201 systems; 196 carry an annual ridership figure
+
+counting convention (axis 1)
+  passenger_journeys      87
+  unlinked_trips          55
+  station_entries         26
+  estimated               17
+  (unknown)                9
+  linked_journeys          2
+
+convention family
+  journey                 89
+  boarding                55
+  entries                 26
+  estimated               17
+  (unknown)                9
+
+numerator mode scope (axis 2)
+  metro_only                 113
+  tram_or_lrt_only            39
+  metro_plus_urban_rail       24
+  metro_plus_regional_rail    15
+  multimodal_agency            3
+  unknown                      2
+  [derived from the system field: 192; reviewed against the publisher: 4]
+
+denominator basis (axis 3)
+  built_up_urban_area    166
+  city_proper             23
+  metro_region            11
+  unclassified             1
+
+vintage basis (axis 4)
+  calendar_year          194
+  (none)                   5
+  fiscal_year_apr_mar      2
+
+per-check coverage, over the systems that have a figure
+  counting convention recorded           187/196  (95%)
+  a citation URL is recorded             193/196  (98%)
+  denominator = built-up urban area      164/196  (84%)
+  ridership counted 2022 or later        177/196  (90%)
+  numerator mode scope established       194/196  (99%)
+  numerator is urban rail only           176/196  (90%)
+
+  all four hold                          126/196  (64%)
+  ...and restricted to one family         51/196  (26%)
+
+value status, where a source was re-checked
+  verified                26
+  unverified               8
+  disputed                 5
+
+schema integrity: 189 of 201 source_id values resolve to no row in
+  sources.csv, which covers 48 systems. SCHEMA.md requires every value to trace to
+  exactly one source_id; the generated ids do not. The citations themselves
+  mostly exist in system_rank.annual_url (193/196). Examples of ids that
+  resolve to nothing: addis-ababa-annual, ahmedabad-annual, algiers-annual, amsterdam-annual, ankara-annual, athens-annual, ...
+
+(re-run with --write to emit both CSVs)
+
+Bottom line: the counting convention is now recorded for 187 of 196 systems that have a figure, against 24 under the
+previous audit. A cross-city ratio is defensible for 126 of them on all
+three checkable axes, and for 51 once a single convention family is
+required. The fourth axis -- what modes the numerator covers -- is still
+recorded nowhere, and no amount of the first three substitutes for it.

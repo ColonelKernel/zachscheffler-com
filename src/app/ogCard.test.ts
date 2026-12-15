@@ -53,12 +53,13 @@ describe("social card", () => {
   it("renders the same positioning the rest of the site claims", () => {
     expect(meta.name).toBe(CV_PROFILE.name);
     expect(meta.location).toBe(CV_PROFILE.location);
-    // The card carries the headline only. The containment assertion keeps the
-    // card's title a faithful part of the page title rather than a second,
-    // drifting claim.
-    expect(ROUTE_META.home.title).toContain(meta.title);
-    expect(CV_PROFILE.headline).toContain("Policy Analyst");
-    expect(meta.title).toContain("Policy Analyst");
+    // The card sets the headline in two tiers, the role over the focus, and
+    // records them as two fields. Joined the way positioning.ts joins them,
+    // they have to be the CV headline and sit inside the home page title, so
+    // the card cannot carry a shorter or older claim than the page does.
+    const headline = `${meta.title} | ${meta.focus}`;
+    expect(headline).toBe(CV_PROFILE.headline);
+    expect(ROUTE_META.home.title).toContain(headline);
   });
 
   it("is referenced by both og:image and twitter:image", () => {
@@ -84,6 +85,7 @@ describe("social card", () => {
     // describes the picture; these are the words actually in it.
     expect(alt).toContain(meta.name);
     expect(alt).toContain(meta.title);
+    expect(alt).toContain(meta.focus);
     expect(alt).toContain(meta.location);
     expect(alt).not.toContain("Valencia");
     expect(alt).not.toContain("guitar");

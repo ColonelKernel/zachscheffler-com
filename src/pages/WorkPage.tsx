@@ -25,7 +25,7 @@ const WorkPage = () => {
         <section className="section-padding bg-background">
           <div className="container mx-auto">
             <div className="fade-up mb-12 max-w-2xl">
-              <p className="eyebrow mb-3">Selected Work</p>
+              <p className="eyebrow mb-3">Music</p>
               <h1 className="type-h1 mb-6">Music &amp; Video</h1>
               <p className="text-muted-foreground leading-relaxed">
                 Everything here is work I can put my name on: the EP I wrote and produced at

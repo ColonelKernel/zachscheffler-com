@@ -84,6 +84,14 @@
     scroll-margin-top: 5rem;
   }
 
+  /* Whatever received focus because a link pointed at it, a section or a
+     heading, is a place to continue from, not a control, so it draws no focus
+     ring. src/app/useHashScroll.ts sets the mark when it moves focus there and
+     takes it off when focus moves on. */
+  [data-link-focus]:focus {
+    outline: none;
+  }
+
   button {
     transition-property: transform, background-color, border-color, color, box-shadow, opacity, filter;
     transition-duration: 180ms;
@@ -126,6 +134,62 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Paper does not scroll. A block that waits to be scrolled into view (see
+   .fade-up below and hooks/useFadeIn.ts) would print as a blank space, so on
+   paper every block is simply there. */
+@media print {
+  .fade-up {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Paper is white. The site is light text on a dark page, and a browser leaves
+   backgrounds out of a print unless asked, which would put near-white text on
+   white paper. So on paper the same tokens swap to dark text on white, and
+   every surface built from them follows. */
+@media print {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 9%;
+
+    --primary: 0 0% 9%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 0 0% 95%;
+    --secondary-foreground: 0 0% 9%;
+
+    --muted: 0 0% 95%;
+    --muted-foreground: 0 0% 30%;
+
+    --accent: 0 0% 95%;
+    --accent-foreground: 0 0% 9%;
+
+    --border: 0 0% 78%;
+    --ring: 0 0% 9%;
+  }
+
+  /* A filled button is white text on its fill. With the fill left out it
+     would be white on white, so the fill is one background that always
+     prints. */
+  .bg-primary {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* A table row is read across, so it is never cut in two by the edge of a
+     sheet. */
+  tr {
+    break-inside: avoid;
   }
 }
 

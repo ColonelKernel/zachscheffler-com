@@ -1,6 +1,9 @@
 # Deploying the portfolio (zachscheffler.com)
 
-Runbook for moving the portfolio off Lovable onto a static host.
+The record of how the portfolio moved off Lovable onto Netlify, and the
+checklist to repeat if it ever moves again. The move is done:
+zachscheffler.com is served by Netlify from the `portfolio/rebuild` branch, and
+the research dossier is served from `main` at research.zachscheffler.com.
 
 ## Why we moved
 
@@ -9,15 +12,14 @@ bot (`gpt-engineer-app[bot]`) authored much of the early history, and the
 Lovable project two-way-syncs the **`main`** branch.
 
 `main` was later slimmed into the **research dossier**
-(`package.json` name: `zach-scheffler-research-dossier`). So Lovable's project
-now holds the dossier, and the live site is still the old portfolio *only*
-because nobody has pressed Publish since that change.
+(`package.json` name: `zach-scheffler-research-dossier`). Lovable's project then
+held the dossier, and the live site stayed the old portfolio only because
+nobody had pressed Publish since that change. Pressing Publish in Lovable would
+have put the dossier on zachscheffler.com.
 
-**Pressing Publish in Lovable would put the dossier on zachscheffler.com.**
-
-The root problem: `main` can be the dossier *or* the Lovable-fed portfolio
-source — not both. Decoupling the portfolio onto its own host resolves it
-permanently and stops Lovable's bot from writing to `main`.
+The root problem: `main` could be the dossier or the Lovable-fed portfolio
+source, not both. Giving the portfolio its own branch and its own host resolved
+it.
 
 - Portfolio source of truth: branch **`portfolio/rebuild`**
 - Dossier: stays on `main`, deploys separately (→ research.zachscheffler.com)
@@ -30,7 +32,7 @@ Cloudflare Pages only offers a CNAME target, which needs nameservers moved to
 Cloudflare to work at an apex.
 
 Add new site → Import an existing project → GitHub → `ColonelKernel/zachscheffler-com`
-(private repo — grant access).
+(the repository was private when this was written and is public now).
 
 | Setting | Value |
 | --- | --- |
@@ -57,23 +59,30 @@ shipped verbatim in the JS bundle):
 > all. `scripts/check-supabase-key.mjs` and `deployConfig.test.ts` now hold this
 > file and both workflows to one string so they cannot diverge again.
 
-Without them the contact form compiles out and the site ships a "reach out
-directly" panel instead (see `BACKEND_CONFIGURED` in
-`src/components/Contact.tsx`). Set 2026-08-03 and verified inlined in the live
-bundle — but note that only proves the build side; an end-to-end submission
-requires the Supabase project to be running (it was found paused, likely since
-~2026-07-29). After restoring, verify a real submission lands in
-`contact_messages` before trusting the form.
+Set 2026-08-03 and verified inlined in the live bundle.
+
+The contact form these values were first set for is gone. It was removed on
+2026-11-27 and the home page no longer talks to Supabase: contact is an email
+link, LinkedIn and the CV PDF (`src/components/Contact.tsx`). The values are
+still required, because `/music-analytics` builds its Supabase client from them
+(`src/integrations/supabase/client.ts`) and that client throws when the URL is
+missing. Without them the page's Acquisition and AI Insights tabs fail to mount
+and show an error in their place.
 
 **Free-tier pause:** Supabase pauses free projects after ~7 days without API
-activity, which breaks the form until someone restores the project in the
-dashboard. `.github/workflows/supabase-keepalive.yml` pings the REST endpoint
-every 3 days to prevent this — the copy on `main` (the default branch) is the
-one GitHub actually schedules.
+activity, which takes the edge functions behind those two tabs down until
+someone restores the project in the dashboard.
+`.github/workflows/supabase-keepalive.yml` pings the REST endpoint every 3 days
+to prevent this. GitHub schedules the copy on the repository's default branch,
+which is now `portfolio/rebuild`. On 2026-11-27 the project's address did not
+resolve and the six most recent scheduled runs (10–25 November) had all failed,
+so the project needs restoring in the dashboard before the ping can keep it
+awake.
 
 Static-host config already lives in the repo:
 
-- `public/_redirects` — the legacy `/groove-intelligence` 301. Per-route
+- `public/_redirects` — three legacy 301s: `/groove-atlas`,
+  `/groove-intelligence` and `/tools/map`, all to `/tools/rhythm`. Per-route
   rewrites are generated into `dist/_redirects` at build time by
   `build/stampRouteHeadsPlugin.ts`; there is deliberately no `/*` SPA
   catch-all — unknown paths get the generated `dist/404.html` with a real
@@ -82,27 +91,32 @@ Static-host config already lives in the repo:
   Lovable responses), immutable caching for fingerprinted `/assets`, and
   no-cache on `index.html`.
 
-## Verify BEFORE touching DNS
+## Checks before a DNS change
 
-Run against the `*.netlify.app` URL while the live domain still serves the old
-site. Do not proceed until all pass:
+These were run against the `*.netlify.app` address before the domain moved.
+Repeat them against the new host's own address before moving the domain again,
+and do not proceed until all pass:
 
-- [ ] `/` renders; hero, services, portfolio, analytics preview, contact
-- [ ] Deep links load directly (not via in-app nav): `/tools/rhythm`,
-      `/tools/harmony`, `/tools/circle`, `/tools/tonnetz`, `/tools/map`,
-      `/music-analytics`, `/groove-intelligence` — proves `_redirects` works
+- [ ] `/` renders: hero, selected work, About, contact
+- [ ] Deep links load directly (not via in-app nav): `/cv`,
+      `/projects/transit-atlas`, `/tools/rhythm`, `/tools/harmony`,
+      `/tools/circle`, `/tools/tonnetz`, `/music-analytics`
+- [ ] `/groove-atlas`, `/groove-intelligence` and `/tools/map` each answer 301
+      to `/tools/rhythm` — proves `_redirects` works
 - [ ] An unknown path (`/nope`) returns HTTP 404 and renders the in-app
       404 page (served from the generated `404.html` shell)
 - [ ] Zero console errors on every route
-- [ ] `/groove-intelligence` loads and a groove can be selected without the tab
+- [ ] `/tools/rhythm` loads and a groove can be selected without the tab
       freezing (regression guard for the old `generatePattern` infinite loop)
 - [ ] Audio: transport plays; switching tools doesn't leave audio running
-- [ ] Contact form submits and the row lands in Supabase (see caveat below)
+- [ ] Contact: the email link, the LinkedIn link and the CV PDF all open.
+      There is no form to submit
 - [ ] `curl -sI` shows the `_headers` values
 
 ## DNS cutover (Google Domains)
 
-Only after the checklist above is green.
+The steps the move followed, kept in case the domain moves again. Only after
+the checklist above is green.
 
 1. Record the current values first (rollback): apex `A` → `185.158.133.1`.
 2. Replace the apex `A` record with the value Netlify shows under
@@ -115,9 +129,9 @@ Only after the checklist above is green.
    `185.158.133.1`.
 5. Confirm HTTPS: Netlify must issue a cert for the apex + `www`.
 
-**Rollback:** restore the apex `A` record to `185.158.133.1`. The Lovable
-deployment is left untouched throughout, so it keeps serving until DNS moves —
-zero downtime, instant revert.
+**Rollback, at the time:** restore the apex `A` record to `185.158.133.1`. The
+Lovable deployment was left untouched throughout, so it kept serving until DNS
+moved. Today the rollback for a bad release is the previous deploy in Netlify.
 
 ## Edge functions
 
@@ -126,9 +140,9 @@ Three functions live in `supabase/functions/`, deployed to
 
 | Function | Used by | Secret |
 | --- | --- | --- |
-| `catalog-analyzer` | `/music-analytics` → AI Investment Analysis | `ANTHROPIC_API_KEY` |
-| `groove-narrative` | `/groove-atlas` → AI Narrative | `ANTHROPIC_API_KEY` |
-| `lastfm-artist` | artist enrichment | `LASTFM_API_KEY` (optional) |
+| `catalog-analyzer` | `/music-analytics` → AI Insights tab | `ANTHROPIC_API_KEY` |
+| `groove-narrative` | nothing on the site now; the Groove Atlas page that called it is retired | `ANTHROPIC_API_KEY` |
+| `lastfm-artist` | `/music-analytics` → Acquisition tab (artist enrichment) | `LASTFM_API_KEY` (optional) |
 
 `catalog-analyzer` and `groove-narrative` call the Anthropic Messages API
 directly (`npm:@anthropic-ai/sdk`, model `claude-opus-5`). They previously used
@@ -143,8 +157,8 @@ supabase functions deploy catalog-analyzer groove-narrative
 ```
 
 Without the secret both functions return **503** with an honest message rather
-than failing opaquely; the Groove Atlas hides its narrative panel and the
-analytics memo shows the error. No other route depends on either.
+than failing opaquely, and the analytics memo shows the error. No other route
+depends on either.
 
 ## Post-cutover cleanup
 
@@ -153,11 +167,16 @@ analytics memo shows the error. No other route depends on either.
       above. The `contact_messages` table + anon-insert RLS live there, and the
       `groove-narrative` / `lastfm-artist` edge functions were redeployed to it.
       Caveat: local `.env` may still point at the retired Lovable project
-      `xvdskahnddnlvsfypcci` — update it by hand for correct local submits.
+      `xvdskahnddnlvsfypcci` — update it by hand so /music-analytics reaches the
+      live project locally. The form itself was removed on 2026-11-27, so the
+      site no longer writes to `contact_messages`.
 - [x] **Untrack `.env`** — done (`5eb23d4`); `.gitignore` covers it and Netlify
       carries the two `VITE_…` vars.
-- [ ] **Rotate the Supabase anon key** once the contact form is verified.
-- [ ] **Retire Lovable** — once DNS is moved and stable, the Lovable project no
-      longer serves anything. Leave it alone or disconnect its GitHub sync so
-      its bot can't write to `main`.
-- [ ] Point the dossier at `research.zachscheffler.com` (separate host + DNS).
+- [ ] **Rotate the Supabase anon key.** This was waiting on the contact form
+      being verified. The form is gone, so it now waits only on the project
+      being restored.
+- [ ] **Retire Lovable.** DNS has moved, so the Lovable project no longer
+      serves anything. Leave it alone or disconnect its GitHub sync so its bot
+      can't write to `main`.
+- [x] Point the dossier at `research.zachscheffler.com` (separate host + DNS).
+      Checked 2026-11-27: both sites answer from Netlify.

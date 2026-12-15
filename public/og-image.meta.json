@@ -2,9 +2,10 @@
   "width": 1200,
   "height": 630,
   "name": "Zach Scheffler",
-  "title": "Policy Analyst: Transportation & Data",
+  "title": "Transportation policy analyst",
+  "focus": "Transit fares, access, and performance",
   "location": "San Francisco Bay Area",
   "availability": "Open to new roles",
-  "credentials": "UCLA M.P.P. · World Bank · NORC at the University of Chicago · Rios Partners",
+  "credentials": "Past work for the World Bank, and for USAID and CMS through NORC and Rios Partners. M.P.P., UCLA.",
   "generatedBy": "scripts/generate-og-card.mjs"
 }

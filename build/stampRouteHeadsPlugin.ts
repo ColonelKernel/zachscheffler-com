@@ -262,10 +262,6 @@ export function stampRouteHeadsPlugin(): Plugin {
         // made /cv claim its picture depicted "CV | Zach Scheffler", which is
         // wrong for a screen-reader user and wrong as alt text. The shell's
         // description of the card is correct for every route that uses it.
-        // The hero image only renders on "/" — preloading its 126 KB with
-        // fetchpriority=high on every other route just competes with that
-        // route's real critical path.
-        replaceOnce(/\s*<link rel="preload" as="image" href="\/hero-photo\.webp"[^>]*>/, "");
 
         // Structured data, statically visible to crawlers that never run JS.
         // The id is load-bearing: RouteHead removes #route-jsonld on
@@ -318,7 +314,6 @@ export function stampRouteHeadsPlugin(): Plugin {
         replaceOnce(/(<meta name="twitter:description" content=")[^"]*(">)/, `$1${description}$2`);
         replaceOnce(/\s*<meta property="og:url" content="[^"]*" \/>/, "");
         replaceOnce(/\s*<link rel="canonical" href="[^"]*">/, "");
-        replaceOnce(/\s*<link rel="preload" as="image" href="\/hero-photo\.webp"[^>]*>/, "");
         replaceOnce(/<\/head>/, `  <meta name="robots" content="noindex">\n</head>`);
         const nfPreloads = modulePreloadsByKey.get("notFound");
         if (nfPreloads) {

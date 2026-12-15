@@ -40,11 +40,10 @@ import { expect, type Page } from "@playwright/test";
  * embeds /work renders, how many strings the fretboard draws) without the
  * design changing. The zone is the stable fact.
  *
- *   "/"              #hero — the H1 and lede are white over a photograph with
- *                    a `bg-black/65` scrim. nav — the navbar is transparent at
- *                    the top of the homepage, so it too sits on that photo.
- *                    Both are in Lighthouse's audited viewport, which is the
- *                    check that covers them; it scores / at accessibility 1.00.
+ *   "/"              Nothing. The hero was white text over a photograph and
+ *                    the navbar sat on that photo too, so both were listed
+ *                    here. The hero is text on the page background now, and
+ *                    every string on the home page is measured.
  *   "/work"          #work-embeds — "Load … player" is white/90 on a YouTube
  *                    poster frame, a third-party image with no fixed colour.
  *                    The facade draws a dark gradient behind the label.
@@ -55,7 +54,6 @@ import { expect, type Page } from "@playwright/test";
  *                    simply cannot read a gradient.
  */
 export const UNMEASURABLE_ZONES: Record<string, string[]> = {
-  "/": ["#hero", "nav"],
   "/work": ["embed-facade"],
   "/tools/harmony": ["fretboard"],
   "/tools/rhythm": ["leaflet-map"],
@@ -80,11 +78,11 @@ const PROBE = `(() => {
     return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
   };
 
-  // Media that is painted behind other content. The hero puts its photograph
-  // in an absolutely-positioned sibling layer rather than in a CSS background,
-  // so backgroundImage alone misses it and the text above would be measured
-  // against the page background instead — a false pass on the most-read
-  // element on the site. Anything that fully covers a text box is treated as
+  // Media that is painted behind other content. A photograph can sit in an
+  // absolutely-positioned sibling layer rather than in a CSS background (the
+  // home page hero once did), so backgroundImage alone misses it and the text
+  // above would be measured against the page background instead — a false
+  // pass. Anything that fully covers a text box is treated as
   // an unknown backdrop; an inline icon never covers the text beside it, so
   // this does not catch the navbar.
   // A raw getBoundingClientRect ignores ancestor clipping. Leaflet positions

@@ -1,10 +1,14 @@
 import { test, expect, type Page } from "@playwright/test";
 
 import { CAREER_TIMELINE, EDUCATION } from "../../src/content/cv";
+import { PROFESSIONAL_PAGES } from "../../src/content/professionalSurfaces";
+import { findPhoneNumbers } from "../../src/content/surfaceRules";
+import { asOneLine } from "./surfaceText";
 
 /**
  * /cv — the CV renders from the shared content model, exports a real PDF, and
- * never leaks the phone number that was deliberately removed from the site.
+ * shows no phone number. tests/e2e/surface.spec.ts reads the page's links,
+ * labels and head tags as well.
  */
 
 function collectOwnOriginErrors(page: Page, appOrigin: string): string[] {
@@ -54,9 +58,19 @@ test("cv page renders the verified timeline and education", async ({ page, baseU
 
 test("cv page never exposes a phone number", async ({ page }) => {
   await page.goto("/cv");
-  const body = (await page.locator("body").innerText()).replace(/\s+/g, " ");
-  expect(body).not.toContain("510.435.6431");
-  expect(body).not.toMatch(/(?:\+?\d{1,2}[\s.-])?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}/);
+  // /cv is loaded on demand. Read it once its last section is in the page,
+  // and only if there is a CV's worth of text to read.
+  const { ready } = PROFESSIONAL_PAGES.find((professional) => professional.key === "cv")!;
+  await page.locator(ready).waitFor({ state: "attached", timeout: 20_000 });
+  const body = await page.locator("body").innerText();
+  expect(body.length, "/cv rendered").toBeGreaterThan(800);
+  // Drawn text, so ten digits in a row count as a number too. Read as drawn,
+  // where a line break is the edge of a block, and again as one line, every
+  // run of white space as one space, where a number drawn across two blocks
+  // or spread out by tabs, several spaces or spaces of another kind reads
+  // whole.
+  expect(findPhoneNumbers(body, { unbroken: true })).toEqual([]);
+  expect(findPhoneNumbers(asOneLine(body), { unbroken: true })).toEqual([]);
 });
 
 test("the download serves the PDF the build emitted", async ({ page }) => {

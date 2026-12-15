@@ -29,12 +29,9 @@ describe("TOOLS", () => {
     expect([...TOOLS.map((t) => t.path)].sort()).toEqual([...toolRoutes].sort());
   });
 
-  it("gives every tool both lengths of copy, and keeps them different", () => {
+  it("gives every tool a sentence for the index", () => {
     for (const tool of TOOLS) {
       expect(tool.blurb.length).toBeGreaterThan(20);
-      expect(tool.teaser.length).toBeGreaterThan(20);
-      // If these ever match, one of the two call sites has lost its voice.
-      expect(tool.teaser).not.toBe(tool.blurb);
     }
   });
 

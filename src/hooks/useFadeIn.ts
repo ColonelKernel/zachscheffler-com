@@ -1,5 +1,21 @@
 import { useEffect, useRef } from "react";
 
+/**
+ * Fades a block in the first time it comes into the window.
+ *
+ * A block marked "fade-up" starts invisible and is shown once any part of it
+ * is 40px in from the bottom edge of the window.
+ *
+ * The test is a distance on purpose. It used to be a share: a tenth of the
+ * block's own height had to be on screen. A block taller than ten windows can
+ * never have a tenth of itself on screen, so it stayed invisible however far
+ * the reader scrolled. The body of the transit atlas case page is one block,
+ * many times taller than a phone window, so on a phone the page stopped after
+ * its summary. A tall card had the same problem in a milder form: its top
+ * could sit in the window, unseen, until the reader scrolled further.
+ */
+const REVEAL: IntersectionObserverInit = { threshold: 0, rootMargin: "0px 0px -40px 0px" };
+
 export function useFadeIn() {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -9,16 +25,13 @@ export function useFadeIn() {
 
     const observedNodes = new WeakSet<Element>();
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-          }
-        });
-      },
-      { threshold: 0.1, rootMargin: "0px 0px -40px 0px" }
-    );
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+        }
+      });
+    }, REVEAL);
 
     const observeFadeElements = (node: Element) => {
       if (node.classList.contains("fade-up") && !observedNodes.has(node)) {

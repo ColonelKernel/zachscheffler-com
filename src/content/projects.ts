@@ -13,7 +13,7 @@ export const PROJECTS: Project[] = [
     "id": "transit-atlas",
     "kind": "data",
     "title": "World Transit Atlas",
-    "tagline": "201 rail systems assembled from open data, with real geographic alignments and an audit of what the ridership figures can actually support.",
+    "tagline": "201 rail systems in one dataset, with an audit of what the ridership figures can actually support.",
     "stack": [
       "Python",
       "R",
@@ -22,7 +22,7 @@ export const PROJECTS: Project[] = [
     "route": "transitAtlas",
     "featured": true,
     "maturity": "Working web application",
-    "role": "Data collection, geographic pipeline, visualization, and methodological audit.",
+    "role": "I chose the question and the sources, directed the build with an AI coding assistant, and did the checking, which included dropping my first cross-city result before it was published.",
     "sourceVisibility": "public",
     "relatedProjectIds": [
       "tonnetzmetro",
@@ -344,7 +344,6 @@ export const PROJECTS: Project[] = [
     "successorId": null
   }
 ];
-export const FEATURED_PROJECTS = PROJECTS.filter((project) => project.featured);
 export const PROJECT_SECTIONS: Array<{ kind: ProjectKind; title: string }> = [
   {kind: "data", title: "Data & Geospatial"}, {kind: "research", title: "Research"},
   {kind: "web-app", title: "Web Applications"}, {kind: "audio-tooling", title: "Audio Systems"},

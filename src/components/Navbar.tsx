@@ -1,58 +1,30 @@
-import { useEffect, useState } from "react";
-import {
-  BarChart3,
-  Disc3,
-  Github,
-  Linkedin,
-  Instagram,
-  Menu,
-  Music,
-  Wrench,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Github, Linkedin, Menu, X, type LucideIcon } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 
 import { ROUTE_META } from "@/app/routeMeta";
-import { ARTIST_PROFILES } from "@/content/profiles";
+import { NAV_LINKS, SITE_PROFILES, sectionOf, type ProfileKey } from "@/content/siteNav";
 import { TOOL_NAV_LINKS } from "@/content/tools";
 import { cn } from "@/lib/utils";
 
-// "Research" deliberately lives in the footer, not here: it points at the PhD
-// application dossier, and a hiring visitor reads a top-level Research tab as
-// "this candidate is on his way to a doctorate."
-const normalizedHomeLinks = [
-  { label: "Home", href: "#hero" },
-  { label: "Systems", href: "#evidence" },
-  { label: "About", href: "#about" },
-  { label: "Contact", href: "#contact" },
-];
-
 /**
- * The route destinations, once.
+ * The bar at the top of every page.
  *
- * The desktop bar and the mobile sheet each wrote this list out by hand in
- * their own markup — same four destinations, same icons, same order, two
- * copies. Adding or removing one meant editing both and remembering that the
- * second existed; retiring the Groove Atlas meant deleting two nearly
- * identical eight-line blocks.
+ * What it lists, and in what order, is in content/siteNav.ts: the selected
+ * work, About, the CV and Contact, then two profile icons. The desktop row and
+ * the phone menu both draw that one list, so they cannot differ.
  *
- * `emphasis` is Analytics, which reads as primary until you are on it.
- * `cta` is the CV, the only bordered item in the bar — for a hiring visitor it
- * is the conversion target, and it used to be the most muted link there.
+ * Three of the four lead to a section of the home page. They are router links,
+ * not plain "#section" anchors, so they work from any page, and
+ * app/useHashScroll.ts takes the reader to the section when they arrive.
+ *
+ * Below the lg breakpoint the links are in a menu. That is every phone, and
+ * also a laptop window zoomed to 200%, where the menu can be taller than the
+ * window. So the menu closes on Escape, when the reader goes anywhere, and
+ * when keyboard focus leaves the bar, and it scrolls inside itself when the
+ * window is too short to hold it. Otherwise it would sit over the page and
+ * hide whatever the keyboard had reached.
  */
-const ROUTE_LINKS: Array<{
-  label: string;
-  to: string;
-  icon?: LucideIcon;
-  emphasis?: boolean;
-  cta?: boolean;
-}> = [
-  { label: "Work", to: ROUTE_META.work.path, icon: Disc3 },
-  { label: "Projects", to: ROUTE_META.projects.path, icon: Wrench },
-  { label: "Analytics", to: ROUTE_META.musicAnalytics.path, icon: BarChart3, emphasis: true },
-  { label: "CV", to: ROUTE_META.cv.path, cta: true },
-];
 
 /** The animated underline every non-CTA desktop link carries. */
 const Underline = ({ active }: { active: boolean }) => (
@@ -64,67 +36,94 @@ const Underline = ({ active }: { active: boolean }) => (
   />
 );
 
+/** The drawing for each profile. Which profiles, and their addresses, are in siteNav.ts. */
+const PROFILE_ICON: Record<ProfileKey, LucideIcon> = {
+  github: Github,
+  linkedin: Linkedin,
+};
+
+/** The home-page sections the bar links to, in the order they sit on the page. */
+const SECTION_IDS = NAV_LINKS.map((link) => sectionOf(link.to)).filter(
+  (id): id is string => id !== null,
+);
+
+/** How far short of its landing line a section may be and still count as reached. */
+const SECTION_SLACK_PX = 8;
+
+/** The reader has scrolled once the page has moved this far. */
+const SCROLLED_PX = 40;
+
+const pixels = (value: string) => Number.parseFloat(value) || 0;
 
 /**
- * The icon row, built from the one list of profile URLs.
+ * The section of the home page the reader is in, or null above the first one.
  *
- * These four were string literals here, four more were literals in Footer.tsx,
- * and one was a literal in Contact.tsx — while ARTIST_PROFILES in content/work.ts
- * already held all six and routeStructuredData.ts was already reading from it.
- * So the JSON-LD sameAs and the visible links could disagree, and did: the
- * Spotify href here carried a "?si=" share token that the canonical URL does
- * not, which is a tracking parameter nobody chose to publish.
+ * A link to a section scrolls its top edge to a fixed line below the bar: the
+ * page's scroll padding plus the section's own scroll margin, both set in
+ * index.css. A section counts as reached once its top edge is at that line.
+ * This used to compare against a number typed in here, 140, while the
+ * stylesheet's two offsets added up to 160. So a reader who followed the
+ * "About" link arrived with the link before it still marked.
+ *
+ * The last section can be too short to ever reach the line. At the very end
+ * of the page it is the one being read.
  */
-const socialLinks = [
-  { icon: Github, href: ARTIST_PROFILES.github, label: "GitHub" },
-  { icon: Linkedin, href: ARTIST_PROFILES.linkedin, label: "LinkedIn" },
-  { icon: Music, href: ARTIST_PROFILES.spotify, label: "Spotify" },
-  { icon: Instagram, href: ARTIST_PROFILES.instagram, label: "Instagram" },
+function currentSection(): string | null {
+  const pagePadding = pixels(getComputedStyle(document.documentElement).scrollPaddingTop);
+  let reached: string | null = null;
+  let last: string | null = null;
+
+  for (const id of SECTION_IDS) {
+    const section = document.getElementById(id);
+    if (!section) continue;
+    last = id;
+    const landingLine = pagePadding + pixels(getComputedStyle(section).scrollMarginTop);
+    if (section.getBoundingClientRect().top <= landingLine + SECTION_SLACK_PX) reached = id;
+  }
+
+  const atEnd =
+    window.scrollY > SCROLLED_PX &&
+    window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+  return atEnd ? last : reached;
+}
+
+/**
+ * The way back out of a subnav.
+ *
+ * On the tool pages and the analytics page this bar swaps the site's links
+ * for that area's own, and the tool pages have no link of their own in the
+ * page body. Six of twenty routes could not reach the CV except through the
+ * wordmark. The subnav stays; it just no longer traps anyone.
+ */
+const SUBNAV_ESCAPE = [
+  { to: ROUTE_META.projects.path, label: "Projects" },
+  { to: ROUTE_META.cv.path, label: "CV" },
 ];
 
 const Navbar = () => {
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeHref, setActiveHref] = useState<string | null>(null);
-  const isToolsRoute = location.pathname.startsWith("/tools");
-  const isAnalyticsRoute = location.pathname === "/music-analytics";
-  const isHomePage = location.pathname === "/";
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const isToolsRoute = location.pathname.startsWith(ROUTE_META.toolsIndex.path);
+  const isAnalyticsRoute = location.pathname === ROUTE_META.musicAnalytics.path;
+  const isHomePage = location.pathname === ROUTE_META.home.path;
 
   useEffect(() => {
     if (!isHomePage) {
       setScrolled(true);
-      setActiveHref(null);
+      setActiveSection(null);
       return;
     }
 
     const updateNavigationState = () => {
-      setScrolled(window.scrollY > 40);
-
-      const scrollPosition = window.scrollY + 140;
-      let nextActiveHref: string | null = null;
-
-      normalizedHomeLinks.forEach((link) => {
-        if (!link.href.startsWith("#")) {
-          return;
-        }
-
-        const section = document.querySelector(link.href);
-
-        if (!section) {
-          return;
-        }
-
-        if (scrollPosition >= (section as HTMLElement).offsetTop) {
-          nextActiveHref = link.href;
-        }
-      });
-
-      setActiveHref(nextActiveHref);
+      setScrolled(window.scrollY > SCROLLED_PX);
+      setActiveSection(currentSection());
     };
 
-    // rAF-throttle: the scroll handler does layout-forcing offsetTop reads for
-    // each section, so coalesce it to at most once per frame.
+    // rAF-throttle: finding the current section reads each section's position,
+    // which forces layout, so coalesce it to at most once per frame.
     let ticking = false;
     let rafId = 0;
     const onScroll = () => {
@@ -147,71 +146,84 @@ const Navbar = () => {
     };
   }, [isHomePage]);
 
-  // On subpages the section anchors must route back to the homepage first;
-  // a bare "#evidence" would only mutate the hash on the current route.
-  const resolveHomeHref = (href: string) =>
-    href.startsWith("#") && !isHomePage ? `/${href}` : href;
+  // Going anywhere closes the menu: a link in the menu, a link in the page
+  // under it, or the browser's back button.
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname, location.hash]);
 
-  const renderHomeLinks = () => (
-    <>
-      {normalizedHomeLinks.map((link) => {
-        const isActive = activeHref === link.href;
-        return (
-          <a
-            key={link.href}
-            href={resolveHomeHref(link.href)}
-            aria-current={isActive ? "page" : undefined}
-            className={cn(
-              "group relative text-sm font-medium transition-colors px-0.5 py-1.5",
-              isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {link.label}
-            <Underline active={isActive} />
-          </a>
-        );
-      })}
-      {ROUTE_LINKS.map((link) => {
-        const active = location.pathname === link.to;
+  // A link in the menu disappears with the menu, and focus would fall to the
+  // top of the document. Give it to the button, where it was before the menu
+  // opened. Whatever then takes the reader somewhere (a section, a new page)
+  // moves focus on from there; a link to the page already open leaves it here.
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !menuOpen && document.activeElement === document.body) {
+      menuButton.current?.focus({ preventScroll: true });
+    }
+    wasOpen.current = menuOpen;
+  }, [menuOpen]);
 
-        if (link.cta) {
-          return (
-            <Link
-              key={link.to}
-              to={link.to}
-              className={cn(
-                "inline-flex items-center rounded-full border px-3 py-1.5 text-sm font-medium transition-colors",
-                active
-                  ? "border-foreground/40 text-foreground"
-                  : "border-border text-foreground hover:border-foreground/40 hover:bg-secondary/60",
-              )}
-            >
-              {link.label}
-            </Link>
-          );
-        }
+  // Escape closes it and hands focus back to the button that opened it.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      menuButton.current?.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
+  /**
+   * Whether a link is where the reader is now, and how to say so to a screen
+   * reader: a section of this page is a "location", another page is a "page".
+   */
+  const stateOf = (to: string) => {
+    const section = sectionOf(to);
+    const active = section ? isHomePage && activeSection === section : location.pathname === to;
+    const current = active ? (section ? ("location" as const) : ("page" as const)) : undefined;
+    return { active, current };
+  };
+
+  const renderSiteLinks = () =>
+    NAV_LINKS.map((link) => {
+      const { active, current } = stateOf(link.to);
+
+      if (link.cta) {
         return (
           <Link
             key={link.to}
             to={link.to}
+            aria-current={current}
             className={cn(
-              "group relative inline-flex items-center gap-1.5 text-sm font-medium transition-colors px-0.5 py-1.5",
+              "inline-flex items-center rounded-full border px-3 py-1.5 text-sm font-medium transition-colors",
               active
-                ? "text-foreground"
-                : link.emphasis
-                  ? "text-primary hover:text-primary/80"
-                  : "text-muted-foreground hover:text-foreground",
+                ? "border-foreground/40 text-foreground"
+                : "border-border text-foreground hover:border-foreground/40 hover:bg-secondary/60",
             )}
           >
-            {link.icon && <link.icon size={14} />}
             {link.label}
-            <Underline active={active} />
           </Link>
         );
-      })}
-    </>
-  );
+      }
+
+      return (
+        <Link
+          key={link.to}
+          to={link.to}
+          aria-current={current}
+          className={cn(
+            "group relative px-0.5 py-1.5 text-sm font-medium transition-colors",
+            active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          {link.label}
+          <Underline active={active} />
+        </Link>
+      );
+    });
 
   const renderToolLinks = () =>
     TOOL_NAV_LINKS.map((link) => (
@@ -238,7 +250,7 @@ const Navbar = () => {
   const renderAnalyticsNav = () => (
     <>
       <Link
-        to="/"
+        to={ROUTE_META.home.path}
         className="group relative text-sm font-medium text-muted-foreground hover:text-foreground transition-colors px-0.5 py-1.5"
       >
         Home
@@ -247,31 +259,24 @@ const Navbar = () => {
     </>
   );
 
-  /**
-   * The way back out of a subnav.
-   *
-   * On any /tools* or /music-analytics route this bar replaced the whole site
-   * nav with the subnav, so CV, Projects and Work all vanished —
-   * and the five tool pages contain no internal link of their own. Six of
-   * twenty routes could not reach the CV except through the wordmark, on a
-   * site whose own comment calls the CV the conversion target. The subnav
-   * stays; it just no longer traps anyone.
-   */
   const renderSubnavEscape = () => (
     <div className="flex items-center gap-5 border-l border-border pl-4">
-      <Link to="/projects" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-        Projects
-      </Link>
-      <Link to="/cv" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-        CV
-      </Link>
+      {SUBNAV_ESCAPE.map((link) => (
+        <Link
+          key={link.to}
+          to={link.to}
+          className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+          {link.label}
+        </Link>
+      ))}
     </div>
   );
 
-  /** The same escape, in the mobile sheet. @see renderSubnavEscape */
+  /** The same escape, in the mobile sheet. @see SUBNAV_ESCAPE */
   const renderMobileSubnavEscape = () => (
     <div className="mt-2 space-y-2 border-t border-border pt-3">
-      {[{ to: "/projects", label: "Projects" }, { to: "/cv", label: "CV" }].map((link) => (
+      {SUBNAV_ESCAPE.map((link) => (
         <Link
           key={link.to}
           to={link.to}
@@ -284,53 +289,97 @@ const Navbar = () => {
     </div>
   );
 
+  const renderProfileIcons = (size: number) =>
+    SITE_PROFILES.map((profile) => {
+      const Icon = PROFILE_ICON[profile.key];
+      return (
+        <a
+          key={profile.key}
+          href={profile.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-muted-foreground hover:text-foreground"
+          aria-label={profile.label}
+        >
+          <Icon size={size} />
+        </a>
+      );
+    });
+
   return (
+    // The two backgrounds give their opacity in brackets on purpose. Tailwind
+    // writes no rule for a step that is not on its scale, and 88 and 96 are
+    // not: written the short way, they left the bar and the phone menu with no
+    // background at all. src/app/tailwindOpacity.test.ts holds the line.
     <nav
+      aria-label="Main"
+      // Tabbing out of the bar closes the menu. Only a move to something
+      // else on the page counts: when the whole window loses focus there is
+      // nothing to move to, and the menu stays as it was.
+      onBlur={(event) => {
+        const next = event.relatedTarget;
+        if (menuOpen && next instanceof Node && !event.currentTarget.contains(next)) {
+          // Focus is on its way to `next`, so the effect that hands focus to
+          // the button must leave this close alone. The browser lets go of
+          // focus before this runs, and that effect, seeing nothing focused,
+          // would take focus back to the button and stop the move.
+          wasOpen.current = false;
+          setMenuOpen(false);
+        }
+      }}
       className={cn(
-        "fixed left-0 right-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-200 ease-out",
+        // Not on paper: a fixed bar is printed again at the top of every sheet, over the text.
+        "fixed left-0 right-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-200 ease-out print:hidden",
         scrolled
-          ? "border-b border-border bg-background/88 backdrop-blur-xl"
+          ? "border-b border-border bg-background/[0.88] backdrop-blur-xl"
           : "border-b border-transparent bg-transparent",
       )}
     >
       <div className="container mx-auto flex h-16 items-center justify-between">
-        <Link to="/" className="font-display text-lg font-bold tracking-tight text-foreground">
+        {/* The wordmark is the way home. On the home page itself the address
+            does not change, so nothing would move the reader: take them to the
+            top, which is what the old "Home" link did. */}
+        <Link
+          to={ROUTE_META.home.path}
+          onClick={(event) => {
+            // A click that opens the page somewhere else (a new tab, a new
+            // window, a download) leaves this one as it is.
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            setMenuOpen(false);
+            if (isHomePage) window.scrollTo({ top: 0, left: 0 });
+          }}
+          className="font-display text-lg font-bold tracking-tight text-foreground"
+        >
           ZS
         </Link>
 
-        {/* Desktop nav starts at lg, not md: with this many items plus the
-            social icons, 768–1023px was tight enough that the longest link
-            wrapped to two lines. That range gets the mobile menu instead. */}
+        {/* Desktop nav starts at lg, not md. When this row held eight links,
+            768–1023px was tight enough that the longest wrapped to two lines.
+            The tool pages still put seven links here, so that range keeps the
+            menu. */}
         <div className="hidden items-center gap-6 whitespace-nowrap lg:flex">
           {isToolsRoute
             ? renderToolLinks()
             : isAnalyticsRoute
               ? renderAnalyticsNav()
-              : renderHomeLinks()}
+              : renderSiteLinks()}
 
           {(isToolsRoute || isAnalyticsRoute) && renderSubnavEscape()}
 
           <div className="ml-2 flex items-center gap-3 border-l border-border pl-4">
-            {socialLinks.map((socialLink) => (
-              <a
-                key={socialLink.label}
-                href={socialLink.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-foreground"
-                aria-label={socialLink.label}
-              >
-                <socialLink.icon size={16} />
-              </a>
-            ))}
+            {renderProfileIcons(16)}
           </div>
         </div>
 
         <button
+          ref={menuButton}
           type="button"
           onClick={() => setMenuOpen((value) => !value)}
           className="rounded-xl border border-border/70 bg-background/70 p-2 text-foreground lg:hidden"
           aria-expanded={menuOpen}
+          // The menu is only in the page while it is open, so the button
+          // points at it only then.
+          aria-controls={menuOpen ? "site-menu" : undefined}
           aria-label="Toggle menu"
         >
           {menuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -338,12 +387,18 @@ const Navbar = () => {
       </div>
 
       {menuOpen && (
-        <div className="border-b border-border bg-background/96 px-6 pb-6 pt-2 backdrop-blur-xl lg:hidden">
+        <div
+          id="site-menu"
+          // No taller than the window under the bar (4rem), and it scrolls
+          // inside itself when its links do not fit. The window's height is
+          // measured as the browser shows it now (dvh) where that unit
+          // exists, and as the tallest it can be (vh) where it does not.
+          className="max-h-[calc(100vh-4rem)] overflow-y-auto overscroll-contain border-b border-border bg-background/[0.96] px-6 pb-6 pt-2 backdrop-blur-xl supports-[height:100dvh]:max-h-[calc(100dvh-4rem)] lg:hidden"
+        >
           <div className="space-y-2">
-            {isToolsRoute
-              ? (
-                  <>
-                    {TOOL_NAV_LINKS.map((link) => (
+            {isToolsRoute ? (
+              <>
+                {TOOL_NAV_LINKS.map((link) => (
                   <NavLink
                     key={link.to}
                     to={link.to}
@@ -358,82 +413,53 @@ const Navbar = () => {
                       )
                     }
                   >
-                        {link.label}
-                      </NavLink>
-                    ))}
-                    {renderMobileSubnavEscape()}
-                  </>
-                )
-              : isAnalyticsRoute
-                ? (
-                    <>
-                      <Link
-                        to="/"
-                        onClick={() => setMenuOpen(false)}
-                        className="block rounded-2xl px-4 py-3 text-sm font-medium text-muted-foreground hover:bg-secondary/70 hover:text-foreground"
-                      >
-                        Home
-                      </Link>
-                      <div className="block rounded-2xl px-4 py-3 text-sm font-medium bg-secondary text-foreground">
-                        Analytics
-                      </div>
-                      {renderMobileSubnavEscape()}
-                    </>
-                  )
-                : (
-                    <>
-                      {normalizedHomeLinks.map((link) => {
-                        const isActive = activeHref === link.href;
-                        return (
-                          <a
-                            key={link.href}
-                            href={resolveHomeHref(link.href)}
-                            onClick={() => setMenuOpen(false)}
-                            className={cn(
-                              "block rounded-2xl px-4 py-3 text-sm font-medium",
-                              isActive
-                                ? "bg-secondary text-foreground"
-                                : "text-muted-foreground hover:bg-secondary/70 hover:text-foreground",
-                            )}
-                          >
-                            {link.label}
-                          </a>
-                        );
-                      })}
-                      {ROUTE_LINKS.map((link) => (
-                        <Link
-                          key={link.to}
-                          to={link.to}
-                          onClick={() => setMenuOpen(false)}
-                          className={cn(
-                            "flex items-center gap-2 rounded-2xl px-4 py-3 text-sm font-medium hover:bg-secondary/70",
-                            link.cta && "border border-border text-foreground",
-                            link.emphasis
-                              ? "text-primary"
-                              : !link.cta && "text-muted-foreground hover:text-foreground",
-                          )}
-                        >
-                          {link.icon && <link.icon size={14} />}
-                          {link.label}
-                        </Link>
-                      ))}
-                    </>
-                  )}
+                    {link.label}
+                  </NavLink>
+                ))}
+                {renderMobileSubnavEscape()}
+              </>
+            ) : isAnalyticsRoute ? (
+              <>
+                <Link
+                  to={ROUTE_META.home.path}
+                  onClick={() => setMenuOpen(false)}
+                  className="block rounded-2xl px-4 py-3 text-sm font-medium text-muted-foreground hover:bg-secondary/70 hover:text-foreground"
+                >
+                  Home
+                </Link>
+                <div className="block rounded-2xl px-4 py-3 text-sm font-medium bg-secondary text-foreground">
+                  Analytics
+                </div>
+                {renderMobileSubnavEscape()}
+              </>
+            ) : (
+              NAV_LINKS.map((link) => {
+                const { active, current } = stateOf(link.to);
+                return (
+                  <Link
+                    key={link.to}
+                    to={link.to}
+                    aria-current={current}
+                    onClick={() => setMenuOpen(false)}
+                    className={cn(
+                      "block rounded-2xl px-4 py-3 text-sm font-medium",
+                      link.cta && "border border-border",
+                      active
+                        ? "bg-secondary text-foreground"
+                        : link.cta
+                          ? "text-foreground hover:bg-secondary/70"
+                          : "text-muted-foreground hover:bg-secondary/70 hover:text-foreground",
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })
+            )}
           </div>
 
           <div className="mt-4 flex items-center gap-4 border-t border-border pt-4">
-            {socialLinks.map((socialLink) => (
-              <a
-                key={socialLink.label}
-                href={socialLink.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-foreground"
-                aria-label={socialLink.label}
-              >
-                <socialLink.icon size={18} />
-              </a>
-            ))}
+            {renderProfileIcons(18)}
           </div>
         </div>
       )}
