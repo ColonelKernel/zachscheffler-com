@@ -3,6 +3,10 @@ import { m } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import type { ArtistMonthly } from "@/lib/musicDataService";
 import { buildArtistComparison } from "@/lib/catalogAnalytics";
+import {
+  GLOBAL_DAILY_LIMIT,
+  PER_CLIENT_HOURLY_LIMIT,
+} from "../../../supabase/functions/catalog-analyzer/guard";
 
 interface AnalysisResult {
   investmentSummary: string;
@@ -75,7 +79,14 @@ export default function CatalogAnalyzer({ artists, data }: Props) {
       } : undefined;
 
       const { data: fnData, error: fnError } = await supabase.functions.invoke("catalog-analyzer", {
-        body: { artistName, genre, catalogSize: Number(catalogSize), streamingData },
+        // A blank size goes as "unspecified"; anything else goes as typed, and
+        // the function says so if it is not a whole number in range.
+        body: {
+          artistName,
+          genre,
+          catalogSize: catalogSize.trim() === "" ? undefined : Number(catalogSize),
+          streamingData,
+        },
       });
 
       // Honest failure states: if the function errors or returns something
@@ -124,7 +135,9 @@ export default function CatalogAnalyzer({ artists, data }: Props) {
         <p className="text-xs text-muted-foreground/80 mt-2">
           Written on request by Claude, called from a Supabase edge function. If the model
           is unavailable you get the error, never canned text dressed up as analysis. Every
-          other tab runs entirely in the browser.
+          other tab runs entirely in the browser. Each call is paid for, so it is limited
+          to {PER_CLIENT_HOURLY_LIMIT} analyses an hour per visitor and {GLOBAL_DAILY_LIMIT} a
+          day across the site; past either, you get that message instead of a memo.
         </p>
       </div>
 

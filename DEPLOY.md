@@ -160,6 +160,57 @@ Without the secret both functions return **503** with an honest message rather
 than failing opaquely, and the analytics memo shows the error. No other route
 depends on either.
 
+### `catalog-analyzer` spend guard
+
+Every `catalog-analyzer` call is a paid model call, and the site's publishable
+key satisfies `verify_jwt`, so anyone can call it. Before it calls the model it
+checks, in order (`supabase/functions/catalog-analyzer/guard.ts`):
+
+| Check | Limit | Refusal |
+| --- | --- | --- |
+| Method | `POST` only | 405 |
+| Body size | 2,048 bytes (declared and actual) | 413 |
+| Fields | `artistName` 1–120 chars, no control characters; `genre` one of the page's nine; `catalogSize` whole number 1–100,000 or absent; `streamingData` an object (not an array) with streams 0–10¹³, growth −1,000 to 100,000, two labels of 1–40 chars | 400 |
+| Per visitor | `PER_CLIENT_HOURLY_LIMIT` = **3 per UTC clock hour** per hashed IP | 429 + `Retry-After` |
+| Site-wide | `GLOBAL_DAILY_LIMIT` = **50 per UTC day** | 429 + `Retry-After` |
+
+The counts live in Postgres (`public.ai_quota_usage`, migration
+`20261216120000_catalog_analyzer_rate_limit.sql`), so they hold across
+edge-function isolates. The function calls `public.consume_ai_quota` with the
+service-role key Supabase injects (`SUPABASE_SERVICE_ROLE_KEY`); it checks both
+limits and counts the call under one advisory lock. The visitor key is a
+SHA-256 of `RATE_LIMIT_SALT` + the IP (`cf-connecting-ip`, else the first
+`x-forwarded-for` entry); no raw IP is stored. RLS is on with no policies, and
+table and function privileges are revoked from `anon` and `authenticated`.
+
+The guard **fails closed**: if the salt is missing or the quota call errors or
+answers anything unexpected, the function returns **503** and makes no model
+call. The page shows the function's message as given, never canned text.
+
+The site-wide cap is the real spend bound. The per-visitor limit keys on the
+IP the platform reports, so a caller rotating addresses can get past it, but
+not past the daily cap. Worst case is about 50 calls a day at up to 4,096
+output tokens each.
+
+**Deploy steps** (from the repo root, with the CLI linked to
+`uqcjivqzilisngdwtdzl`):
+
+1. Apply the migration: `supabase db push` (or paste the migration file into
+   the dashboard SQL editor). Check that `public.ai_quota_usage` exists and
+   that the anon key cannot call `rpc/consume_ai_quota` (expect 401/404).
+2. Set the salt once, a long random string kept only as a secret:
+   `supabase secrets set RATE_LIMIT_SALT="$(openssl rand -hex 32)"`.
+   Changing it later just resets every visitor's hourly count.
+3. Set `ANTHROPIC_API_KEY` as above if it is not set.
+4. Deploy: `supabase functions deploy catalog-analyzer`.
+5. Smoke test from `/music-analytics` → AI Insights: one run returns a memo;
+   the fourth run in the same hour shows the per-visitor limit message.
+
+To change a limit, edit the constant in `guard.ts` and redeploy the function;
+the SQL takes the limits as arguments. To see today's usage, run
+`select * from public.ai_quota_usage order by window_start desc;` in the SQL
+editor.
+
 ## Post-cutover cleanup
 
 - [x] **Contact form / Supabase.** DONE 2026-08-03: repointed to the user's own
