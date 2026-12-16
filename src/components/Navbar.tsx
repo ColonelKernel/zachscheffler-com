@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Github, Linkedin, Menu, X, type LucideIcon } from "lucide-react";
+import { Menu, X, type LucideIcon } from "lucide-react";
+import { Github, Linkedin } from "@/components/brandIcons";
 import { Link, NavLink, useLocation } from "react-router-dom";
 
 import { ROUTE_META } from "@/app/routeMeta";
