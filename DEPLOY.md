@@ -69,15 +69,49 @@ still required, because `/music-analytics` builds its Supabase client from them
 missing. Without them the page's Acquisition and AI Insights tabs fail to mount
 and show an error in their place.
 
-**Free-tier pause:** Supabase pauses free projects after ~7 days without API
-activity, which takes the edge functions behind those two tabs down until
-someone restores the project in the dashboard.
-`.github/workflows/supabase-keepalive.yml` pings the REST endpoint every 3 days
-to prevent this. GitHub schedules the copy on the repository's default branch,
-which is now `portfolio/rebuild`. On 2026-11-27 the project's address did not
-resolve and the six most recent scheduled runs (10–25 November) had all failed,
-so the project needs restoring in the dashboard before the ping can keep it
-awake.
+**Free-tier pause:** Supabase pauses a free project that "does not receive
+sufficient user database activity over the past week", and suggests "a few
+user requests to the database each day" without publishing an exact threshold
+([Supabase: Project Pausing](https://supabase.com/docs/guides/platform/free-project-pausing)).
+A paused project takes the edge functions behind those two tabs down until
+someone restores it in the dashboard. Supabase emails the project owner about a
+week before pausing and again when it pauses.
+
+`.github/workflows/supabase-keepalive.yml` guards against this. GitHub runs the
+copy on the repository's default branch, which is now `portfolio/rebuild`.
+
+What went wrong in 2026: the job pinged once every 3 days with one request, and
+passed on any non-5xx answer. The 4 October run got HTTP 200, and by 7 October
+the hostname no longer resolved. Every scheduled run from then to 16 December
+failed, and the failures only showed in the Actions tab, so the project stayed
+paused for over two months. It was restored on 2026-12-16. No scheduled runs
+appear between 28 November and 16 December either; the workflow's record was
+updated on 15 December, which suggests it had been disabled, but that is not
+confirmed.
+
+The cause is inferred, not confirmed: about two requests a week is well under
+"a few each day". It is also possible that a select which row-level security
+filters down to `[]` counts for less than a read that returns rows. Supabase
+does not document either point.
+
+What the job does now (pinned by `build/deployConfig.test.ts`):
+
+- Runs twice a day, every day (`17 6,18 * * *`), three requests per run. There
+  is no day-of-month step, so month ends add no irregularity.
+- Each request is `GET /rest/v1/contact_messages?select=id&limit=1` with the
+  public publishable key: a SELECT that runs in Postgres as `anon`. Anything
+  but HTTP 200 with a JSON array fails the run.
+- A failed scheduled run opens an issue titled "Supabase keep-alive is
+  failing", or comments on the open one. The next passing scheduled run closes
+  it. This uses only the built-in `GITHUB_TOKEN` with `issues: write`. No
+  service-role key or repository secret is involved.
+
+If an issue opens and the log says the host does not resolve, restore the
+project in the dashboard (free projects can be restored for up to a year), then
+run the workflow by hand to confirm. If pauses recur even with the twice-daily
+ping, the next step is a read against a table that `anon` can actually read.
+That would need a migration in the live project, and the tables in
+`supabase/migrations/` other than `contact_messages` are not deployed there.
 
 Static-host config already lives in the repo:
 
