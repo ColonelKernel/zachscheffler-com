@@ -100,6 +100,43 @@ describe("deploy configuration", () => {
     }
   });
 
+  describe("keep-alive", () => {
+    // The project was paused on 2026-10-07 three days after a ping returned
+    // HTTP 200, and every run after that failed for two months with nobody
+    // told. These pin the three changes made in response.
+    const keepalive = SOURCES[".github/workflows/supabase-keepalive.yml"];
+    const crons = [...keepalive.matchAll(/cron:\s*"([^"]+)"/g)].map((match) => match[1]);
+
+    it("pings at least twice every day, with no day-of-month step", () => {
+      // Supabase asks for "a few user requests to the database each day".
+      // Every-3-days left about two requests a week.
+      expect(crons.length).toBeGreaterThan(0);
+      for (const cron of crons) {
+        const [, hour, dayOfMonth, month, dayOfWeek] = cron.split(/\s+/);
+        expect([dayOfMonth, month, dayOfWeek], cron).toEqual(["*", "*", "*"]);
+        expect(hour.split(",").length, `${cron} runs once a day`).toBeGreaterThanOrEqual(2);
+      }
+    });
+
+    it("fails on anything but HTTP 200, not only on 5xx", () => {
+      expect(keepalive).not.toMatch(/-ge 500/);
+      expect(keepalive).toContain('[ "$code" != "200" ]');
+    });
+
+    it("reports a failed scheduled run as a GitHub issue", () => {
+      expect(keepalive).toMatch(/needs: ping/);
+      expect(keepalive).toMatch(/issues: write/);
+      expect(keepalive).toContain("gh issue create");
+      expect(keepalive).toContain("gh issue close");
+    });
+
+    it("uses no secret beyond the built-in GITHUB_TOKEN", () => {
+      const secrets = [...keepalive.matchAll(/secrets\.([A-Za-z_]+)/g)].map((match) => match[1]);
+      expect(new Set(secrets)).toEqual(new Set(["GITHUB_TOKEN"]));
+      expect(keepalive).not.toMatch(/service_role|sb_secret_/i);
+    });
+  });
+
   it("still points Netlify at the portfolio branch, not the dossier", () => {
     // Shipping the dossier to zachscheffler.com is the other way this file
     // can be wrong, and it is a worse failure than a bad key.
