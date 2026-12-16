@@ -210,11 +210,16 @@ describe("TransitAtlasCaseStudy", () => {
     const bodyRows = within(table).getAllByRole("row").slice(1, -1);
     expect(bodyRows).toHaveLength(RECOVERY_ROWS.length);
 
+    // Inside each row, plain DOM reads: a role query works out every
+    // element's role across the whole page, and 24 rows of three took this
+    // test past its time limit on a busy machine. The roles themselves are
+    // checked in "builds the table so a screen reader and a keyboard can use it".
     bodyRows.forEach((row, index) => {
       const expected = RECOVERY_RANKED[index];
-      const cells = within(row).getAllByRole("cell").map((cell) => cell.textContent);
-      expect(within(row).getByRole("rowheader")).toHaveTextContent(expected.operator);
-      expect(within(row).getByRole("rowheader")).toHaveTextContent(expected.city);
+      const cells = Array.from(row.querySelectorAll("td"), (cell) => cell.textContent);
+      const header = row.querySelector("th[scope='row']");
+      expect(header).toHaveTextContent(expected.operator);
+      expect(header).toHaveTextContent(expected.city);
       // The share first, so a phone shows the result before any sideways scroll.
       expect(cells).toEqual([
         percent(recoveryShare(expected)),

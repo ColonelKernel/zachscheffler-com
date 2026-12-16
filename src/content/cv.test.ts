@@ -200,6 +200,12 @@ describe("EXPERIENCE", () => {
         (t) => t.role.includes(entry.org.split(" at ")[0].split(",")[0]) && t.years.startsWith(start),
       );
       expect(row, `no timeline row starting ${start} for ${entry.org}`).toBeDefined();
+      // The end year too: a merge that corrects one list and not the other
+      // (as nearly happened with NORC's dates in December 2026) shows up
+      // here, not on the page.
+      const end = years[years.length - 1];
+      const rowYears = row!.years.match(/\d{4}/g) ?? [];
+      expect(rowYears[rowYears.length - 1], `timeline row for ${entry.org} ends in another year`).toBe(end);
     }
   });
 });
@@ -241,6 +247,22 @@ describe("ENGAGEMENTS", () => {
     for (const item of flat) {
       const key = item.client.split(" (")[0].replace(" & ", " and ");
       expect(experienceText, `no EXPERIENCE trace for ${item.client}`).toContain(key);
+    }
+  });
+
+  it("dates every engagement inside its employer's tenure", () => {
+    // An engagement is work done while employed somewhere: through `via`, or
+    // for the employer itself. Its years cannot start before that employment
+    // or run past it.
+    const yearsOf = (text: string) => (text.match(/\d{4}/g) ?? []).map(Number);
+    for (const item of flat) {
+      const employer = item.via ?? item.client;
+      const tenures = EXPERIENCE.filter((entry) => entry.org === employer).map((entry) => yearsOf(entry.period));
+      expect(tenures.length, `${item.client}: no EXPERIENCE entry for ${employer}`).toBeGreaterThan(0);
+      for (const year of yearsOf(item.period)) {
+        const inside = tenures.some((t) => year >= Math.min(...t) && year <= Math.max(...t));
+        expect(inside, `${item.client} lists ${year}, outside ${employer}'s tenure`).toBe(true);
+      }
     }
   });
 

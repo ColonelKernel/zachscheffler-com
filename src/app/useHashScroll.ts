@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
 
 /**
@@ -32,8 +32,14 @@ import { useLocation, useNavigationType } from "react-router-dom";
  * its own tabindex, stays focusable.
  *
  * Back and Forward belong to the browser, which puts the reader back where
- * they were on the page. This does nothing then: no scroll, no focus, no
- * hold. react-router reports the first load the same way, and the first load
+ * they were on the page, and this sends no focus anywhere then. But the
+ * browser restores the place as soon as the address changes, and react-router
+ * may draw the page it changed to later than that (always, from version 7,
+ * which draws every move inside a React transition): the browser then puts the
+ * reader on a page that is not there yet, and the window stays near the top.
+ * So this also keeps the place it last saw for each history entry, and on Back
+ * or Forward, once the page has been drawn, puts the reader back there and
+ * holds them there while the page settles, as for a section. react-router reports the first load the same way, and the first load
  * still goes to the section. Chrome needs one thing more. Coming back within
  * the site to an address with a "#", it can scroll to the element the "#"
  * names instead of to where the reader was, which puts the reader back on the
@@ -197,6 +203,45 @@ function restorePlaceOnBackAndForward(): () => void {
   return () => navigation.removeEventListener("navigate", onNavigate);
 }
 
+/** Where the window last stood, for each history entry this tab has visited. */
+const places = new Map<string, number>();
+
+/**
+ * Puts the window back at `y` once the page is tall enough to reach it, and
+ * keeps it there while the page settles, unless the reader moves first.
+ */
+function returnTo(y: number): () => void {
+  const started = performance.now();
+  let placedAt = 0;
+  let frame = 0;
+  let stopped = false;
+
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    cancelAnimationFrame(frame);
+    for (const name of INPUT_EVENTS) window.removeEventListener(name, stop);
+  };
+  for (const name of INPUT_EVENTS) window.addEventListener(name, stop, { passive: true });
+
+  const tick = () => {
+    if (stopped) return;
+    const now = performance.now();
+    const reachable = document.documentElement.scrollHeight - window.innerHeight >= y - STILL_PX;
+    if (reachable) {
+      if (Math.abs(window.scrollY - y) > STILL_PX) window.scrollTo({ top: y, behavior: "instant" });
+      if (!placedAt) placedAt = now;
+      if (now - placedAt > SETTLE_MS) return stop();
+    } else if (now - started > GIVE_UP_MS) {
+      return stop();
+    }
+    frame = requestAnimationFrame(tick);
+  };
+  tick();
+
+  return stop;
+}
+
 /** What was decided for one location, so that a second run for it decides the same. */
 type Visit = {
   at: string;
@@ -212,13 +257,30 @@ export function useHashScroll() {
 
   useEffect(() => restorePlaceOnBackAndForward(), []);
 
+  // The entry the window's scroll position belongs to. It changes before the
+  // browser paints the new page, so a scroll the new page causes (a shorter
+  // page cutting the window short) is never saved for the entry just left.
+  const entry = useRef(key);
+  useLayoutEffect(() => {
+    entry.current = key;
+  }, [key]);
+  useEffect(() => {
+    const save = () => places.set(entry.current, window.scrollY);
+    window.addEventListener("scroll", save, { passive: true });
+    return () => window.removeEventListener("scroll", save);
+  }, []);
+
   useEffect(() => {
     // A re-run for the very same location (React's development double-run)
     // repeats the earlier decisions. Otherwise it is the same page only when
     // the path did not change, and the move is Back or Forward when
     // react-router says "POP" and this is not the first run: it says "POP"
     // for the first load too.
-    const at = `${key} ${pathname}${hash}`;
+    // The kind of move is part of it: with the page drawn in a transition, a
+    // reader who goes Back before the next page is drawn returns to the very
+    // entry they left, and that return must count as Back, not as a re-run of
+    // the link that first brought them there.
+    const at = `${navigationType} ${key} ${pathname}${hash}`;
     const last = previous.current;
     const visit: Visit =
       last?.at === at
@@ -231,8 +293,12 @@ export function useHashScroll() {
           };
     previous.current = visit;
 
-    // The browser puts the reader back where they were.
-    if (visit.backOrForward) return;
+    // The browser puts the reader back where they were, and this makes sure
+    // of it once the page is drawn.
+    if (visit.backOrForward) {
+      const y = places.get(key);
+      return y === undefined ? undefined : returnTo(y);
+    }
     if (!hash) return;
     const id = sectionId(hash);
     if (!id) return;

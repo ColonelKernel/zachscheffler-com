@@ -9,6 +9,7 @@ import ArtistPicker from "@/components/MusicAnalytics/ArtistPicker";
 import TabErrorBoundary from "@/components/MusicAnalytics/TabErrorBoundary";
 import DashboardSkeleton from "@/components/MusicAnalytics/DashboardSkeleton";
 import HowThisWorks from "@/components/MusicAnalytics/HowThisWorks";
+import { useAfterFirstPaint } from "@/app/useAfterFirstPaint";
 // Every tab — including the initial Overview — is code-split: recharts alone
 // is ~100 KB gzip, and the page has its own loading state while the CSV data
 // fetches, which masks the chunk fetch. Nothing chart-heavy belongs in the
@@ -46,7 +47,12 @@ export default function MusicAnalyticsPage() {
   const [compareArtists, setCompareArtists] = useState<string[]>([]);
   const [portfolio, setPortfolio] = useState<string[]>([]);
 
+  // The CSV (~265 KB) and the charting chunk (~100 KB gzip) wait until the
+  // hero has painted, so they do not compete with the route's LCP element.
+  const painted = useAfterFirstPaint();
+
   useEffect(() => {
+    if (!painted) return;
     let cancelled = false;
     fetchAndParseChartData()
       .then((result) => {
@@ -61,7 +67,7 @@ export default function MusicAnalyticsPage() {
         setLoading(false);
       });
     return () => { cancelled = true; };
-  }, []);
+  }, [painted]);
 
   const toggleCompareArtist = useCallback((artist: string) => {
     setCompareArtists((prev) =>
@@ -178,7 +184,8 @@ export default function MusicAnalyticsPage() {
                   bytes of markup, and a fallback that has to be fetched is a
                   fallback that arrives after the thing it was covering for. */}
               <Suspense fallback={<DashboardSkeleton />}>
-              {tab === "overview" && (
+              {!painted && <DashboardSkeleton />}
+              {painted && tab === "overview" && (
                 <StreamingDashboard
                   data={data}
                   artists={artists}

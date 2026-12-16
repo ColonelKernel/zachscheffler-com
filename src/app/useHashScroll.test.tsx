@@ -297,6 +297,94 @@ describe("useHashScroll", () => {
     }
   });
 
+  describe("putting the reader back where they last stood", () => {
+    /** A window that scrolls where it is told, over a page of the given height. */
+    function scrollable(height: number) {
+      const page = { scrollY: 0, height };
+      Object.defineProperty(window, "scrollY", { configurable: true, get: () => page.scrollY });
+      vi.spyOn(document.documentElement, "scrollHeight", "get").mockImplementation(() => page.height);
+      const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(((options: ScrollToOptions) => {
+        page.scrollY = options.top ?? page.scrollY;
+      }) as typeof window.scrollTo);
+      const readTo = (y: number) => {
+        page.scrollY = y;
+        window.dispatchEvent(new Event("scroll"));
+      };
+      return { page, scrollTo, readTo };
+    }
+
+    it("returns to the place last seen for that entry on Back", () => {
+      const { page, scrollTo, readTo } = scrollable(5_000);
+      open("/cv");
+      readTo(2_400);
+      act(() => navigate("/#evidence"));
+      act(() => vi.advanceTimersByTime(5_000));
+      readTo(300);
+
+      // The browser's own restore, onto a page not yet drawn, left it short.
+      act(() => navigate(-1));
+      page.scrollY = 120;
+      frame();
+      expect(scrollTo).toHaveBeenLastCalledWith({ top: 2_400, behavior: "instant" });
+      expect(page.scrollY).toBe(2_400);
+    });
+
+    it("waits until the page is tall enough to reach that place", () => {
+      const { page, scrollTo, readTo } = scrollable(5_000);
+      open("/cv");
+      readTo(2_400);
+      act(() => navigate("/"));
+      readTo(0);
+
+      page.height = 1_000;
+      act(() => navigate(-1));
+      frame();
+      expect(scrollTo).not.toHaveBeenCalled();
+
+      page.height = 5_000;
+      frame();
+      expect(page.scrollY).toBe(2_400);
+    });
+
+    it("lets go the moment the reader moves", () => {
+      const { page, scrollTo, readTo } = scrollable(5_000);
+      open("/cv");
+      readTo(2_400);
+      act(() => navigate("/"));
+      act(() => navigate(-1));
+      frame();
+
+      // Holding: the page settling moves the window, and it goes back.
+      page.scrollY = 2_200;
+      frame();
+      expect(page.scrollY).toBe(2_400);
+      scrollTo.mockClear();
+
+      window.dispatchEvent(new Event("wheel"));
+      page.scrollY = 1_900;
+      frame();
+      expect(scrollTo).not.toHaveBeenCalled();
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("counts a Back taken before the next page was drawn as Back, not as the link again", () => {
+      // From version 7, react-router draws a move inside a transition. A
+      // reader who goes Back before the next page is drawn comes back to the
+      // very entry they left, and nothing is drawn in between.
+      open("/");
+      act(() => navigate("/#evidence"));
+      act(() => vi.advanceTimersByTime(5_000));
+      scrollIntoView.mockClear();
+
+      act(() => {
+        navigate("/cv");
+        navigate(-1);
+      });
+      frame();
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    });
+  });
+
   it("marks the element it moved focus to, and lets it take focus, until focus moves on", () => {
     open("/#evidence");
     const section = document.getElementById("evidence");
