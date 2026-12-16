@@ -160,6 +160,18 @@ Without the secret both functions return **503** with an honest message rather
 than failing opaquely, and the analytics memo shows the error. No other route
 depends on either.
 
+**State after the 2026-12-16 restore.** The project was paused from about
+2026-10-07 to 2026-12-16 (DNS stopped resolving; the keep-alive had passed every
+run through 2026-10-04 and failed every run after). Restoring it brought back
+all three functions but none of their secrets, and the deployed
+`catalog-analyzer` was still the pre-August build that asks for
+`LOVABLE_API_KEY`. So after adding the secrets, `catalog-analyzer` has to be
+redeployed from this repo; `lastfm-artist` does not. A function that answers
+"… is not configured" with HTTP 500, rather than the 503 above, is the old build.
+
+The AI function has no rate limit: anyone on `/music-analytics` can trigger a
+paid call. Keep a monthly spend limit on the Anthropic key.
+
 ## Post-cutover cleanup
 
 - [x] **Contact form / Supabase.** DONE 2026-08-03: repointed to the user's own
