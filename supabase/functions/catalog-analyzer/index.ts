@@ -1,5 +1,13 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import Anthropic from "npm:@anthropic-ai/sdk@0.116.0";
+import {
+  LIMITER_UNAVAILABLE,
+  clientIp,
+  consumeQuota,
+  hashClient,
+  readCappedBody,
+  validateRequest,
+} from "./guard.ts";
 
 /**
  * Analyst-memo endpoint for /music-analytics.
@@ -9,6 +17,11 @@ import Anthropic from "npm:@anthropic-ai/sdk@0.116.0";
  * schema (`output_config.format`) rather than by asking for "ONLY valid JSON"
  * and regex-matching the reply, so the client's `isAnalysisResult` guard can
  * never be handed a half-parsed memo.
+ *
+ * Every call costs money and the publishable key satisfies `verify_jwt`, so
+ * the request passes ./guard.ts first: a body cap, strict validation, and a
+ * Postgres-backed per-visitor hourly limit plus a site-wide daily cap. The
+ * limiter fails closed — if it cannot be checked, no model call is made.
  */
 
 const corsHeaders = {
@@ -17,20 +30,11 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-const json = (body: unknown, status = 200) =>
+const json = (body: unknown, status = 200, extraHeaders: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ...corsHeaders, "Content-Type": "application/json", ...extraHeaders },
   });
-
-/**
- * The endpoint is public, so every field below reaches the prompt as
- * untrusted text. Capping length is the cheap half of the defence; the
- * expensive half is free — a schema-constrained response can't be talked
- * into a different shape, whatever the input says.
- */
-const clamp = (value: unknown, max: number): string =>
-  typeof value === "string" ? value.trim().slice(0, max) : "";
 
 const MEMO_SCHEMA = {
   type: "object",
@@ -81,16 +85,27 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
-  try {
-    const body = await req.json().catch(() => ({}));
-    const artistName = clamp(body.artistName, 120);
-    if (!artistName) return json({ error: "artistName is required" }, 400);
+  if (req.method !== "POST") {
+    return json({ error: "Use POST." }, 405, { Allow: "POST, OPTIONS" });
+  }
 
-    const genre = clamp(body.genre, 60) || "unspecified";
-    const catalogSize = Number(body.catalogSize);
-    const catalogLine = Number.isFinite(catalogSize) && catalogSize > 0
-      ? `approximately ${Math.min(Math.round(catalogSize), 100_000)} tracks`
-      : "unspecified";
+  try {
+    // The endpoint is public, so every field reaches the prompt as untrusted
+    // text. Validation rejects anything the page would never send; the
+    // schema-constrained response can't be talked into a different shape,
+    // whatever the input says. Both happen before any quota is spent.
+    const read = await readCappedBody(req);
+    if (!read.ok) return json({ error: read.error }, read.status);
+
+    let raw: unknown;
+    try {
+      raw = JSON.parse(read.text);
+    } catch {
+      return json({ error: "The request body must be valid JSON." }, 400);
+    }
+    const checked = validateRequest(raw);
+    if (!checked.ok) return json({ error: checked.error }, 400);
+    const { artistName, genre, catalogSize, streamingData: s } = checked.value;
 
     const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
     if (!apiKey) {
@@ -98,7 +113,29 @@ serve(async (req) => {
       return json({ error: "AI analysis is not configured on this deployment." }, 503);
     }
 
-    const s = body.streamingData;
+    // Spend guard. The salt keeps the stored key from being reversed to an
+    // IP by anyone holding the table; without it, refuse rather than store
+    // something weaker.
+    const salt = Deno.env.get("RATE_LIMIT_SALT");
+    if (!salt) {
+      console.error("RATE_LIMIT_SALT is not configured");
+      return json({ error: LIMITER_UNAVAILABLE }, 503);
+    }
+    const quota = await consumeQuota({
+      supabaseUrl: Deno.env.get("SUPABASE_URL"),
+      serviceRoleKey: Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
+      clientHash: await hashClient(clientIp(req.headers), salt),
+    });
+    if (!quota.ok) {
+      if (quota.status === 503) console.error("catalog-analyzer quota check failed; refusing");
+      return json(
+        { error: quota.error },
+        quota.status,
+        quota.retryAfterSeconds ? { "Retry-After": String(quota.retryAfterSeconds) } : {},
+      );
+    }
+
+    const catalogLine = catalogSize ? `approximately ${catalogSize} tracks` : "unspecified";
     const contextBlock = s
       ? `\nStreaming context (computed in the browser from the demonstration dataset):` +
         `\n- Total streams: ${s.totalStreams}` +
