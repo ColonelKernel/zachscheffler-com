@@ -429,7 +429,10 @@ const Metronome = ({
       return;
     }
 
+    // start and stop drive the audio scheduler, a system outside React; the
+    // state they set reports what that scheduler is now doing.
     if (controlledPlaying) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       start();
     } else {
       stop();

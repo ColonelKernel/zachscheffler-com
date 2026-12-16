@@ -7,9 +7,13 @@ export function useDebouncedTempo(
 ) {
   const [tempo, setTempo] = useState(sharedTempo);
 
-  useEffect(() => {
+  // A new shared tempo replaces the local one while rendering, so the old
+  // value is never shown.
+  const [lastShared, setLastShared] = useState(sharedTempo);
+  if (lastShared !== sharedTempo) {
+    setLastShared(sharedTempo);
     setTempo(sharedTempo);
-  }, [sharedTempo]);
+  }
 
   useEffect(() => {
     if (tempo === sharedTempo) {

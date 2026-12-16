@@ -110,12 +110,12 @@ const Navbar = () => {
   const isAnalyticsRoute = location.pathname === ROUTE_META.musicAnalytics.path;
   const isHomePage = location.pathname === ROUTE_META.home.path;
 
+  // Off the home page the bar is always in its scrolled style and no section
+  // is current (stateOf checks isHomePage), so only the home page listens.
+  const showScrolled = scrolled || !isHomePage;
+
   useEffect(() => {
-    if (!isHomePage) {
-      setScrolled(true);
-      setActiveSection(null);
-      return;
-    }
+    if (!isHomePage) return;
 
     const updateNavigationState = () => {
       setScrolled(window.scrollY > SCROLLED_PX);
@@ -147,10 +147,14 @@ const Navbar = () => {
   }, [isHomePage]);
 
   // Going anywhere closes the menu: a link in the menu, a link in the page
-  // under it, or the browser's back button.
-  useEffect(() => {
+  // under it, or the browser's back button. Closed while rendering, so the
+  // new page never draws with the menu still open over it.
+  const address = location.pathname + location.hash;
+  const [menuAddress, setMenuAddress] = useState(address);
+  if (menuAddress !== address) {
+    setMenuAddress(address);
     setMenuOpen(false);
-  }, [location.pathname, location.hash]);
+  }
 
   // A link in the menu disappears with the menu, and focus would fall to the
   // top of the document. Give it to the button, where it was before the menu
@@ -330,7 +334,7 @@ const Navbar = () => {
       className={cn(
         // Not on paper: a fixed bar is printed again at the top of every sheet, over the text.
         "fixed left-0 right-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-200 ease-out print:hidden",
-        scrolled
+        showScrolled
           ? "border-b border-border bg-background/[0.88] backdrop-blur-xl"
           : "border-b border-transparent bg-transparent",
       )}
