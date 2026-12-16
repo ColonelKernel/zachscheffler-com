@@ -19,12 +19,16 @@
 export const POSITIONING = {
   name: "Zach Scheffler",
   /** First tier of the headline: the role being pursued. */
-  role: "Transportation policy analyst",
+  role: "Policy Analyst: Transportation & Data",
   /** Second tier: the subjects inside it. */
-  focus: "Transit fares, access, and performance",
-  /** The one sentence that says how the work is done and who it is for. */
+  focus: "Bay Area transit service, fares and rider access",
+  /**
+   * What the work answers, and how it is done. Two sentences, matching the
+   * opening of the LinkedIn About (Dec 2026), so a recruiter meets the same
+   * pitch in both places.
+   */
   supporting:
-    "I use public data, program evaluation, and maps to help agencies understand who benefits, what a policy costs, and what to measure next.",
+    "Transit agencies need to know whether a service or fare change reached the riders it was meant for. I answer that kind of question with field data, GTFS feeds and program evaluation.",
   location: "San Francisco Bay Area",
   availability: "Open to new roles",
   /**
@@ -33,7 +37,7 @@ export const POSITIONING = {
    * clients.
    */
   clients:
-    "Past work for the World Bank, and for USAID and CMS through NORC and Rios Partners. M.P.P., UCLA.",
+    "Past work for the World Bank, and for USAID and CMS through NORC and Rios Partners. UCLA ITS research; M.P.P., UCLA.",
 } as const;
 
 /** The headline as one line, for surfaces that cannot set it in two tiers. */

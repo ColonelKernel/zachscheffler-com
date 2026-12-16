@@ -9,8 +9,9 @@ import { ROUTE_META } from "@/app/routeMeta";
  *
  * It says the one thing no other part of the page says: how a policy degree
  * and fieldwork turned into someone who also writes the software, and the
- * habit that carried over. The roles, dates and education are on the CV, one
- * link away, and are not repeated here.
+ * habit that carried over, plus the transportation research and the transit
+ * work under way now, as the LinkedIn About (Dec 2026) tells it. The roles,
+ * dates and education are on the CV, one link away, and are not repeated here.
  *
  * The last sentence is the only mention of music on the home page, and it
  * holds the only links from this page to the music page, the instruments and
@@ -39,10 +40,14 @@ const About = () => {
           <p className="leading-relaxed text-muted-foreground">
             I came to data work through public policy: an M.P.P. at UCLA in transportation and
             urban development, field research for the World Bank in Peru, and computational social
-            science at NORC, where I wrote the scrapers for a USAID country strategy. I learned to
-            build software because the analysis kept needing it. The habit I carry into transit
+            science at NORC, where I wrote the scrapers for a USAID country strategy. At the UCLA
+            Institute of Transportation Studies I collected time-use data from Uber, Lyft and taxi
+            drivers and studied how ride-hail uses the curb on Melrose Avenue. I learned to build
+            software because the analysis kept needing it. The habit I carry into transit
             work is deciding what a number means before trusting it, and saying so when it turns
-            out not to mean that. On the transit atlas, that cost me the result I wanted. I also
+            out not to mean that. On the transit atlas, that cost me the result I wanted. Now I am
+            building a Bay Area GTFS database from 511 open data and testing whether a small delay
+            makes late-shift BART and AC Transit trips home infeasible. I also
             make music and write software for it: the music is{" "}
             <Link to={ROUTE_META.work.path} className={linkClass}>
               on its own page

@@ -113,8 +113,8 @@ describe("CV_PROFILE", () => {
   });
 
   it("states the transit ask, in the headline's own subjects", () => {
-    // The headline is "Transportation policy analyst | Transit fares, access,
-    // and performance". The ask has to name the same work, or the page
+    // The headline is "Policy Analyst: Transportation & Data | Bay Area transit
+    // service, fares and rider access". The ask has to name the same work, or the page
     // introduces one person and asks for a job for another.
     expect(CV_PROFILE.target).toMatch(/transportation policy and data roles/);
     expect(CV_PROFILE.target).toMatch(/transit fares, rider access, and performance/);

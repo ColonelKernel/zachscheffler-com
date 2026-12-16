@@ -34,7 +34,7 @@ test("projects page renders every card with working links", async ({ page, baseU
 
   await page.goto("/projects");
 
-  await expect(page.getByRole("heading", { name: "Software I Build" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Projects", exact: true, level: 1 })).toBeVisible();
 
   for (const project of PROJECTS) {
     await expect(page.getByRole("heading", { name: project.title, exact: true })).toBeVisible();

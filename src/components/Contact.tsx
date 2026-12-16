@@ -28,7 +28,8 @@ const Contact = () => {
           <p className="eyebrow mb-3">Contact</p>
           <h2 className="type-h1 mb-4">Get in touch</h2>
           <p className="text-muted-foreground">
-            Email is the quickest way to reach me about a role or a project.
+            If you&rsquo;re hiring for transit policy, planning or data work in the Bay Area, email
+            me. It&rsquo;s the quickest way to reach me.
           </p>
         </div>
 
