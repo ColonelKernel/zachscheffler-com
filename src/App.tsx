@@ -37,7 +37,7 @@ const ROUTE_KEYS = Object.keys(ROUTE_META) as RouteKey[];
 
 const App = () => (
   <GlobalMusicProvider>
-    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <BrowserRouter>
       <Routes>
         <Route element={<Layout />}>
           {/* The Groove Atlas is retired. Both its own path and the older
