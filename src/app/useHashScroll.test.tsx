@@ -353,6 +353,11 @@ describe("useHashScroll", () => {
       act(() => navigate("/"));
       act(() => navigate(-1));
       frame();
+
+      // Holding: the page settling moves the window, and it goes back.
+      page.scrollY = 2_200;
+      frame();
+      expect(page.scrollY).toBe(2_400);
       scrollTo.mockClear();
 
       window.dispatchEvent(new Event("wheel"));
