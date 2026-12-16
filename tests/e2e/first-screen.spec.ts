@@ -50,7 +50,7 @@ for (const screen of SCREENS) {
       await page.goto("/");
 
       const headline = page.locator("h1");
-      await expect(headline).toContainText("Transportation policy analyst");
+      await expect(headline).toContainText("Policy Analyst: Transportation & Data");
       await expect(headline).toBeInViewport({ ratio: 1 });
 
       await expect(proofLink(page)).toBeInViewport({ ratio: 1 });
@@ -70,7 +70,7 @@ for (const screen of SHORT_WINDOWS) {
       await page.goto("/");
 
       const headline = page.locator("h1");
-      await expect(headline).toContainText("Transportation policy analyst");
+      await expect(headline).toContainText("Policy Analyst: Transportation & Data");
       await expect(headline).toBeInViewport({ ratio: 1 });
 
       // The link does not fit here: the headline, the sentence under it and

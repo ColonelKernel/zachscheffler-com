@@ -56,12 +56,12 @@ export const CARD = {
   height: 630,
   name: "Zach Scheffler",
   // The headline in its two tiers: the role, then the subjects inside it.
-  title: "Transportation policy analyst",
-  focus: "Transit fares, access, and performance",
+  title: "Policy Analyst: Transportation & Data",
+  focus: "Bay Area transit service, fares and rider access",
   location: "San Francisco Bay Area",
   availability: "Open to new roles",
   credentials:
-    "Past work for the World Bank, and for USAID and CMS through NORC and Rios Partners. M.P.P., UCLA.",
+    "Past work for the World Bank, and for USAID and CMS through NORC and Rios Partners. UCLA ITS research; M.P.P., UCLA.",
 };
 
 // Straight from src/index.css :root — kept in sync by ogCard.test.ts.

@@ -713,7 +713,7 @@ describe("professional surfaces", () => {
 
   it("reads the descriptions in index.html, not just the text between its tags", () => {
     const copy = headCopy(read("index.html"));
-    expect(copy).toContain("I use public data, program evaluation, and maps");
+    expect(copy).toContain("I answer that kind of question with field data, GTFS feeds and program evaluation");
     const planted = headCopy('<meta name="description" content="This analysis was commissioned by BART.">');
     expect(findClaims(planted).map((hit) => hit.rule)).toEqual(["agency-commissioning"]);
     // A link preview speaks of me in the third person.

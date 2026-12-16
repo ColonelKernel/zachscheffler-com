@@ -26,8 +26,8 @@ test("the homepage states the role, the focus and the right location", async ({ 
   // there is exactly one such heading.
   await expect(page.locator("h1")).toHaveCount(1);
   const h1 = page.locator("h1").first();
-  await expect(h1).toContainText("Transportation policy analyst");
-  await expect(h1).toContainText("Transit fares, access, and performance");
+  await expect(h1).toContainText("Policy Analyst: Transportation & Data");
+  await expect(h1).toContainText("Bay Area transit service, fares and rider access");
 
   // He lives in the Bay Area. Saying Valencia reads as sponsorship and a
   // nine-hour gap to anyone screening on location.

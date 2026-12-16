@@ -47,9 +47,9 @@ function cardFields(): Record<string, string> {
 
 describe("the settled wording", () => {
   it("is the headline and the sentence under it, word for word", () => {
-    expect(HEADLINE).toBe("Transportation policy analyst | Transit fares, access, and performance");
+    expect(HEADLINE).toBe("Policy Analyst: Transportation & Data | Bay Area transit service, fares and rider access");
     expect(POSITIONING.supporting).toBe(
-      "I use public data, program evaluation, and maps to help agencies understand who benefits, what a policy costs, and what to measure next.",
+      "Transit agencies need to know whether a service or fare change reached the riders it was meant for. I answer that kind of question with field data, GTFS feeds and program evaluation.",
     );
     expect(POSITIONING.location).toBe("San Francisco Bay Area");
   });

@@ -75,7 +75,7 @@ export const CV_PROFILE = {
   headline: HEADLINE,
   location: POSITIONING.location,
   summary:
-    "More than five years of applied data work for governments, multilaterals and foundations. At the World Bank I coordinated 14 field teams across metropolitan Lima and the rural Sierra Central and built the project database that reported on them in real time. At NORC I assembled over six million exam records from Tanzania's National Examinations Council to inform USAID's Country Development Cooperation Strategy, and ran NLP over social-media corpora for the Robert Wood Johnson Foundation. At Rios Partners I grew the data strategy work from an informal group into a standing practice and led it, establishing a new enterprise data inventory for the Centers for Medicare and Medicaid Services. My UCLA M.P.P. is in Transportation & Urban Development. The World Transit Atlas is the clearest public sample of how I work: 201 rail systems and 23,129 stations in one dataset, and a ridership audit that dismantled my own significant result rather than publishing it. I build the software as well as the analysis \u2014 pipelines, models and the interfaces over them \u2014 and I did not come up through a computer-science program.",
+    "More than five years of applied data work for governments, multilaterals and foundations. At the World Bank I coordinated 14 field teams across metropolitan Lima and the rural Sierra Central and built the project database that reported on them in real time. At NORC I assembled over six million exam records from Tanzania's National Examinations Council to inform USAID's Country Development Cooperation Strategy, and ran NLP over social-media corpora for the Robert Wood Johnson Foundation. At Rios Partners I grew the data strategy work from an informal group into a standing practice and led it, establishing a new enterprise data inventory for the Centers for Medicare and Medicaid Services. My UCLA M.P.P. is in Transportation & Urban Development, and at the UCLA Institute of Transportation Studies I collected time-use data from Uber, Lyft and taxi drivers and studied how ride-hail uses the curb on Melrose Avenue. The World Transit Atlas is the clearest public sample of how I work: 201 rail systems and 23,129 stations in one dataset, and a ridership audit that dismantled my own significant result rather than publishing it. I build the software as well as the analysis \u2014 pipelines, models and the interfaces over them \u2014 and I did not come up through a computer-science program.",
   /**
    * What I'm looking for. /cv never stated this \u2014 it listed history and left
    * the reader to infer the ask. Rendered on the page and drawn into the PDF.
@@ -194,7 +194,9 @@ export const EXPERIENCE: ExperienceEntry[] = [
     org: "World Bank",
     role: "Policy Analyst",
     location: "Lima, Peru",
-    period: "Jun 2018 – Sep 2019",
+    // Jul 2019: the end date Zach chose on 16 Dec 2026 for applications and
+    // résumés, which supersedes the Sep 2019 taken from earlier résumés.
+    period: "Jun 2018 – Jul 2019",
     summary:
       "Fieldwork and analysis on subjective wellbeing with Senior Economist Jed Friedman, in the development economics group.",
     highlights: [
@@ -375,7 +377,24 @@ export const EDUCATION: EducationEntry[] = [
 
 /** Skills, grouped. Self-reported on the résumé and evidenced by public work. */
 export const SKILLS: SkillGroup[] = [
-  // Data leads because the headline does. Every item is evidenced: forecasting
+  // Transit data leads because the headline does. These are the transit skills
+  // on his Bay Area transit résumé and his LinkedIn profile (Dec 2026): GTFS,
+  // GTFS-Realtime and 511 open data in the Bay Area GTFS database work, field
+  // data collection and program evaluation at the World Bank and UCLA ITS.
+  // R, SQL and Python stay under Programming rather than appear twice.
+  {
+    label: "Transit data",
+    items: [
+      "GTFS",
+      "GTFS-Realtime",
+      "511 SF Bay open data",
+      "GIS",
+      "Stata",
+      "Program evaluation",
+      "Field data collection",
+    ],
+  },
+  // Every item is evidenced: forecasting
   // in src/lib/linearRegression.ts,
   // the metric layer in src/lib/catalogAnalytics.ts, and ONNX inference in
   // AutoHarm. Deliberately absent: "deep learning", "embeddings", "PyTorch" \u2014

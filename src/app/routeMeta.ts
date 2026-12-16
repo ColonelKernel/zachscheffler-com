@@ -69,7 +69,7 @@ export const ROUTE_META = {
     path: "/projects",
     title: "Projects | Zach Scheffler",
     description:
-      "Selected work in data science and creative systems: civic data, cross-DAW analysis, musical instruments, and agent-assisted audio. Public source and curated private demonstrations.",
+      "Transit data work first, then the music software I build: the World Transit Atlas, cross-DAW analysis, musical instruments, and agent-assisted audio. Public source and curated private demonstrations.",
   },
   // Key order here is load-bearing: build/stampRouteHeadsPlugin.ts zips it
   // against the lazy-import order in src/App.tsx, so this entry and the PAGES
