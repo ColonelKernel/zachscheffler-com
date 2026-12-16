@@ -184,9 +184,13 @@ paid call. Keep a monthly spend limit on the Anthropic key.
       site no longer writes to `contact_messages`.
 - [x] **Untrack `.env`** — done (`5eb23d4`); `.gitignore` covers it and Netlify
       carries the two `VITE_…` vars.
-- [ ] **Rotate the Supabase anon key.** This was waiting on the contact form
-      being verified. The form is gone, so it now waits only on the project
-      being restored.
+- [x] **Rotate the Supabase anon key.** Closed 2026-12-16 as not needed. The
+      key that sat in the committed `.env` (history before `5eb23d4`) belongs
+      to the retired Lovable project `xvdskahnddnlvsfypcci`, not to
+      `uqcjivqzilisngdwtdzl`, and an anon key is public by design. The live
+      site uses `uqcjivqzilisngdwtdzl`'s publishable key, which ships in the JS
+      bundle on purpose; protection comes from RLS and the edge functions'
+      own checks, not from hiding that key.
 - [ ] **Retire Lovable.** DNS has moved, so the Lovable project no longer
       serves anything. Leave it alone or disconnect its GitHub sync so its bot
       can't write to `main`.
