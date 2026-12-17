@@ -159,6 +159,42 @@ interface SvgLabel {
  * small to sample are skipped.
  */
 export async function expectSvgTextReadable(page: Page, label: string): Promise<number> {
+  // A full-page screenshot is taken at the page's full height, and a chart
+  // that lays itself out again on resize can move while it is captured: with
+  // recharts 3 the Overview chart's x-axis was drawn about 22 px lower in the
+  // capture than where its labels had just been measured, so one label's
+  // centre landed on a data dot. Give the viewport the page's full height
+  // first and wait for the labels to stop moving; the measurement and the
+  // capture then see the same layout.
+  const viewport = page.viewportSize();
+  if (viewport) {
+    const fullHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+    await page.setViewportSize({ width: viewport.width, height: fullHeight });
+    await page.waitForFunction(
+      () => {
+        const now = [...document.querySelectorAll("svg text")]
+          .map((node) => {
+            const r = node.getBoundingClientRect();
+            return `${r.left},${r.top}`;
+          })
+          .join(";");
+        const w = window as unknown as { __lastSvgTextLayout?: string };
+        const stable = w.__lastSvgTextLayout === now;
+        w.__lastSvgTextLayout = now;
+        return stable;
+      },
+      null,
+      { timeout: 10_000, polling: 250 },
+    );
+  }
+  try {
+    return await measureSvgText(page, label);
+  } finally {
+    if (viewport) await page.setViewportSize(viewport);
+  }
+}
+
+async function measureSvgText(page: Page, label: string): Promise<number> {
   const labels: SvgLabel[] = await page.evaluate(() => {
     const out: SvgLabel[] = [];
     for (const node of document.querySelectorAll("svg text")) {
