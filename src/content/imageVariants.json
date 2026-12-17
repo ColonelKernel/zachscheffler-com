@@ -1,0 +1,29 @@
+{
+  "/projects/media/rack-demo.png": {
+    "width": 1640,
+    "height": 1050,
+    "widths": [
+      480,
+      768,
+      1536
+    ]
+  },
+  "/projects/media/tonnetzmetro-demo.png": {
+    "width": 1280,
+    "height": 720,
+    "widths": [
+      480,
+      768,
+      1280
+    ]
+  },
+  "/projects/media/groove-demo.png": {
+    "width": 1265,
+    "height": 712,
+    "widths": [
+      480,
+      768,
+      1265
+    ]
+  }
+}
