@@ -55,7 +55,10 @@ const EmbedFacade = ({ embed }: { embed: WorkEmbed }) => {
       data-zone="embed-facade"
       type="button"
       onClick={() => setLoaded(true)}
-      aria-label={`Load ${embed.title} player`}
+      // The name starts with the words on the button, so a voice user who
+      // says what they see reaches it (WCAG 2.5.3), and goes on to say which
+      // recording it loads.
+      aria-label={`Load ${PROVIDER_LABELS[embed.kind]} player: ${embed.title}`}
       className="relative block w-full group text-left"
       style={{ height: embed.height }}
     >

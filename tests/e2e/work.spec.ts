@@ -45,11 +45,15 @@ test("work page shows every labeled embed and the full EP credits", async ({ pag
 
   // Every embed renders as a click-to-load facade under its real title;
   // clicking one swaps in the real third-party iframe.
+  // The button's name is its visible text, "Load Spotify player", then the
+  // title after a colon.
+  const facadeFor = (title: string) =>
+    page.getByRole("button", { name: new RegExp(`^Load \\S+ player: ${title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`) });
   for (const embed of WORK_EMBEDS) {
-    await expect(page.getByRole("button", { name: `Load ${embed.title} player` })).toBeAttached();
+    await expect(facadeFor(embed.title)).toBeAttached();
   }
   const first = WORK_EMBEDS[0];
-  await page.getByRole("button", { name: `Load ${first.title} player` }).click();
+  await facadeFor(first.title).click();
   await expect(page.locator(`iframe[title="${first.title}"]`)).toBeAttached();
 
   // The EP section lists all five tracks with credits.
@@ -71,7 +75,7 @@ test("the homepage does not play music", async ({ page }) => {
   await page.locator("#contact").waitFor({ state: "attached", timeout: 15_000 });
 
   // No embed facades, and therefore no path to a third-party player.
-  await expect(page.getByRole("button", { name: /^Load .* player$/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Load .* player\b/ })).toHaveCount(0);
   await expect(page.locator("main iframe")).toHaveCount(0);
 
   // The EP is not here either — it had its own AudioPlaylist below the grid.
