@@ -1,14 +1,16 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 
 export function useToolPerformance(toolId: string) {
-  const startRef = useRef(performance.now());
+  // The first render is the start of the measure; a lazy initial state reads
+  // the clock once, on that render only.
+  const [startTime] = useState(() => performance.now());
 
   useEffect(() => {
     const startMark = `${toolId}:init:start`;
     const readyMark = `${toolId}:init:ready`;
 
     performance.mark(startMark, {
-      startTime: startRef.current,
+      startTime,
     });
 
     const frame = window.requestAnimationFrame(() => {
@@ -19,6 +21,6 @@ export function useToolPerformance(toolId: string) {
     return () => {
       window.cancelAnimationFrame(frame);
     };
-  }, [toolId]);
+  }, [startTime, toolId]);
 }
 

@@ -1,5 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useNavigate, type NavigateFunction } from "react-router-dom";
+import { useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import Layout from "./Layout";
@@ -14,7 +15,11 @@ import Layout from "./Layout";
 let go: NavigateFunction;
 
 const Page = ({ name }: { name: string }) => {
-  go = useNavigate();
+  const navigate = useNavigate();
+  // Handed out after render, which is when React allows it.
+  useEffect(() => {
+    go = navigate;
+  });
   return <h1>{name}</h1>;
 };
 

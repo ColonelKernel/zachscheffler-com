@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
+import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
 import { Guitar, Music, Volume2, ToggleLeft, ToggleRight, Settings2, Piano } from "lucide-react";
 import { useFadeIn } from "@/hooks/useFadeIn";
 import { useInView } from "@/hooks/useInView";
@@ -171,10 +171,14 @@ const ModeVisualizer = ({
   const toolFallback = <div className="rounded-2xl border border-border/70 bg-card/60 p-4 text-sm text-muted-foreground">Loading system…</div>;
 
   // When the tonal center changes from outside (another tool via the
-  // store), any chord selected under the old center is stale.
-  useEffect(() => {
+  // store), any chord selected under the old center is stale. Cleared while
+  // rendering, so the stale chord is never drawn.
+  const tonalCenter = `${root} ${mode}`;
+  const [selectionCenter, setSelectionCenter] = useState(tonalCenter);
+  if (selectionCenter !== tonalCenter) {
+    setSelectionCenter(tonalCenter);
     setSelectedChord(null);
-  }, [root, mode]);
+  }
 
   return (
     <section id="mode-visualizer" className="section-padding !pb-8 bg-secondary/50 scroll-mt-24" ref={ref}>

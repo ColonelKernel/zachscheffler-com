@@ -1,13 +1,15 @@
-import { lazy, type ComponentType, type LazyExoticComponent } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { GlobalMusicProvider } from "@/state/globalMusicState";
 
 import Layout from "./app/Layout";
+// A React lazy that can also load a page ahead of drawing it: see lazyPage.tsx.
+import { lazy, type Page } from "./app/lazyPage";
 import { ROUTE_META, type RouteKey } from "./app/routeMeta";
+import { registerPages } from "./app/routePreload";
 
 // Every page is lazy: the entry chunk carries only the shell (Layout,
 // Navbar, Footer, providers) and the route table.
-const PAGES: Record<RouteKey, LazyExoticComponent<ComponentType>> = {
+const PAGES: Record<RouteKey, Page> = {
   home: lazy(() => import("./pages/Index")),
   toolsIndex: lazy(() => import("./pages/tools/ToolsIndex")),
   rhythm: lazy(() => import("@/features/rhythm/Tool")),
@@ -32,6 +34,8 @@ const PAGES: Record<RouteKey, LazyExoticComponent<ComponentType>> = {
   cv: lazy(() => import("./pages/CVPage")),
   notFound: lazy(() => import("./pages/NotFound")),
 };
+
+registerPages(PAGES);
 
 const ROUTE_KEYS = Object.keys(ROUTE_META) as RouteKey[];
 

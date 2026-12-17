@@ -56,13 +56,20 @@ export default function AcquisitionScorecard({ data, artists, mode }: Props) {
     [comparisons, selectedArtist]
   );
 
+  // A new artist clears the old artist's Last.fm card while rendering, so it
+  // is never shown under the new name; the effect below then fetches.
+  const [requestedArtist, setRequestedArtist] = useState<string | null>(null);
+  if (requestedArtist !== selectedArtist) {
+    setRequestedArtist(selectedArtist);
+    setLastfmLoading(Boolean(selectedArtist));
+    setLastfmError(null);
+    setLastfm(null);
+  }
+
   // Fetch Last.fm data
   useEffect(() => {
     if (!selectedArtist) return;
     let cancelled = false;
-    setLastfmLoading(true);
-    setLastfmError(null);
-    setLastfm(null);
 
     supabase.functions
       .invoke("lastfm-artist", { body: { artist: selectedArtist, includeWeekly: true } })

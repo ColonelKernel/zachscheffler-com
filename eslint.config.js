@@ -22,6 +22,10 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
+      // This rule only reports where the React Compiler would skip a
+      // component. The site does not use the compiler, so there is nothing to
+      // act on; every other compiler-backed rule in the preset stays on.
+      "react-hooks/preserve-manual-memoization": "off",
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": [
         "error",

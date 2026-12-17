@@ -1,39 +1,102 @@
 name: Supabase keep-alive
 
-# Free-tier Supabase projects pause after ~7 days without API activity — which
-# silently killed the contact form on 2026-08-03. That form is gone
-# (2026-11-27); a paused project now takes down the edge functions behind two
-# tabs of /music-analytics. Any authenticated REST request counts as activity,
-# so ping every 3 days.
+# Free-plan Supabase projects are paused when they "do not receive sufficient
+# user database activity over the past week". Supabase's guidance is "a few
+# user requests to the database each day over the previous week", and it does
+# not publish an exact threshold
+# (https://supabase.com/docs/guides/platform/free-project-pausing).
 #
-# NOTE: GitHub runs `schedule` triggers only from the repo's DEFAULT branch.
-# That was `main` when this was written and is `portfolio/rebuild` now, so
-# this copy is the one that fires.
-# GitHub also disables schedules after 60 days of repo inactivity —
-# workflow_dispatch is the manual re-arm.
+# A paused project takes down the edge functions behind two tabs of
+# /music-analytics. It has happened twice: 2026-08-03 (contact form) and
+# 2026-10-07, when the project was paused three days after a ping that
+# returned HTTP 200. That ping ran once every 3 days, one request per run, so
+# about two database requests a week, well under "a few each day". Every
+# run after that failed on DNS, and nobody saw it until 2026-12-16.
+#
+# So this job now:
+#   1. runs twice a day, every day (no day-of-month step, so no month-end
+#      irregularity) and sends several requests per run;
+#   2. fails on anything but HTTP 200 with a JSON array body, instead of
+#      passing on any non-5xx answer;
+#   3. opens a GitHub issue when it fails (or comments on the open one), and
+#      closes that issue the next time it passes, so a failure reaches the
+#      owner's notifications instead of sitting in the Actions tab.
+#
+# Only the PUBLIC publishable key is used (it ships verbatim in the
+# zachscheffler.com JS bundle). No service-role key, no repository secrets.
+#
+# NOTE: GitHub runs `schedule` triggers only from the repo's DEFAULT branch,
+# which is `portfolio/rebuild`. GitHub also disables schedules after 60 days
+# of repo inactivity; workflow_dispatch is the manual re-arm.
 
 on:
   schedule:
-    - cron: "17 6 */3 * *"
+    - cron: "17 6,18 * * *"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   ping:
     name: Ping Supabase REST
     runs-on: ubuntu-latest
     steps:
-      - name: Request one row (any HTTP response registers project activity)
+      - name: Query the database through PostgREST
         run: |
-          # The apikey is the site's PUBLIC publishable key — already shipped
-          # verbatim in the zachscheffler.com JS bundle, not a secret.
-          code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 30 \
-            -H "apikey: sb_publishable_hzOztH5IFInSeS1yIJnCNA_8LpEsKTD" \
-            "https://uqcjivqzilisngdwtdzl.supabase.co/rest/v1/contact_messages?select=id&limit=1") \
-            || { echo "::error::No HTTP response (DNS failure / timeout) — project unreachable, likely paused."; exit 1; }
-          echo "HTTP $code"
-          # RLS may deny the anonymous select — 200/401/403/406 all prove the
-          # project is serving. Only 5xx (paused-project gateway) fails.
-          if [ "$code" -ge 500 ]; then
-            echo "::error::HTTP $code from Supabase — project appears paused or broken."
-            exit 1
+          url="https://uqcjivqzilisngdwtdzl.supabase.co/rest/v1/contact_messages?select=id&limit=1"
+          key="sb_publishable_hzOztH5IFInSeS1yIJnCNA_8LpEsKTD"
+          # Each request is a SELECT that PostgREST runs in Postgres as the
+          # anon role. Row-level security hides every row from anon, so the
+          # body is `[]`, but the query still executes in the database.
+          for attempt in 1 2 3; do
+            body=$(curl -sS --max-time 30 -w $'\n%{http_code}' \
+              -H "apikey: $key" "$url") \
+              || { echo "::error::No HTTP response (DNS failure / timeout). The project is unreachable, most likely paused. Restore it in the Supabase dashboard."; exit 1; }
+            code=${body##*$'\n'}
+            json=${body%$'\n'*}
+            echo "request $attempt: HTTP $code ${json:0:80}"
+            if [ "$code" != "200" ]; then
+              echo "::error::HTTP $code from Supabase. 401/403 means the key or grants changed, 404 the table is gone, 5xx the project is paused or broken. Either way this ping is no longer reaching the database."
+              exit 1
+            fi
+            case "$json" in
+              \[*\]) ;;
+              *) echo "::error::HTTP 200 but the body is not a JSON array; this is not a PostgREST answer."; exit 1 ;;
+            esac
+            if [ "$attempt" -lt 3 ]; then sleep 20; fi
+          done
+
+  report:
+    name: Open or close the keep-alive issue
+    needs: ping
+    # Scheduled runs only: a manual run is watched by the person who started it.
+    if: always() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: "Supabase keep-alive is failing"
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      RESULT: ${{ needs.ping.result }}
+    steps:
+      - name: File or update the issue
+        run: |
+          open=$(gh issue list --state open --search "in:title \"$TITLE\"" \
+            --json number,title --jq "map(select(.title == \"$TITLE\")) | .[0].number // empty")
+          if [ "$RESULT" = "success" ]; then
+            if [ -n "$open" ]; then
+              gh issue close "$open" --comment "Keep-alive passed again: $RUN_URL"
+            fi
+            exit 0
+          fi
+          note="The scheduled Supabase keep-alive run ended with \`$RESULT\`: $RUN_URL
+
+          If the log says the host does not resolve, the project is paused. Restore it in the Supabase dashboard (free projects can be restored for up to a year after pausing), then re-run the workflow. This issue closes itself on the next passing run."
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body "$note"
+          else
+            gh issue create --title "$TITLE" --body "$note"
           fi

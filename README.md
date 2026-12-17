@@ -77,7 +77,7 @@ against both the source and the rendered pages.
 
 ## Stack
 
-React 18 · Vite 5 · TypeScript · Tailwind (shadcn/Radix) · Web Audio ·
+React 19 · Vite 7 · TypeScript · Tailwind (shadcn/Radix) · Web Audio ·
 Leaflet · Recharts · Supabase (edge functions behind two analytics tabs) ·
 Vitest · Playwright · GitHub Actions
 

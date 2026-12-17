@@ -400,7 +400,10 @@ const GlobalRhythmEngine = ({
   const playing = controlledPlaying ?? localPlaying;
   const browserRegion = selectedRegion ?? localBrowserRegion;
   const tempoRef = useRef(tempo);
-  tempoRef.current = tempo;
+  // Declared before every other effect, so the ones below already see it.
+  useEffect(() => {
+    tempoRef.current = tempo;
+  }, [tempo]);
 
   const changeTempo = useCallback((next: number) => {
     setRhythmState((currentState) =>
@@ -525,15 +528,11 @@ const GlobalRhythmEngine = ({
     variationStrengthRef.current = variationStrength;
   }, [variationStrength]);
 
-  useEffect(() => {
-    if (!regionCountries.length) {
-      return;
-    }
-
-    if (!regionCountries.includes(browserCountry)) {
-      setBrowserCountry(regionCountries[0]);
-    }
-  }, [browserCountry, regionCountries]);
+  // A country outside the chosen region falls back to the region's first,
+  // while rendering, so the stale country is never drawn.
+  if (regionCountries.length && !regionCountries.includes(browserCountry)) {
+    setBrowserCountry(regionCountries[0]);
+  }
 
   const getCtx = useCallback(() => getAudioContext(), []);
 
@@ -686,104 +685,113 @@ const GlobalRhythmEngine = ({
     playLayerHit(audioContext, previewTime, layer, velocity, activeDefinition.accentMap.includes(index));
   }, [activeDefinition.accentMap, getCtx]);
 
+  // Each frame queues the inner function, not the variable it is assigned to.
   const runPlayhead = useCallback(() => {
-    if (!playingRef.current) {
-      return;
-    }
-
-    const queue = playheadQueueRef.current;
-    const ctx = getAudioContext();
-
-    while (queue.length > 0 && queue[0].time <= ctx.currentTime + 0.01) {
-      const nextStep = queue.shift();
-
-      if (typeof nextStep?.step === "number") {
-        setCurrentStep(nextStep.step);
+    const frame = () => {
+      if (!playingRef.current) {
+        return;
       }
-    }
 
-    playheadRafRef.current = window.requestAnimationFrame(runPlayhead);
+      const queue = playheadQueueRef.current;
+      const ctx = getAudioContext();
+
+      while (queue.length > 0 && queue[0].time <= ctx.currentTime + 0.01) {
+        const nextStep = queue.shift();
+
+        if (typeof nextStep?.step === "number") {
+          setCurrentStep(nextStep.step);
+        }
+      }
+
+      playheadRafRef.current = window.requestAnimationFrame(frame);
+    };
+
+    frame();
   }, []);
 
   const scheduler = useCallback(() => {
-    if (!playingRef.current) {
-      return;
-    }
-
-    const audioContext = getCtx();
-    const currentDefinitionValue = currentDefinitionRef.current;
-    const layers = effectiveLayersRef.current;
-    const totalSteps = layers[0]?.pattern.length ?? 0;
-
-    if (totalSteps === 0) {
-      timerRef.current = window.setTimeout(scheduler, 25);
-      return;
-    }
-
-    const accentSet = new Set(currentDefinitionValue.accentMap);
-    const stepDuration = getStepDurationSeconds(
-      tempoRef.current,
-      currentDefinitionValue.meter,
-      currentDefinitionValue.grouping,
-      totalSteps,
-    );
-
-    while (nextTimeRef.current < audioContext.currentTime + 0.12) {
-      const scheduledStep = stepRef.current;
-      const scheduledTime = nextTimeRef.current;
-
-      layers.forEach((layer) => {
-        if (!layer.pattern[scheduledStep]) {
-          return;
-        }
-
-        const velocity = layer.velocity[scheduledStep] ?? 0;
-
-        if (velocity <= 0) {
-          return;
-        }
-
-        playLayerHit(audioContext, scheduledTime, layer, velocity, accentSet.has(scheduledStep));
-      });
-
-      playheadQueueRef.current.push({ step: scheduledStep, time: scheduledTime });
-      if (playheadQueueRef.current.length > totalSteps * 4) {
-        playheadQueueRef.current = playheadQueueRef.current.slice(-totalSteps * 2);
+    const tick = () => {
+      if (!playingRef.current) {
+        return;
       }
 
-      stepRef.current = (scheduledStep + 1) % totalSteps;
+      const audioContext = getCtx();
+      const currentDefinitionValue = currentDefinitionRef.current;
+      const layers = effectiveLayersRef.current;
+      const totalSteps = layers[0]?.pattern.length ?? 0;
 
-      if (stepRef.current === 0) {
-        loopCountRef.current += 1;
-
-        if (adaptiveModeRef.current && loopCountRef.current >= 2) {
-          loopCountRef.current = 0;
-          const composite = buildCompositePattern(baseLayersRef.current);
-          const result = adaptiveEngine.suggestVariation(
-            composite.pattern,
-            composite.velocity,
-            getAdaptiveRegionId(currentDefinitionValue),
-            variationStrengthRef.current,
-          );
-
-          setRhythmState((currentState) => ({
-            ...currentState,
-            layers: mergeCompositeIntoLayers(
-              currentState.layers,
-              result.pattern,
-              result.velocity,
-              currentDefinitionValue.accentMap,
-              currentDefinitionValue.pulse,
-            ),
-          }));
-          setLastVariationType(result.type);
-        }
+      if (totalSteps === 0) {
+        timerRef.current = window.setTimeout(tick, 25);
+        return;
       }
 
-      nextTimeRef.current += getSwingAdjustedStepAdvance(stepDuration, scheduledStep, swingRef.current);
-    }
+      const accentSet = new Set(currentDefinitionValue.accentMap);
+      const stepDuration = getStepDurationSeconds(
+        tempoRef.current,
+        currentDefinitionValue.meter,
+        currentDefinitionValue.grouping,
+        totalSteps,
+      );
 
-    timerRef.current = window.setTimeout(scheduler, 25);
+      while (nextTimeRef.current < audioContext.currentTime + 0.12) {
+        const scheduledStep = stepRef.current;
+        const scheduledTime = nextTimeRef.current;
+
+        layers.forEach((layer) => {
+          if (!layer.pattern[scheduledStep]) {
+            return;
+          }
+
+          const velocity = layer.velocity[scheduledStep] ?? 0;
+
+          if (velocity <= 0) {
+            return;
+          }
+
+          playLayerHit(audioContext, scheduledTime, layer, velocity, accentSet.has(scheduledStep));
+        });
+
+        playheadQueueRef.current.push({ step: scheduledStep, time: scheduledTime });
+        if (playheadQueueRef.current.length > totalSteps * 4) {
+          playheadQueueRef.current = playheadQueueRef.current.slice(-totalSteps * 2);
+        }
+
+        stepRef.current = (scheduledStep + 1) % totalSteps;
+
+        if (stepRef.current === 0) {
+          loopCountRef.current += 1;
+
+          if (adaptiveModeRef.current && loopCountRef.current >= 2) {
+            loopCountRef.current = 0;
+            const composite = buildCompositePattern(baseLayersRef.current);
+            const result = adaptiveEngine.suggestVariation(
+              composite.pattern,
+              composite.velocity,
+              getAdaptiveRegionId(currentDefinitionValue),
+              variationStrengthRef.current,
+            );
+
+            setRhythmState((currentState) => ({
+              ...currentState,
+              layers: mergeCompositeIntoLayers(
+                currentState.layers,
+                result.pattern,
+                result.velocity,
+                currentDefinitionValue.accentMap,
+                currentDefinitionValue.pulse,
+              ),
+            }));
+            setLastVariationType(result.type);
+          }
+        }
+
+        nextTimeRef.current += getSwingAdjustedStepAdvance(stepDuration, scheduledStep, swingRef.current);
+      }
+
+      timerRef.current = window.setTimeout(tick, 25);
+    };
+
+    tick();
   }, [getCtx]);
 
   useEffect(() => {
@@ -799,6 +807,9 @@ const GlobalRhythmEngine = ({
       return;
     }
 
+    // Stopping the audio scheduler, a system outside React, also clears what
+    // it last reported.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     stopPlaybackTimers();
     setLastVariationType(null);
   }, [getCtx, playing, runPlayhead, scheduler, stopPlaybackTimers]);

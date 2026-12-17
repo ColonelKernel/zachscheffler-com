@@ -67,11 +67,6 @@ const Tonnetz = ({
   const [progression, setProgression] = useState<TonnetzTriadData[]>([]);
   const [playing, setPlaying] = useState(false);
 
-  const changeBpm = useCallback((next: number) => {
-    const clamped = Math.max(40, Math.min(300, Math.round(next) || 100));
-    setLocalBpm(clamped);
-    onTempoChange?.(clamped);
-  }, [onTempoChange]);
   const [currentIdx, setCurrentIdx] = useState(-1);
   const [looping, setLooping] = useState(false);
   // bpm is fully controlled when a tempo prop is provided; playing is
@@ -79,6 +74,11 @@ const Tonnetz = ({
   // against the controlled prop below.
   const [localBpm, setLocalBpm] = useState(controlledTempo ?? 100);
   const bpm = controlledTempo ?? localBpm;
+  const changeBpm = useCallback((next: number) => {
+    const clamped = Math.max(40, Math.min(300, Math.round(next) || 100));
+    setLocalBpm(clamped);
+    onTempoChange?.(clamped);
+  }, [onTempoChange]);
   const [showProgPanel, setShowProgPanel] = useState(true);
   const timeoutRef = useRef<number[]>([]);
 
@@ -300,26 +300,31 @@ const Tonnetz = ({
     if (midiEnabled && isConnected()) sendAllNotesOff(midiChannel);
   }, [midiEnabled, midiChannel, onPlayingChange]);
 
+  // A loop replays the inner function, not the variable it is assigned to.
   const playProgression = useCallback(() => {
-    if (progression.length === 0) return;
-    stop();
-    setPlaying(true);
-    onPlayingChange?.(true);
-    const chordDuration = (60 / bpm) * 4 * 1000;
-    const ids: number[] = [];
-    progression.forEach((td, i) => {
+    const playOnce = () => {
+      if (progression.length === 0) return;
+      stop();
+      setPlaying(true);
+      onPlayingChange?.(true);
+      const chordDuration = (60 / bpm) * 4 * 1000;
+      const ids: number[] = [];
+      progression.forEach((td, i) => {
+        ids.push(window.setTimeout(() => {
+          setCurrentIdx(i);
+          const notes = td.notes.map(n => ALL_NOTES[n]);
+          playChord(notes, (chordDuration / 1000) * 0.9, timbre);
+          if (midiEnabled && isConnected()) midiSendChord(notes, chordDuration * 0.9, 100, midiChannel);
+        }, i * chordDuration));
+      });
       ids.push(window.setTimeout(() => {
-        setCurrentIdx(i);
-        const notes = td.notes.map(n => ALL_NOTES[n]);
-        playChord(notes, (chordDuration / 1000) * 0.9, timbre);
-        if (midiEnabled && isConnected()) midiSendChord(notes, chordDuration * 0.9, 100, midiChannel);
-      }, i * chordDuration));
-    });
-    ids.push(window.setTimeout(() => {
-      if (looping) playProgression();
-      else { setPlaying(false); onPlayingChange?.(false); setCurrentIdx(-1); }
-    }, progression.length * chordDuration));
-    timeoutRef.current = ids;
+        if (looping) playOnce();
+        else { setPlaying(false); onPlayingChange?.(false); setCurrentIdx(-1); }
+      }, progression.length * chordDuration));
+      timeoutRef.current = ids;
+    };
+
+    playOnce();
   }, [progression, bpm, stop, timbre, midiEnabled, midiChannel, looping, onPlayingChange]);
 
   useEffect(() => { return () => { timeoutRef.current.forEach(clearTimeout); }; }, []);
@@ -333,9 +338,12 @@ const Tonnetz = ({
       return;
     }
 
+    // playProgression and stop drive audio timers, a system outside React;
+    // the state they set reports what those timers are now doing.
     if (controlledPlaying) {
       playProgression();
     } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       stop();
     }
   }, [controlledPlaying, playProgression, playing, stop]);
