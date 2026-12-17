@@ -143,3 +143,58 @@ describe("deploy configuration", () => {
     expect(SOURCES["DEPLOY.md"]).toContain("portfolio/rebuild");
   });
 });
+
+describe("link check workflow", () => {
+  // The weekly link check (scripts/check-links.ts) must report through the
+  // same issue mechanism as the keep-alive, and must not grow a way to fail
+  // on sites that merely refuse scripts.
+  const workflow = read(".github", "workflows", "link-check.yml");
+  const ci = SOURCES[".github/workflows/ci.yml"];
+
+  it("runs weekly and on demand", () => {
+    const crons = [...workflow.matchAll(/cron:\s*"([^"]+)"/g)].map((match) => match[1]);
+    expect(crons).toHaveLength(1);
+    const [minute, hour, dayOfMonth, month, dayOfWeek] = crons[0].split(/\s+/);
+    expect(minute).toMatch(/^\d+$/);
+    expect(hour).toMatch(/^\d+$/);
+    expect([dayOfMonth, month]).toEqual(["*", "*"]);
+    expect(dayOfWeek, "one day of the week").toMatch(/^[0-6]$/);
+    expect(workflow).toMatch(/^\s+workflow_dispatch:/m);
+  });
+
+  it("checks the build of the commit it runs on", () => {
+    expect(workflow).toContain("npm run build");
+    expect(workflow).toContain("node scripts/check-links.ts");
+    // Node strips the script's types from 22.18 on; 20 cannot run it.
+    expect(workflow).toMatch(/node-version: 24/);
+  });
+
+  it("files, updates and closes one issue for a failed scheduled run", () => {
+    expect(workflow).toMatch(/needs: check/);
+    expect(workflow).toContain("if: always() && github.event_name == 'schedule'");
+    expect(workflow).toMatch(/issues: write/);
+    expect(workflow).toContain('TITLE: "Broken links on zachscheffler.com"');
+    expect(workflow).toContain("gh issue create");
+    expect(workflow).toContain("gh issue comment");
+    expect(workflow).toContain("gh issue close");
+  });
+
+  it("uses no secret beyond the built-in GITHUB_TOKEN and reads only by default", () => {
+    const secrets = [...workflow.matchAll(/secrets\.([A-Za-z_]+)/g)].map((match) => match[1]);
+    expect(new Set(secrets)).toEqual(new Set(["GITHUB_TOKEN"]));
+    expect(workflow).toMatch(/^permissions:\n {2}contents: read$/m);
+  });
+
+  it("pins its actions to the versions CI uses", () => {
+    const uses = (body: string) => new Set([...body.matchAll(/uses: (\S+)/g)].map((match) => match[1]));
+    for (const action of uses(workflow)) {
+      expect(uses(ci), `${action} is not pinned the way ci.yml pins it`).toContain(action);
+    }
+  });
+
+  it("never overrides the checker's own User-Agent with a browser's", () => {
+    // build/linkCheck.test.ts pins the User-Agent itself; this keeps the
+    // workflow from swapping in a browser string through the environment.
+    expect(workflow).not.toMatch(/Mozilla|AppleWebKit|Chrome\/|USER_AGENT/);
+  });
+});

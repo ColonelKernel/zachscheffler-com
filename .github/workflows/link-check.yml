@@ -1,0 +1,86 @@
+name: Link check
+
+# Once a week, check every link on the site: the external ones over the
+# network, the internal routes, files and #anchors against the build.
+# scripts/check-links.ts does the work; build/linkCheck.ts holds the rules.
+#
+# Only a BROKEN link fails this job: HTTP 404 or 410, a host that does not
+# resolve, a certificate that does not verify, a refused connection, or an
+# internal route, file or anchor the build does not have. Sites that turn
+# scripts away (401, 403, 429, LinkedIn's 999, Cloudflare challenge pages) are
+# BLOCKED, and 5xx answers and timeouts are UNKNOWN. Both are listed in the job
+# summary for a human to look at and neither fails the job, so the issue below
+# opens only for a link that is really gone.
+#
+# The checker sends a User-Agent that names itself and links to this repo. It
+# does not pretend to be a browser; a site that refuses it stays BLOCKED.
+#
+# NOTE: GitHub runs `schedule` triggers only from the repo's DEFAULT branch,
+# which is `portfolio/rebuild`, and disables them after 60 days of repo
+# inactivity; workflow_dispatch is the manual re-arm.
+
+on:
+  schedule:
+    - cron: "41 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Node 24 runs scripts/check-links.ts directly by stripping its types.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The per-route HTML, sitemap and _redirects the checker reads are build
+      # output, so it checks what would ship from this commit.
+      - name: Production build
+        run: npm run build
+
+      - name: Check links
+        run: node scripts/check-links.ts
+
+  report:
+    name: Open or close the broken-links issue
+    needs: check
+    # Scheduled runs only: a manual run is watched by the person who started it.
+    if: always() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: "Broken links on zachscheffler.com"
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      RESULT: ${{ needs.check.result }}
+    steps:
+      - name: File or update the issue
+        run: |
+          open=$(gh issue list --state open --search "in:title \"$TITLE\"" \
+            --json number,title --jq "map(select(.title == \"$TITLE\")) | .[0].number // empty")
+          if [ "$RESULT" = "success" ]; then
+            if [ -n "$open" ]; then
+              gh issue close "$open" --comment "The link check passed again: $RUN_URL"
+            fi
+            exit 0
+          fi
+          note="The scheduled link check ended with \`$RESULT\`: $RUN_URL
+
+          The run's summary lists each BROKEN link and the file and line it appears on. Fix or remove those links, then re-run the workflow. BLOCKED and UNKNOWN links are listed there too but do not fail the check. This issue closes itself on the next passing scheduled run."
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body "$note"
+          else
+            gh issue create --title "$TITLE" --body "$note"
+          fi
