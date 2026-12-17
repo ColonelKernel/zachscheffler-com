@@ -128,23 +128,28 @@ const ChordProgressionBuilder = ({
     setCurrentIdx(-1);
   }, []);
 
+  // A loop replays the inner function, not the variable it is assigned to.
   const playProgression = useCallback(() => {
-    if (progression.length === 0) return;
-    stop();
-    setPlaying(true);
-    const chordDuration = (60 / bpm) * beatsPerChord * 1000;
-    const ids: number[] = [];
-    progression.forEach((pc, i) => {
+    const playOnce = () => {
+      if (progression.length === 0) return;
+      stop();
+      setPlaying(true);
+      const chordDuration = (60 / bpm) * beatsPerChord * 1000;
+      const ids: number[] = [];
+      progression.forEach((pc, i) => {
+        ids.push(window.setTimeout(() => {
+          setCurrentIdx(i);
+          playChordTonesExpressive(pc.chord.notes, (chordDuration / 1000) * 0.9, timbre, voicingType, expressive);
+        }, i * chordDuration));
+      });
       ids.push(window.setTimeout(() => {
-        setCurrentIdx(i);
-        playChordTonesExpressive(pc.chord.notes, (chordDuration / 1000) * 0.9, timbre, voicingType, expressive);
-      }, i * chordDuration));
-    });
-    ids.push(window.setTimeout(() => {
-      if (looping) playProgression();
-      else { setPlaying(false); setCurrentIdx(-1); }
-    }, progression.length * chordDuration));
-    timeoutRef.current = ids;
+        if (looping) playOnce();
+        else { setPlaying(false); setCurrentIdx(-1); }
+      }, progression.length * chordDuration));
+      timeoutRef.current = ids;
+    };
+
+    playOnce();
   }, [progression, bpm, beatsPerChord, stop, timbre, voicingType, expressive, looping]);
 
   const addChord = (pc: ProgressionChord) => {
@@ -254,23 +259,17 @@ const ChordProgressionBuilder = ({
     return di >= 0 ? getRomanNumeral(pc.chord, di) : '';
   };
 
-  useEffect(() => {
-    if (initialRoot !== localRoot) {
-      setLocalRoot(initialRoot);
-    }
-  }, [initialRoot, localRoot]);
-
-  useEffect(() => {
-    if (initialMode !== localMode) {
-      setLocalMode(initialMode);
-    }
-  }, [initialMode, localMode]);
-
-  useEffect(() => {
-    if (typeof controlledTempo === "number" && controlledTempo !== bpm) {
-      setBpm(controlledTempo);
-    }
-  }, [bpm, controlledTempo]);
+  // The owner's root, mode and tempo win; applied while rendering, so a
+  // stale value is never drawn.
+  if (initialRoot !== localRoot) {
+    setLocalRoot(initialRoot);
+  }
+  if (initialMode !== localMode) {
+    setLocalMode(initialMode);
+  }
+  if (typeof controlledTempo === "number" && controlledTempo !== bpm) {
+    setBpm(controlledTempo);
+  }
 
   useEffect(() => {
     onTempoChange?.(bpm);
@@ -294,7 +293,10 @@ const ChordProgressionBuilder = ({
       return;
     }
 
+    // The flag that stops this copy echoing back to the owner is a ref, which
+    // only an effect may set, so the copy is made here too.
     skipNextProgressionSyncRef.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setProgression(cloneProgression(controlledProgression));
     setEditingIdx((current) =>
       current !== null && current >= controlledProgression.length ? null : current,
@@ -306,9 +308,12 @@ const ChordProgressionBuilder = ({
       return;
     }
 
+    // playProgression and stop drive audio timers, a system outside React;
+    // the state they set reports what those timers are now doing.
     if (controlledPlaying) {
       playProgression();
     } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       stop();
     }
   }, [controlledPlaying, playProgression, playing, stop]);

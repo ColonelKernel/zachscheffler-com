@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { GlobalMusicContext } from "./globalMusicHooks";
 import type { ProgressionChord } from "@/components/ModeVisualizer/chordProgressionUtils";
@@ -195,14 +195,11 @@ export function GlobalMusicProvider({
   children: ReactNode;
   initialState?: Partial<GlobalMusicState>;
 }) {
-  const storeRef = useRef<GlobalMusicStore>();
-
-  if (!storeRef.current) {
-    storeRef.current = createGlobalMusicStore(initialState);
-  }
+  // Created once, on the first render; later initialState values are ignored.
+  const [store] = useState(() => createGlobalMusicStore(initialState));
 
   return (
-    <GlobalMusicContext.Provider value={storeRef.current}>
+    <GlobalMusicContext.Provider value={store}>
       {children}
     </GlobalMusicContext.Provider>
   );

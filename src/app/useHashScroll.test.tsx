@@ -1,5 +1,5 @@
 import { act, render } from "@testing-library/react";
-import { StrictMode, useState } from "react";
+import { StrictMode, useEffect, useState } from "react";
 import { MemoryRouter, useNavigate } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -23,9 +23,14 @@ const jsdomScrollY = Object.getOwnPropertyDescriptor(window, "scrollY");
 const frame = () => act(() => vi.advanceTimersByTime(16));
 
 const Page = ({ late = false }: { late?: boolean }) => {
-  navigate = useNavigate();
+  const navigateHere = useNavigate();
   const [visible, setVisible] = useState(!late);
-  showLate = setVisible;
+  // Handed out after render, which is when React allows it; declared before
+  // useHashScroll, so its effects run first.
+  useEffect(() => {
+    navigate = navigateHere;
+    showLate = setVisible;
+  }, [navigateHere]);
   useHashScroll();
   return (
     <>

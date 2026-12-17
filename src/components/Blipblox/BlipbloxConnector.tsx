@@ -93,8 +93,11 @@ const BlipbloxConnector = ({ root = 'C', mode = 'major', embeddedPreset, presets
     blipbloxEngine.stopClock();
   }, []);
 
-  // Load embedded preset
-  useEffect(() => {
+  // Load embedded preset: on the first render and whenever it changes,
+  // applied while rendering so the old pattern is never drawn.
+  const [loadedPreset, setLoadedPreset] = useState<PatternPreset | undefined | null>(null);
+  if (loadedPreset !== embeddedPreset) {
+    setLoadedPreset(embeddedPreset);
     if (embeddedPreset) {
       setBpm(embeddedPreset.bpm);
       // Use first track's pattern
@@ -105,7 +108,7 @@ const BlipbloxConnector = ({ root = 'C', mode = 'major', embeddedPreset, presets
         setVelocityPattern(groove.velocityPattern);
       }
     }
-  }, [embeddedPreset]);
+  }
 
   const connect = useCallback(() => {
     if (!selectedOutputId) return;

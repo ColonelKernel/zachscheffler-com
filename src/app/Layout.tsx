@@ -24,9 +24,13 @@ const Layout = () => {
   const isInitialLoad = useRef(true);
   const lastPath = useRef(location.pathname);
   // Read through a ref so that the effect below runs when the address
-  // changes and at no other time.
-  const navigationType = useRef(useNavigationType());
-  navigationType.current = useNavigationType();
+  // changes and at no other time. Effects run in the order they are declared,
+  // so this one has stored the new value before that effect reads it.
+  const currentNavigationType = useNavigationType();
+  const navigationType = useRef(currentNavigationType);
+  useEffect(() => {
+    navigationType.current = currentNavigationType;
+  });
 
   // react-router keeps the window scroll position on push navigation, so a
   // click from a scrolled subnav would land the next route mid-page with no

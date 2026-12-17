@@ -7,16 +7,13 @@ import { useEffect, useRef, useState } from "react";
  */
 export function useInView<T extends HTMLElement>(rootMargin = "200px") {
   const ref = useRef<T>(null);
-  const [inView, setInView] = useState(false);
+  // Without IntersectionObserver there is no way to wait, so it counts as
+  // in view from the start.
+  const [inView, setInView] = useState(() => typeof IntersectionObserver === "undefined");
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-
-    if (typeof IntersectionObserver === "undefined") {
-      setInView(true);
-      return;
-    }
+    if (!el || typeof IntersectionObserver === "undefined") return;
 
     const observer = new IntersectionObserver(
       (entries) => {
