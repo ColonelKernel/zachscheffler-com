@@ -5,7 +5,24 @@ import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 
 import RouteErrorBoundary from "./RouteErrorBoundary";
+import { preloadPath } from "./routePreload";
 import { useHashScroll } from "./useHashScroll";
+
+/** What a reader does on the way to following a link, earliest first. */
+const LINK_INTENT_EVENTS = ["pointerover", "focusin", "touchstart", "pointerdown", "click"] as const;
+
+/**
+ * Starts loading the page a link on this site leads to as soon as the reader
+ * points at the link, focuses it or presses it, so that by the time the move
+ * is drawn the page is usually in and draws without "Loading route…".
+ */
+function preloadLinkTarget(event: Event) {
+  const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+  if (!(link instanceof HTMLAnchorElement)) return;
+  const url = new URL(link.href, window.location.href);
+  if (url.origin !== window.location.origin) return;
+  void preloadPath(url.pathname);
+}
 
 const routeFallback = (
   <div className="min-h-screen bg-background pt-24">
@@ -63,6 +80,16 @@ const Layout = () => {
     }
   }, [location.pathname, location.hash]);
 
+  useEffect(() => {
+    const options = { capture: true, passive: true };
+    for (const name of LINK_INTENT_EVENTS) document.addEventListener(name, preloadLinkTarget, options);
+    return () => {
+      for (const name of LINK_INTENT_EVENTS) {
+        document.removeEventListener(name, preloadLinkTarget, options);
+      }
+    };
+  }, []);
+
   // A location with a "#section" goes to that section: on first load, after a
   // move from another page, and on the same page. Not on Back or Forward.
   useHashScroll();
@@ -74,11 +101,17 @@ const Layout = () => {
     <div className="flex min-h-screen flex-col bg-background">
       <Navbar />
       <div ref={contentRef} tabIndex={-1} className="flex-1 outline-none">
-        <RouteErrorBoundary key={location.pathname}>
-          <Suspense fallback={routeFallback}>
+        {/* The boundary stays mounted across moves, above the per-page error
+            boundary. react-router draws every move inside a transition, so a
+            page that is still loading keeps the old page on screen until it
+            arrives, rather than showing the fallback (which React 19 would
+            then hold for up to 300 ms). The fallback shows only on a first
+            draw whose page has not arrived. */}
+        <Suspense fallback={routeFallback}>
+          <RouteErrorBoundary key={location.pathname}>
             <Outlet />
-          </Suspense>
-        </RouteErrorBoundary>
+          </RouteErrorBoundary>
+        </Suspense>
       </div>
       <Footer />
     </div>
