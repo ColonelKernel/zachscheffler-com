@@ -137,6 +137,39 @@ describe("deploy configuration", () => {
     });
   });
 
+  describe("Node version", () => {
+    // Vitest 4 and the current jsdom need Node 22, so CI, Netlify and the
+    // deploy notes must all build on 22. Exact equality, not a minimum: a
+    // stray 20 in any one of them is the failure this guards against.
+    const REQUIRED = "22";
+    const netlify = read("netlify.toml");
+    const ci = SOURCES[".github/workflows/ci.yml"];
+
+    it("builds on Node 22 in every CI job", () => {
+      const setupNodeSteps = ci.split("actions/setup-node@").length - 1;
+      const versions = [...ci.matchAll(/node-version:\s*"?([^"\s]+)"?/g)].map((match) => match[1]);
+      expect(setupNodeSteps).toBeGreaterThan(0);
+      expect(versions.length, "every setup-node step names a version").toBe(setupNodeSteps);
+      for (const version of versions) expect(version).toBe(REQUIRED);
+    });
+
+    it("builds on Node 22 on Netlify", () => {
+      const versions = [...netlify.matchAll(/NODE_VERSION\s*=\s*"([^"]+)"/g)].map(
+        (match) => match[1],
+      );
+      expect(versions).toEqual([REQUIRED]);
+    });
+
+    it("documents Node 22 in DEPLOY.md", () => {
+      const row = SOURCES["DEPLOY.md"]
+        .split("\n")
+        .find((line) => line.includes("`NODE_VERSION`"));
+      expect(row).toBeDefined();
+      expect(row).toContain(`\`${REQUIRED}\``);
+      expect(row).not.toMatch(/`(?:1\d|20|21)`/);
+    });
+  });
+
   it("still points Netlify at the portfolio branch, not the dossier", () => {
     // Shipping the dossier to zachscheffler.com is the other way this file
     // can be wrong, and it is a worse failure than a bad key.

@@ -39,7 +39,7 @@ Add new site → Import an existing project → GitHub → `ColonelKernel/zachsc
 | **Production branch** | **`portfolio/rebuild`** ⚠️ **not `main`** (`main` is the dossier) |
 | Build command | `npm run build` |
 | Publish directory | `dist` |
-| `NODE_VERSION` | `20` (only if the build fails on Node version) |
+| `NODE_VERSION` | `22` (netlify.toml sets this; the UI value only matters if that file is removed) |
 
 **Environment variables ARE required.** `.env` is untracked (gitignored), so
 the build only sees what the host provides. Set both in Netlify → Site
